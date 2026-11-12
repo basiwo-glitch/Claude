@@ -1,0 +1,13 @@
+{
+  "titel": "3 Gewohnheiten, die jeden Morgen leichter machen",
+  "fps": 30,
+  "farben": { "bg": "#0f1216", "text": "#ffffff", "akzent": "#ff5a3c" },
+  "szenen": [
+    { "typ": "hook", "text": "3 Gewohnheiten, die deinen *Morgen* retten", "dauer": 2.6 },
+    { "typ": "punkt", "nummer": 1, "titel": "Handy bleibt *draußen*", "text": "Lade es über Nacht in einem anderen Raum.", "dauer": 4.0 },
+    { "typ": "punkt", "nummer": 2, "titel": "Erst *Wasser*, dann Kaffee", "text": "Ein großes Glas direkt nach dem Aufstehen.", "dauer": 4.0 },
+    { "typ": "punkt", "nummer": 3, "titel": "*Eine* Sache planen", "text": "Schreib abends die wichtigste Aufgabe auf.", "dauer": 4.0 },
+    { "typ": "zahl", "wert": 10, "suffix": " Min", "label": "mehr braucht es nicht", "dauer": 3.0 },
+    { "typ": "outro", "text": "Folge für *mehr* davon", "handle": "@dein.kanal", "dauer": 2.6 }
+  ]
+}

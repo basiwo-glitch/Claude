@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Motion Studio</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 540px; height: 960px; overflow: hidden; }
+  body {
+    font-family: "Inter", "Helvetica Neue", "DejaVu Sans", Arial, sans-serif;
+    background: var(--bg); color: var(--text);
+  }
+  #stage { position: relative; width: 540px; height: 960px; overflow: hidden; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .35; background: var(--akzent); }
+  #b1 { width: 380px; height: 380px; left: -120px; top: -80px; }
+  #b2 { width: 320px; height: 320px; right: -110px; bottom: 60px; opacity: .22; }
+  #scene {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    justify-content: center; padding: 0 44px; gap: 22px;
+  }
+  .hook { font-size: 58px; line-height: 1.08; font-weight: 900; letter-spacing: -1px; }
+  em { font-style: normal; color: var(--akzent); }
+  .badge {
+    width: 84px; height: 84px; border-radius: 22px; background: var(--akzent); color: var(--bg);
+    font-size: 50px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+  }
+  .titel { font-size: 46px; line-height: 1.1; font-weight: 900; letter-spacing: -.5px; }
+  .text { font-size: 28px; line-height: 1.35; font-weight: 500; opacity: .86; }
+  .zahl { font-size: 104px; font-weight: 900; letter-spacing: -3px; color: var(--akzent); font-variant-numeric: tabular-nums; }
+  .label { font-size: 30px; font-weight: 700; opacity: .86; }
+  .outro { font-size: 50px; line-height: 1.12; font-weight: 900; text-align: center; }
+  .handle { font-size: 26px; font-weight: 700; text-align: center; color: var(--akzent); }
+  #bar { position: absolute; left: 0; bottom: 0; height: 8px; background: var(--akzent); width: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="blob" id="b1"></div>
+  <div class="blob" id="b2"></div>
+  <div id="scene"></div>
+  <div id="bar"></div>
+</div>
+<script>
+// Deterministischer Renderer: renderAt(t) zeichnet exakt den Zustand zur Zeit t (Sekunden).
+// Dadurch kann render.py Bild für Bild aufnehmen, ohne von Echtzeit abzuhängen.
+let SB = null, STARTS = [], TOTAL = 0, lastIdx = -1;
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const mark = s => esc(s).replace(/\*(.+?)\*/g, "<em>$1</em>");   // *wort* = Akzentfarbe
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const easeOut = x => 1 - Math.pow(1 - clamp(x), 3);
+const fmt = n => Math.round(n).toLocaleString("de-DE");
+
+function loadStoryboard(sb) {
+  SB = sb; STARTS = []; TOTAL = 0; lastIdx = -1;
+  for (const s of sb.szenen) { STARTS.push(TOTAL); TOTAL += Number(s.dauer); }
+  const f = sb.farben || {};
+  const r = document.documentElement.style;
+  r.setProperty("--bg", f.bg || "#0f1216");
+  r.setProperty("--text", f.text || "#ffffff");
+  r.setProperty("--akzent", f.akzent || "#ff5a3c");
+  return TOTAL;
+}
+
+function build(s) {
+  switch (s.typ) {
+    case "hook":  return `<div class="hook a">${mark(s.text)}</div>`;
+    case "punkt": return `${s.nummer != null ? `<div class="badge a">${esc(s.nummer)}</div>` : ""}
+                          <div class="titel a">${mark(s.titel)}</div>
+                          ${s.text ? `<div class="text a">${mark(s.text)}</div>` : ""}`;
+    case "zahl":  return `<div class="zahl a" id="zahl">0</div><div class="label a">${mark(s.label)}</div>`;
+    case "outro": return `<div class="outro a">${mark(s.text)}</div>
+                          ${s.handle ? `<div class="handle a">${esc(s.handle)}</div>` : ""}`;
+    default: throw new Error("Unbekannter Szenentyp: " + s.typ);
+  }
+}
+
+function renderAt(t) {
+  t = clamp(t, 0, TOTAL - 1e-6);
+  let i = STARTS.length - 1;
+  while (i > 0 && STARTS[i] > t) i--;
+  const s = SB.szenen[i], lt = t - STARTS[i], d = Number(s.dauer);
+  const scene = document.getElementById("scene");
+  if (i !== lastIdx) { scene.innerHTML = build(s); lastIdx = i; }
+
+  // Elemente nacheinander einblenden, am Szenenende gemeinsam ausblenden
+  const out = i < SB.szenen.length - 1 ? clamp((d - lt) / 0.25) : 1;
+  scene.querySelectorAll(".a").forEach((el, k) => {
+    const p = easeOut((lt - k * 0.14) / 0.45);
+    el.style.opacity = (p * out).toFixed(3);
+    el.style.transform = `translateY(${((1 - p) * 46).toFixed(2)}px) scale(${(0.94 + 0.06 * p).toFixed(4)})`;
+  });
+  if (s.typ === "zahl") {
+    const z = document.getElementById("zahl");
+    z.textContent = (s.praefix || "") + fmt(Number(s.wert) * easeOut(lt / Math.min(1.6, d * 0.7))) + (s.suffix || "");
+  }
+  // ruhige Hintergrundbewegung + Fortschrittsbalken
+  document.getElementById("b1").style.transform = `translate(${Math.sin(t * .5) * 30}px, ${Math.cos(t * .4) * 40}px)`;
+  document.getElementById("b2").style.transform = `translate(${Math.cos(t * .45) * 36}px, ${Math.sin(t * .35) * 30}px)`;
+  document.getElementById("bar").style.width = (t / TOTAL * 100).toFixed(2) + "%";
+}
+
+// Vorschau im Browser: template.html?sb=pfad/zum/storyboard.json spielt in Echtzeit ab.
+const q = new URLSearchParams(location.search).get("sb");
+if (q) fetch(q).then(r => r.json()).then(sb => {
+  loadStoryboard(sb);
+  const t0 = performance.now();
+  (function loop() { renderAt(((performance.now() - t0) / 1000) % TOTAL); requestAnimationFrame(loop); })();
+});
+</script>
+</body>
+</html>
