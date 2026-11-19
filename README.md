@@ -51,6 +51,10 @@ Das Skript installiert Docker, erzeugt Passwörter, startet PostgreSQL, Worker, 
 
 Hinweis: `api.binance.com` sperrt US-IP-Adressen (HTTP 451). Das System weicht dann automatisch auf `data-api.binance.vision` aus. Ein Server in Deutschland ist trotzdem die beste Wahl.
 
+**Server, auf dem schon andere Dienste und Caddy laufen (ohne Docker):**
+`git clone https://github.com/basiwo-glitch/Claude.git /opt/ai-trader && bash /opt/ai-trader/deploy/install_native.sh`
+Das legt systemd-Dienste (`ai-trader-worker`, `ai-trader-api` auf 127.0.0.1:8090) und SQLite an und hängt an die bestehende Caddyfile nur einen Block für `<ip>.sslip.io` an. Update: `bash /opt/ai-trader/deploy/update_native.sh`.
+
 **Lokal ausprobieren:** `cp .env.example .env` (Werte setzen), dann `docker compose up -d --build`.
 **Ohne echte Daten (Demo):** `MARKET_DATA_MODE=synthetic`. Alles läuft dann auf dem Konto TEST, und das Dashboard zeigt einen gelben Warnbalken.
 
