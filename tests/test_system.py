@@ -80,6 +80,13 @@ def test_worker_runs_jobs_in_background_and_holds_single_lease(monkeypatch):
         if n >= 2:
             break
         time.sleep(0.5)
+    # make sure the leader's latest job counters are in the heartbeat (it is otherwise written every 5 s;
+    # on a fast machine two cycles can finish before the second heartbeat)
+    for _ in range(40):
+        if w1.jobs[0].last["runs"] >= 1 and w1.jobs[1].last["runs"] >= 1:
+            break
+        time.sleep(0.5)
+    w1.heartbeat()
     w1.stop.set()
     w2.stop.set()
     t1.join(30)
