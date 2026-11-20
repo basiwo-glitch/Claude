@@ -76,7 +76,7 @@ class BinanceProvider(MarketDataProvider):
             if not sym.endswith(self.quote):
                 continue
             base = sym[: -len(self.quote)]
-            if base in STABLE_BASES or LEVERAGED.search(base) or not base:
+            if base in STABLE_BASES or LEVERAGED.search(base) or not base or not re.fullmatch(r"[A-Z0-9]{2,15}", base):
                 continue
             try:
                 close_time = float(d["closeTime"]) / 1000.0

@@ -29,6 +29,7 @@ class MarketAnalysis:
     raw: dict[str, Candles] = field(default_factory=dict)
     summary: dict = field(default_factory=dict)
     errors: dict[str, str] = field(default_factory=dict)
+    skip_reason: str | None = None
 
 
 def _f(x, nd=6):
@@ -52,10 +53,11 @@ class TechnicalAnalyst(Agent):
         self.cycle_id = cycle_id
         with self.task("Multi-Timeframe-Analyse") as res:
             picks = [it for it in ranked if not (it.ticker.asset_class == "stock" and not it.ticker.market_open)]
-            picks = picks[: self.st.analysis_top_n]
+            picks = picks[: self.st.analysis_top_n * 2]  # spare candidates for markets that get skipped
             with ThreadPoolExecutor(max_workers=4) as ex:
-                out = list(ex.map(self._analyse, picks))
-            out = [a for a in out if a.ind]
+                analysed = list(ex.map(self._analyse, picks))
+            skipped = [f"{a.symbol}: {a.skip_reason}" for a in analysed if a.skip_reason]
+            out = [a for a in analysed if a.ind and not a.skip_reason][: self.st.analysis_top_n]
             self._persist(cycle_id, out)
             res.update({
                 "analysed": len(out),
@@ -65,6 +67,7 @@ class TechnicalAnalyst(Agent):
                                         "trend_1h": a.summary.get("tf", {}).get("1h", {}).get("trend"),
                                         "rsi_1h": a.summary.get("tf", {}).get("1h", {}).get("rsi")} for a in out},
                 "errors": {a.symbol: a.errors for a in out if a.errors},
+                "skipped": skipped[:10],
             })
             if any(a.errors for a in out):
                 res["_status"] = "warning"
@@ -82,6 +85,17 @@ class TechnicalAnalyst(Agent):
         ma = MarketAnalysis(symbol=t.symbol, asset_class=t.asset_class, scan=it)
         now = self.md.clock()
         tf_summary = {}
+        if t.asset_class == "crypto" and not self.md.synthetic and self.st.min_history_days > 0:
+            # very new listings (incl. tokenised stocks / ETFs on Binance) have too little history
+            # for the probability model -> skip them
+            try:
+                d = self.md.candles(t.symbol, "1d", LIMITS["1d"], asset_class=t.asset_class).closed(now)
+                if len(d) < self.st.min_history_days:
+                    ma.skip_reason = f"erst {len(d)} Tage Kurshistorie (< {self.st.min_history_days})"
+                    return ma
+            except Exception as e:  # noqa: BLE001
+                ma.skip_reason = f"Tageskerzen nicht verfügbar: {str(e)[:80]}"
+                return ma
         for tf in TIMEFRAMES:
             try:
                 c = self.md.candles(t.symbol, tf, LIMITS[tf], asset_class=t.asset_class)

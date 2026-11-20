@@ -73,6 +73,7 @@ class Settings:
     enable_stocks: bool = field(default_factory=lambda: _bool("ENABLE_STOCKS", True))
     crypto_quote: str = field(default_factory=lambda: _env("CRYPTO_QUOTE", "USDT"))
     crypto_min_quote_volume: float = field(default_factory=lambda: _float("CRYPTO_MIN_QUOTE_VOLUME", 5_000_000))
+    min_history_days: int = field(default_factory=lambda: _int("MIN_HISTORY_DAYS", 180))
     max_markets_per_cycle: int = field(default_factory=lambda: _int("MAX_MARKETS_PER_CYCLE", 1000))
     stock_universe: list[str] = field(default_factory=lambda: _list("STOCK_UNIVERSE", DEFAULT_STOCKS))
     binance_hosts: list[str] = field(
