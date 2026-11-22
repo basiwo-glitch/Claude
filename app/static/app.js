@@ -202,8 +202,29 @@
   }
 
   // ------------------------------------------------------------- performance
+  let balPeriod = localStorageGet("bal") || "daily";
+  let balCache = null;
+  document.querySelectorAll("#bal-seg button").forEach((b) => (b.onclick = () => { balPeriod = b.dataset.p; localStorageSet("bal", balPeriod); drawBalance(); }));
+  function drawBalance() {
+    const b = balCache; if (!b) return;
+    document.querySelectorAll("#bal-seg button").forEach((x) => x.classList.toggle("active", x.dataset.p === balPeriod));
+    const rows = b[balPeriod] || [];
+    const label = balPeriod === "daily" ? "Tag" : "Monat";
+    const fmtP = (k) => { if (balPeriod === "daily") { const [y, m, d] = k.split("-"); return `${d}.${m}.${y}`; } const [y, m] = k.split("-"); return new Date(+y, +m - 1, 1).toLocaleDateString("de-DE", { month: "long", year: "numeric" }); };
+    const pos = rows.filter((r) => r.pnl > 0).length, neg = rows.filter((r) => r.pnl < 0).length;
+    const best = rows.reduce((a, r) => (!a || r.pnl > a.pnl ? r : a), null), worst = rows.reduce((a, r) => (!a || r.pnl < a.pnl ? r : a), null);
+    $("#bal-summary").innerHTML = rows.length ? `${rows.length} ${balPeriod === "daily" ? (rows.length === 1 ? "Tag" : "Tage") : (rows.length === 1 ? "Monat" : "Monate")} · <span class="pos">${pos} im Plus</span> · <span class="neg">${neg} im Minus</span>` +
+      (best ? ` · bester ${label}: <span class="mono pos">${eur(best.pnl)}</span> (${fmtP(best.period)})` : "") +
+      (worst && worst.pnl < 0 ? ` · schlechtester ${label}: <span class="mono neg">${eur(worst.pnl)}</span> (${fmtP(worst.period)})` : "") +
+      `<br>Bilanz enthält offene Positionen zum aktuellen Kurs. „Realisiert“ zählt nur abgeschlossene Trades.` : "";
+    $("#bal-table").innerHTML = rows.length ? `<thead><tr><th>${label}</th><th class="num">Anfang</th><th class="num">Ende</th><th class="num">Ergebnis</th><th class="num">%</th><th class="num">Trades</th><th class="num">Gewinner</th><th class="num">Realisiert</th><th class="num">Kosten</th></tr></thead><tbody>` +
+      rows.map((r) => `<tr><td><b>${fmtP(r.period)}</b>${r.current ? ' <span class="tag b">läuft</span>' : ""}</td><td class="num">${eur(r.start)}</td><td class="num">${eur(r.end)}</td><td class="num ${cls(r.pnl)}">${eur(r.pnl)}</td><td class="num ${cls(r.pnl_pct)}">${pct(r.pnl_pct)}</td><td class="num">${r.trades}</td><td class="num">${r.trades ? r.wins + " / " + r.trades : "–"}</td><td class="num ${cls(r.realized)}">${r.trades ? eur(r.realized) : "–"}</td><td class="num">${r.trades ? eur(r.costs) : "–"}</td></tr>`).join("") + "</tbody>"
+      : '<tr><td class="empty">Noch keine Daten</td></tr>';
+  }
+
   async function renderPerformance() {
-    const [p, hist] = await Promise.all([api("/api/performance"), api("/api/positions?status=closed&limit=500")]);
+    const [p, hist, bal] = await Promise.all([api("/api/performance"), api("/api/positions?status=closed&limit=500"), api("/api/balance")]);
+    balCache = bal; drawBalance();
     const t = p.total;
     const wr = t.trades ? `${num(t.win_rate * 100, 1)} %` : "–";
     const ci = t.trades ? `95 %-KI ${num(t.win_rate_ci[0] * 100, 0)}–${num(t.win_rate_ci[1] * 100, 0)} %` : "noch keine Trades";

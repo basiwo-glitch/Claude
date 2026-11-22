@@ -318,6 +318,54 @@ def orders(limit: int = Query(100, le=1000), _=Depends(require_auth)):
                        "position_id": o.position_id, "is_test": o.is_test} for o in rows])
 
 
+def balance_report(account: str) -> dict:
+    """Daily and monthly balance (Europe/Berlin calendar), from equity snapshots and closed trades."""
+    from collections import OrderedDict
+    from datetime import datetime
+
+    from app.engine.portfolio import TZ
+
+    with session_scope() as s:
+        acc = get_account(s, account)
+        start_cap = acc.starting_capital
+        snaps = (s.query(EquitySnapshot.ts, EquitySnapshot.equity).filter(EquitySnapshot.account == account)
+                 .order_by(EquitySnapshot.ts).all())
+        q = s.query(Position).filter(Position.account == account, Position.status == "closed")
+        if account == "PAPER":
+            q = q.filter(Position.is_test.is_(False))
+        trades = [(p.exit_time, p.pnl_eur or 0.0, (p.entry_fee_eur or 0) + (p.exit_fee_eur or 0) + (p.slippage_eur or 0))
+                  for p in q.all()]
+        snap = account_snapshot(s, acc)
+
+    def build(fmt: str) -> list[dict]:
+        last_eq: "OrderedDict[str, float]" = OrderedDict()
+        for ts, eq in snaps:
+            last_eq[datetime.fromtimestamp(ts, TZ).strftime(fmt)] = eq
+        now_key = datetime.fromtimestamp(now(), TZ).strftime(fmt)
+        last_eq[now_key] = snap["equity"]  # current period = live equity
+        tr: dict[str, list] = {}
+        for t, pnl, cost in trades:
+            if t:
+                tr.setdefault(datetime.fromtimestamp(t, TZ).strftime(fmt), []).append((pnl, cost))
+        rows, prev = [], start_cap
+        for key, end in last_eq.items():
+            items = tr.get(key, [])
+            rows.append({"period": key, "start": prev, "end": end, "pnl": end - prev,
+                         "pnl_pct": (end / prev - 1) * 100 if prev else 0.0, "trades": len(items),
+                         "wins": sum(1 for p_, _ in items if p_ > 0), "realized": sum(p_ for p_, _ in items),
+                         "costs": sum(c for _, c in items), "current": key == now_key})
+            prev = end
+        return list(reversed(rows))
+
+    return {"daily": build("%Y-%m-%d"), "monthly": build("%Y-%m"), "starting_capital": start_cap,
+            "equity": snap["equity"]}
+
+
+@app.get("/api/balance")
+def balance(_=Depends(require_auth)):
+    return clean(balance_report(_acct()))
+
+
 @app.get("/api/performance")
 def performance(_=Depends(require_auth)):
     acct = _acct()

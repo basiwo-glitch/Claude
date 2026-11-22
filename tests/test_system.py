@@ -181,3 +181,22 @@ def test_live_broker_cannot_be_constructed():
 
     with session_scope() as s, pytest.raises(LiveTradingDisabled):
         LiveBroker(s)
+
+
+def test_balance_daily_and_monthly(client):
+    from app.db import EquitySnapshot
+    from app.engine.portfolio import get_account
+
+    day = 86400
+    t0 = 1_793_000_000.0  # Nov 2026
+    with session_scope() as s:
+        get_account(s, "PAPER")
+        for i, eq in enumerate([10_000, 10_100, 10_050, 10_200]):  # two snapshots per day, two days
+            s.add(EquitySnapshot(account="PAPER", ts=t0 + (i // 2) * day + (i % 2) * 3600, equity=eq, cash=eq,
+                                 unrealized=0, gross_exposure=0, open_positions=0))
+        s.add(_closed("breakout", 50, 1, t0 + day))
+    b = client.get("/api/balance", auth=("admin", "secret")).json()
+    days = [r for r in b["daily"] if not r["current"]]
+    assert [round(r["pnl"]) for r in reversed(days)] == [100, 100]  # day1: 10000->10100, day2: 10100->10200
+    assert sum(r["trades"] for r in b["daily"]) == 1
+    assert b["monthly"][0]["end"] == b["equity"]
