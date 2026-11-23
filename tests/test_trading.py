@@ -232,3 +232,23 @@ def test_kill_switch_flatten_closes_positions(env):
     with session_scope() as s:
         assert s.get(Position, pid).exit_reason == "Kill Switch: Glattstellung"
         assert s.query(Account).count() == 1
+
+
+def test_direction_balance_caps_one_side(env, monkeypatch):
+    monkeypatch.setenv("MAX_OPEN_POSITIONS", "4")
+    monkeypatch.setenv("MAX_SAME_DIRECTION_PCT", "50")  # -> max 2 per side
+    from app.config import reset_settings_cache
+
+    reset_settings_cache()
+    _, md, p = env
+    syms = ["S1USDT", "S2USDT", "S3USDT", "L1USDT"]
+    for s_ in syms:
+        p.set_price(s_, 100.0)
+    ids = [make_signal(symbol=s_, side="short", entry=100, sl=102, tp=96, bar_time=i) for i, s_ in enumerate(syms[:3])]
+    ids.append(make_signal(symbol="L1USDT", side="long", bar_time=9))
+    approved, _ = review(md, ids)
+    with session_scope() as s:
+        sides = sorted(s.get(Signal, i).side for i in approved)
+        vetoed = [s.get(Signal, i) for i in ids if i not in approved]
+        assert sides == ["long", "short", "short"]
+        assert vetoed and "direction" in [c["key"] for c in vetoed[0].risk_notes["checks"] if not c["ok"]]

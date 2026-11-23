@@ -110,6 +110,7 @@ class Settings:
     max_position_pct: float = field(default_factory=lambda: _float("MAX_POSITION_PCT", 15.0))
     max_gross_exposure_pct: float = field(default_factory=lambda: _float("MAX_GROSS_EXPOSURE_PCT", 80.0))
     max_open_positions: int = field(default_factory=lambda: _int("MAX_OPEN_POSITIONS", 8))
+    max_same_direction_pct: float = field(default_factory=lambda: _float("MAX_SAME_DIRECTION_PCT", 70.0))
     max_daily_loss_pct: float = field(default_factory=lambda: _float("MAX_DAILY_LOSS_PCT", 3.0))
     max_drawdown_pct: float = field(default_factory=lambda: _float("MAX_DRAWDOWN_PCT", 15.0))
     min_reward_risk: float = field(default_factory=lambda: _float("MIN_REWARD_RISK", 1.5))

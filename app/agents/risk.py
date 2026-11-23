@@ -117,9 +117,10 @@ class RiskManager(Agent):
                 planned_exposure = 0.0
                 planned_symbols: set[str] = set()
                 planned_count = 0
+                planned_sides: dict[str, int] = {"long": 0, "short": 0}
                 for sig in sigs:
                     ok, checks, sizing = self._evaluate(s, sig, account, limits, planned_exposure,
-                                                        planned_symbols, planned_count)
+                                                        planned_symbols, planned_count, planned_sides)
                     sig.risk_notes = {"checks": checks, "sizing": sizing, "limits": {
                         "daily_pct": round(limits["daily_pct"], 3), "drawdown_pct": round(limits["drawdown_pct"], 3)}}
                     if ok:
@@ -128,6 +129,7 @@ class RiskManager(Agent):
                         planned_exposure += sizing["notional_eur"]
                         planned_symbols.add(sig.symbol)
                         planned_count += 1
+                        planned_sides[sig.side] = planned_sides.get(sig.side, 0) + 1
                         self.decision(f"FREIGABE {sig.side.upper()} {sig.symbol} ({sig.strategy}): "
                                       f"{sizing['qty']:.6g} Stk., Risiko {sizing['risk_eur']:.2f} €, "
                                       f"Volumen {sizing['notional_eur']:.2f} €.", {"signal_id": sig.id, "sizing": sizing})
@@ -146,7 +148,8 @@ class RiskManager(Agent):
             return approved, res
 
     def _evaluate(self, s: Session, sig: Signal, account: str, limits: dict, planned_exposure: float,
-                  planned_symbols: set[str], planned_count: int) -> tuple[bool, list[dict], dict]:
+                  planned_symbols: set[str], planned_count: int, planned_sides: dict[str, int] | None = None
+                  ) -> tuple[bool, list[dict], dict]:
         st = self.st
         checks: list[dict] = []
 
@@ -177,6 +180,13 @@ class RiskManager(Agent):
         chk("idempotent", "Signal noch nicht ausgeführt", not exists, cid)
         n_open = len(opens) + planned_count
         chk("max_positions", f"Max. {st.max_open_positions} offene Positionen", n_open < st.max_open_positions, n_open)
+        # direction balance: at most X % of the position slots may point the same way, so one market-wide
+        # move cannot hit every position at once (the remaining slots stay free for the other side)
+        side_cap = max(1, int(st.max_open_positions * st.max_same_direction_pct / 100))
+        same = sum(1 for p in opens if p.side == sig.side) + (planned_sides or {}).get(sig.side, 0)
+        side_label = "Long" if sig.side == "long" else "Short"
+        chk("direction", f"Max. {side_cap} {side_label}-Positionen gleichzeitig ({st.max_same_direction_pct:.0f} %)",
+            same < side_cap, f"{same} offen")
 
         last_loss = (s.query(Position.exit_time).filter(Position.account == account, Position.symbol == sig.symbol,
                                                          Position.status == "closed", Position.pnl_eur < 0)
