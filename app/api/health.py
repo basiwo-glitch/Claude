@@ -121,7 +121,9 @@ def system_health() -> dict:
 
     comps.append(_c("Kill Switch", "red" if ks.get("active") else "green",
                     f"AKTIV: {ks.get('reason')}" if ks.get("active") else "nicht aktiv"))
-    comps.append(_c("Risikolimits", "red" if halt.get("active") else "green",
+    # a daily-loss pause is the risk manager doing its job (yellow); a drawdown stop needs the owner (red)
+    halt_status = "green" if not halt.get("active") else ("yellow" if halt.get("kind") == "daily_loss" else "red")
+    comps.append(_c("Risikolimits", halt_status,
                     halt.get("reason") if halt.get("active") else "innerhalb der Limits"))
     if selftest:
         comps.append(_c("Integrations-Selbsttest", "green" if selftest.get("ok") else "red",
