@@ -67,3 +67,41 @@ def test_research_tool_runs(monkeypatch, capsys):
     assert research.main() == 0
     out = capsys.readouterr().out
     assert "3 Märkte" in out and "GESAMT" in out and "EMPFEHLUNG" in out
+
+
+def test_optimize_apply_and_get_strategy(monkeypatch, tmp_path, capsys):
+    import json
+
+    from app import research
+    from app.data.synthetic import SyntheticProvider
+    from app.strategies import STRATEGIES, get_strategy
+
+    class Fake(SyntheticProvider):
+        def __init__(self):
+            super().__init__(symbols=["SYNBTC", "SYNETH"])
+
+        def list_tickers(self):
+            ts = super().list_tickers()
+            for t in ts:
+                t.quote_volume = 1e9
+            return ts
+
+    monkeypatch.setenv("STRATEGY_PARAMS_FILE", str(tmp_path / "strategy_params.json"))
+    monkeypatch.setattr(research, "BinanceProvider", Fake)
+    assert research.optimize(2) == 0
+    prop = json.loads((tmp_path / "strategy_params.proposed.json").read_text())
+    assert set(prop["strategies"]) == set(STRATEGIES)
+    assert get_strategy("momentum").timeframe("crypto") == STRATEGIES["momentum"].timeframe("crypto")  # not applied yet
+    # force a known configuration and apply it
+    prop["strategies"]["momentum"]["crypto"] = {"timeframe": "4h", "sl_atr": 3.0, "tp_atr": 6.0, "trail": True,
+                                                "htf_filter": True, "active": True}
+    prop["strategies"]["scalping"]["crypto"] = {"active": False}
+    (tmp_path / "strategy_params.proposed.json").write_text(json.dumps(prop))
+    assert research.apply() == 0
+    m = get_strategy("momentum", "crypto")
+    assert m.timeframe("crypto") == "4h" and m.sl_atr == 3.0 and m.tp_atr == 6.0 and m.trail and m.optimised
+    assert get_strategy("momentum", "stock").timeframe("stock") == STRATEGIES["momentum"].timeframe("stock")
+    assert get_strategy("scalping", "crypto").active is False
+    assert STRATEGIES["momentum"].sl_atr == 2.0  # defaults untouched
+    assert research.reset() == 0
+    assert get_strategy("momentum", "crypto").timeframe("crypto") == "1h"

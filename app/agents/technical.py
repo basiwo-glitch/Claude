@@ -16,7 +16,7 @@ from app.db import Analysis, session_scope
 from app.indicators import Indicators, compute
 from app.patterns import candlestick_patterns, market_structure, support_resistance, trend_label
 
-LIMITS = {"1m": 240, "5m": 1000, "15m": 1000, "1h": 1000, "4h": 1000, "1d": 400}
+LIMITS = {"1m": 240, "5m": 1000, "15m": 1000, "1h": 1000, "4h": 1000, "1d": 1000}
 ANNUAL = {"1m": 525600, "5m": 105120, "15m": 35040, "1h": 8760, "4h": 2190, "1d": 365}
 
 

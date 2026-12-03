@@ -16,7 +16,7 @@ from app.data.hub import MarketData
 from app.db import Order, Position, Signal, get_state, now, session_scope, set_state
 from app.engine.costs import fee_eur, slippage_bps
 from app.engine.portfolio import ACCOUNT_LOCK, account_snapshot, get_account, today_str
-from app.strategies import STRATEGIES
+from app.strategies import STRATEGIES, get_strategy
 
 KILL_KEY = "kill_switch"
 
@@ -163,7 +163,7 @@ class RiskManager(Agent):
         chk("halt", "Kein Handelsstopp (Tagesverlust/Drawdown)", not halt.get("active"), halt.get("reason") or "ok")
         if not all(c["ok"] for c in checks):
             return False, checks, {}  # global stop: no further checks / market data requests needed
-        strat = STRATEGIES[sig.strategy]
+        strat = get_strategy(sig.strategy, sig.asset_class)
         from app.db import StrategyState
 
         ss = s.get(StrategyState, sig.strategy)

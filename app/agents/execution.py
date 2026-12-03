@@ -22,7 +22,7 @@ from app.data.hub import MarketData
 from app.db import Position, Signal, now, session_scope
 from app.engine.costs import fee_eur, slippage_bps
 from app.engine.portfolio import ACCOUNT_LOCK, get_account, record_equity
-from app.strategies import STRATEGIES
+from app.strategies import get_strategy
 
 
 class ExecutionAgent(Agent):
@@ -74,7 +74,7 @@ class ExecutionAgent(Agent):
                 sig.veto_reason = "Kurs bei Ausführung veraltet"
                 return None
             fx = self.md.eur_per(self.md.quote_ccy(sig.symbol, sig.asset_class))
-            strat = STRATEGIES[sig.strategy]
+            strat = get_strategy(sig.strategy, sig.asset_class)
             max_hold = strat.max_hold_bars * TF_SECONDS[sig.timeframe]
             cid = client_order_id(account, sig)
             reason = (sig.rationale or {}).get("text", "")
@@ -218,7 +218,8 @@ class ExecutionAgent(Agent):
 
     def _trail(self, pos: Position, high: float, low: float) -> None:
         """Move the stop in the trade's favour (only when TRAILING_STOP=true)."""
-        if not self.st.trailing_stop:
+        flag = ((pos.rationale or {}).get("levels") or {}).get("trailing_stop")
+        if not (self.st.trailing_stop if flag is None else flag):
             return
         from app.strategies.base import trail_stop
 

@@ -9,6 +9,12 @@ variants and prints the results after costs:
   beide    - trailing stop + daily-trend filter
 
 Nothing is changed by this tool. Switch a variant on afterwards via TRAILING_STOP / HTF_FILTER.
+
+  python -m app.research optimize   parameter search per strategy with walk-forward check:
+                                    tuned on the older 60 % of the history, verified on the newer
+                                    40 % it never saw. Writes data/strategy_params.proposed.json
+  python -m app.research apply      activates the proposal (data/strategy_params.json)
+  python -m app.research reset      back to the default rules
 """
 from __future__ import annotations
 
@@ -47,8 +53,15 @@ def _fmt(st: dict) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("command", nargs="?", default="compare", choices=["compare", "optimize", "apply", "reset"])
     ap.add_argument("--markets", type=int, default=25)
     args = ap.parse_args()
+    if args.command == "optimize":
+        return optimize(args.markets)
+    if args.command == "apply":
+        return apply()
+    if args.command == "reset":
+        return reset()
     st = get_settings()
     b = BinanceProvider()
     t0 = time.time()
@@ -109,3 +122,163 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+# ----------------------------------------------------------------------------- optimisation
+GRID_TF = {"scalping": ["5m", "15m"], "daytrading": ["15m", "1h"], "momentum": ["1h", "4h", "1d"],
+           "trend": ["4h", "1d"], "breakout": ["1h", "4h", "1d"], "mean_reversion": ["1h", "4h"]}
+GRID_SL = [1.5, 2.0, 3.0]
+GRID_TP = [2.0, 3.0, 4.0, 6.0]
+TRAIN_SHARE = 0.6
+MIN_TRAIN, MIN_TEST, MIN_EV = 40, 20, 0.05
+
+
+def _load_markets(b, st, n_markets: int) -> list[dict]:
+    tickers = sorted((t for t in b.list_tickers() if t.quote_volume >= st.crypto_min_quote_volume),
+                     key=lambda t: -t.quote_volume)
+    out = []
+    for t in tickers:
+        if len(out) >= n_markets:
+            break
+        try:
+            d = b.candles(t.symbol, "1d", 1000).closed()
+            if len(d) < st.min_history_days:
+                continue
+            m = {"symbol": t.symbol, "qv": t.quote_volume, "ind": {"1d": compute(d)}}
+            for tf in ("5m", "15m", "1h", "4h"):
+                m["ind"][tf] = compute(b.candles(t.symbol, tf, 1000).closed())
+            out.append(m)
+            print(f"  geladen: {t.symbol}", flush=True)
+        except Exception as e:  # noqa: BLE001
+            print(f"  {t.symbol}: übersprungen ({str(e)[:80]})", file=sys.stderr)
+    return out
+
+
+def optimize(n_markets: int) -> int:
+    import copy
+    import json
+    import os
+
+    from app.strategies import params_path
+
+    st = get_settings()
+    b = BinanceProvider()
+    t0 = time.time()
+    print(f"Optimierung mit Walk-Forward-Prüfung ({time.strftime('%d.%m.%Y %H:%M')})")
+    markets = _load_markets(b, st, n_markets)
+    est_notional = st.starting_capital * st.max_position_pct / 100 / 2
+    # (strategy, tf, sl, tp, trail, filter) -> train / test R values
+    train: dict[tuple, list[float]] = {}
+    test: dict[tuple, list[float]] = {}
+    for m in markets:
+        cost = round_trip_cost_frac("crypto", m["qv"], est_notional, st)
+        for sname, tfs in GRID_TF.items():
+            base = STRATEGIES[sname]
+            tps = [None] if sname == "mean_reversion" else GRID_TP
+            for tf in tfs:
+                ind = m["ind"][tf]
+                if len(ind) < base.warmup + 100:
+                    continue
+                split = int(len(ind) * TRAIN_SHARE)
+                trend = daily_trend_at(m["ind"]["1d"], ind.candles.t + TF_SECONDS[tf])
+                lo, sh = base.entries(ind)
+                for slv in GRID_SL:
+                    for tpv in tps:
+                        s = copy.copy(base)
+                        s.sl_atr = slv
+                        if tpv is not None:
+                            s.tp_atr = tpv
+                        for trail in (False, True):
+                            for filt in (False, True):
+                                key = (sname, tf, slv, tpv, trail, filt)
+                                for side, raw in (("long", lo), ("short", sh)):
+                                    arr = raw & htf_allows(trend, side) if filt else raw
+                                    tr = s.replay(ind, side, cost, entries=arr, end=split, trail=trail)
+                                    te_arr = arr.copy()
+                                    te_arr[:split] = False
+                                    te = s.replay(ind, side, cost, entries=te_arr, trail=trail)
+                                    train.setdefault(key, []).extend(tr.r_values)
+                                    test.setdefault(key, []).extend(te.r_values)
+    print(f"{len(markets)} Märkte, {time.time() - t0:.0f} s. Ø R nach Kosten; Training = ältere 60 %, "
+          f"Prüfung = neuere 40 %.\n")
+    proposal = {"generated_at": time.time(), "markets": [m["symbol"] for m in markets],
+                "method": f"walk-forward {int(TRAIN_SHARE * 100)}/{100 - int(TRAIN_SHARE * 100)}", "strategies": {}}
+    for sname in GRID_TF:
+        rows = []
+        for key, rs in train.items():
+            if key[0] != sname or len(rs) < MIN_TRAIN:
+                continue
+            rows.append((float(np.mean(rs)), key))
+        rows.sort(reverse=True)
+        print(f"== {sname}")
+        if not rows:
+            print("   zu wenige Trades für eine Bewertung -> AUS\n")
+            proposal["strategies"][sname] = {"crypto": {"active": False}, "reason": "zu wenige Trades"}
+            continue
+        for mean_tr, key in rows[:3]:
+            te = _stats(test.get(key, []))
+            _, tf, slv, tpv, trail, filt = key
+            print(f"   {tf:>3} SL {slv}  TP {tpv if tpv else 'BB-Mitte'}  "
+                  f"{'Trail' if trail else '-':<5} {'Filter' if filt else '-':<6} "
+                  f"Training {mean_tr:+.3f} R (n={len(train[key])})  Prüfung "
+                  + (f"{te['mean']:+.3f} R (n={te['n']})" if te["n"] else "n=0"))
+        mean_tr, key = rows[0]
+        te = _stats(test.get(key, []))
+        _, tf, slv, tpv, trail, filt = key
+        ok = mean_tr >= MIN_EV and te["n"] >= MIN_TEST and te["mean"] is not None and te["mean"] >= MIN_EV
+        cfg = {"timeframe": tf, "sl_atr": slv, "trail": trail, "htf_filter": filt, "active": ok}
+        if tpv is not None:
+            cfg["tp_atr"] = tpv
+        proposal["strategies"][sname] = {"crypto": cfg, "evidence": {
+            "train_mean_r": round(mean_tr, 4), "train_n": len(train[key]),
+            "test_mean_r": None if te["mean"] is None else round(te["mean"], 4), "test_n": te["n"]}}
+        print(f"   -> {'AN' if ok else 'AUS'}: "
+              + ("bestätigt im ungesehenen Prüfzeitraum" if ok else "kein belastbarer Vorteil nach Kosten") + "\n")
+    path = params_path().replace(".json", ".proposed.json")
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(proposal, f, indent=2, ensure_ascii=False)
+    active = [k for k, v in proposal["strategies"].items() if v["crypto"].get("active")]
+    print(f"Vorschlag gespeichert: {path}")
+    print(f"Aktiv wären (Krypto): {', '.join(active) or 'keine'}. Aktivieren mit: python -m app.research apply")
+    return 0
+
+
+def apply() -> int:
+    import json
+    import os
+    import shutil
+
+    from app.strategies import params_path
+
+    target = params_path()
+    src = target.replace(".json", ".proposed.json")
+    if not os.path.exists(src):
+        print("Kein Vorschlag vorhanden - zuerst: python -m app.research optimize")
+        return 1
+    with open(src, encoding="utf-8") as f:
+        data = json.load(f)
+    if os.path.exists(target):
+        shutil.copy(target, target + ".bak")
+    shutil.copy(src, target)
+    for name, v in data.get("strategies", {}).items():
+        c = v.get("crypto", {})
+        print(f"  {name:<15} {'AN ' if c.get('active') else 'AUS'} "
+              + (f"{c.get('timeframe')} SL {c.get('sl_atr')} TP {c.get('tp_atr', 'BB-Mitte')} "
+                 f"Trail {c.get('trail')} Filter {c.get('htf_filter')}" if c.get("active") else ""))
+    print(f"Aktiviert ({target}). Gilt ab dem nächsten Zyklus für Krypto; Aktien behalten die Standardregeln.")
+    return 0
+
+
+def reset() -> int:
+    import os
+
+    from app.strategies import params_path
+
+    p = params_path()
+    if os.path.exists(p):
+        os.replace(p, p + ".bak")
+        print(f"Optimierte Parameter deaktiviert (Sicherung: {p}.bak). Standardregeln gelten wieder.")
+    else:
+        print("Es waren keine optimierten Parameter aktiv.")
+    return 0

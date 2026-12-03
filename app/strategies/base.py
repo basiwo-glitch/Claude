@@ -73,6 +73,11 @@ class Strategy:
     tp_atr: float = 3.0
     min_rr: float | None = None  # None -> global MIN_REWARD_RISK
     warmup: int = 210
+    # set by the optimisation (app.strategies.get_strategy); None = use the global setting
+    trail: bool | None = None
+    htf_filter: bool | None = None
+    active: bool = True
+    optimised: bool = False
 
     def timeframe(self, asset_class: str) -> str:
         return self.timeframes.get(asset_class, next(iter(self.timeframes.values())))
