@@ -35,6 +35,20 @@ class LiveStats:
     win_rate: float | None = None
 
 
+# The replay of the rule on history acts as a prior worth PRIOR_STRENGTH trades; every closed paper trade of
+# the strategy moves the estimate towards the live result. 10 live trades -> 33 % live, 40 -> 67 %, 100 -> 83 %.
+# (Previously the worse of both values was used, which froze strategies after a bad start: they were never
+# traded again but also never reached the trade count for a fair evaluation / automatic switch-off.)
+PRIOR_STRENGTH = 20
+LIVE_MIN_TRADES = 5
+
+
+def blended_ev(replay_ev: float | None, live_n: int, live_mean: float) -> float:
+    if replay_ev is None:
+        return live_mean
+    return (live_n * live_mean + PRIOR_STRENGTH * replay_ev) / (live_n + PRIOR_STRENGTH)
+
+
 def pooled(stats: list[HistoryStats]) -> HistoryStats:
     rs = [r for s in stats for r in s.r_values]
     out = HistoryStats(n=len(rs), r_values=rs, bars_used=sum(s.bars_used for s in stats),
@@ -172,10 +186,11 @@ class StrategyAnalyst(Agent):
         cost_r = cost * e / risk if risk > 0 else math.inf
         ev = pool.mean_r
         ev_source = f"Replay derselben Regel: {pool.n} nicht-überlappende Trades auf {a.asset_class}-Märkten"
-        if live and live.n >= 10 and live.mean_r is not None and ev is not None:
-            if live.mean_r < ev:
-                ev = live.mean_r
-                ev_source = f"Forward-Test ({live.n} Paper-Trades) – konservativer als Replay"
+        if live and live.n >= LIVE_MIN_TRADES and live.mean_r is not None:
+            ev = blended_ev(ev, live.n, live.mean_r)
+            w = live.n / (live.n + PRIOR_STRENGTH)
+            ev_source = (f"Replay ({pool.n} Trades) gewichtet mit Forward-Test ({live.n} Paper-Trades, "
+                         f"Gewicht {w * 100:.0f} %)")
         tsum = a.summary["tf"].get(tf, {})
         rationale = {
             "strategy": strat.label, "strategy_description": strat.description, "timeframe": tf,

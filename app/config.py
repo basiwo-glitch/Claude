@@ -89,7 +89,7 @@ class Settings:
     monitor_interval_sec: int = field(default_factory=lambda: _int("MONITOR_INTERVAL_SEC", 30))
     performance_interval_sec: int = field(default_factory=lambda: _int("PERFORMANCE_INTERVAL_SEC", 900))
     deep_scan_top_n: int = field(default_factory=lambda: _int("DEEP_SCAN_TOP_N", 40))
-    analysis_top_n: int = field(default_factory=lambda: _int("ANALYSIS_TOP_N", 12))
+    analysis_top_n: int = field(default_factory=lambda: _int("ANALYSIS_TOP_N", 25))
     cycle_timeout_sec: int = field(default_factory=lambda: _int("CYCLE_TIMEOUT_SEC", 240))
     stale_price_sec: int = field(default_factory=lambda: _int("STALE_PRICE_SEC", 180))
 

@@ -89,3 +89,13 @@ def test_all_strategies_run_on_data_and_explain_conditions():
         assert tp[i] < ind.c[i] < sl[i]
         stats = st.replay(ind, "long", 0.002)
         assert stats.n == len(stats.r_values)
+
+
+def test_blended_ev_moves_from_replay_to_live():
+    from app.agents.strategist import PRIOR_STRENGTH, blended_ev
+
+    assert blended_ev(0.4, 0, -0.5) == 0.4
+    ev10 = blended_ev(0.4, 10, -0.5)
+    assert abs(ev10 - (10 * -0.5 + PRIOR_STRENGTH * 0.4) / (10 + PRIOR_STRENGTH)) < 1e-12
+    assert -0.5 < blended_ev(0.4, 200, -0.5) < -0.4  # many live trades dominate
+    assert blended_ev(None, 7, 0.2) == 0.2
