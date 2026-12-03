@@ -13,6 +13,7 @@ import subprocess
 import sys
 import threading
 from contextlib import asynccontextmanager
+from contextvars import ContextVar
 from pathlib import Path
 
 import numpy as np
@@ -97,8 +98,38 @@ def clean(o):
     return o
 
 
-def _acct() -> str:
+_account_ctx: ContextVar[str | None] = ContextVar("account", default=None)
+
+
+def _main() -> str:
+    """The account the pipeline (scanner, cycles, analyses) runs for."""
     return get_settings().account_name
+
+
+def _accounts() -> list[str]:
+    st = get_settings()
+    return [st.account_name] + list(st.extra_accounts)
+
+
+def _acct() -> str:
+    """The account selected in the dashboard (?account=...), default: main account."""
+    return _account_ctx.get() or _main()
+
+
+@app.middleware("http")
+async def _select_account(request: Request, call_next):
+    a = (request.query_params.get("account") or "").upper()
+    token = _account_ctx.set(a if a in _accounts() else None)
+    try:
+        return await call_next(request)
+    finally:
+        _account_ctx.reset(token)
+
+
+@app.get("/api/accounts")
+def accounts_ep(_=Depends(require_auth)):
+    st = get_settings()
+    return [{"name": n, "capital": st.capital_for(n), "main": n == st.account_name} for n in _accounts()]
 
 
 # ---------------------------------------------------------------------------- public
@@ -140,10 +171,10 @@ def overview(_=Depends(require_auth)):
     with session_scope() as s:
         acc = get_account(s, acct)
         snap = account_snapshot(s, acc)
-        last = s.query(Cycle).filter(Cycle.account == acct).order_by(Cycle.id.desc()).first()
-        last_ok = (s.query(Cycle).filter(Cycle.account == acct, Cycle.status == "ok")
+        last = s.query(Cycle).filter(Cycle.account == _main()).order_by(Cycle.id.desc()).first()
+        last_ok = (s.query(Cycle).filter(Cycle.account == _main(), Cycle.status == "ok")
                    .order_by(Cycle.id.desc()).first())
-        n_cycles = s.query(func.count(Cycle.id)).filter(Cycle.account == acct).scalar()
+        n_cycles = s.query(func.count(Cycle.id)).filter(Cycle.account == _main()).scalar()
         realized = (s.query(func.coalesce(func.sum(Position.pnl_eur), 0.0))
                     .filter(Position.account == acct, Position.status == "closed").scalar())
         closed_n = s.query(func.count(Position.id)).filter(Position.account == acct, Position.status == "closed").scalar()
@@ -178,21 +209,21 @@ def _cycle_dict(c: Cycle) -> dict:
 @app.get("/api/cycles")
 def cycles(limit: int = Query(30, le=200), _=Depends(require_auth)):
     with session_scope() as s:
-        rows = s.query(Cycle).filter(Cycle.account == _acct()).order_by(Cycle.id.desc()).limit(limit).all()
+        rows = s.query(Cycle).filter(Cycle.account == _main()).order_by(Cycle.id.desc()).limit(limit).all()
         return clean([_cycle_dict(c) for c in rows])
 
 
 @app.get("/api/scanner")
 def scanner(limit: int = Query(100, le=150), _=Depends(require_auth)):
     with session_scope() as s:
-        cyc = (s.query(Cycle).filter(Cycle.account == _acct(), Cycle.markets_scanned > 0)
+        cyc = (s.query(Cycle).filter(Cycle.account == _main(), Cycle.markets_scanned > 0)
                .order_by(Cycle.id.desc()).first())
         if not cyc:
             return {"cycle": None, "items": []}
         rows = s.query(ScanResult).filter(ScanResult.cycle_id == cyc.id).order_by(ScanResult.rank).limit(limit).all()
         analyses = {a.symbol: a.summary for a in s.query(Analysis).filter(Analysis.cycle_id == cyc.id)}
         sigs = {}
-        for g in s.query(Signal).filter(Signal.cycle_id == cyc.id):
+        for g in s.query(Signal).filter(Signal.cycle_id == cyc.id, Signal.account == _acct()):
             sigs.setdefault(g.symbol, []).append(f"{g.side.upper()} {g.strategy} ({g.status})")
         items = []
         for r in rows:
@@ -212,7 +243,7 @@ def scanner(limit: int = Query(100, le=150), _=Depends(require_auth)):
 def analysis(symbol: str, _=Depends(require_auth)):
     with session_scope() as s:
         a = (s.query(Analysis).join(Cycle, Cycle.id == Analysis.cycle_id).filter(
-            Analysis.symbol == symbol, Cycle.account == _acct()).order_by(Analysis.id.desc()).first())
+            Analysis.symbol == symbol, Cycle.account == _main()).order_by(Analysis.id.desc()).first())
         return clean(a.summary if a else {})
 
 

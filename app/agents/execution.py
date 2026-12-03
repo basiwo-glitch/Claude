@@ -162,6 +162,7 @@ class ExecutionAgent(Agent):
                         hit = (hit[0], hit[1], t)
                         break
                     pos.last_checked_candle = t + 60
+                    self._trail(pos, closed.h[i], closed.l[i])
             # 2) live price
             price, pts = None, None
             try:
@@ -176,6 +177,8 @@ class ExecutionAgent(Agent):
                 h = self._bar_hit(pos, price, price, price)
                 if h:
                     hit = (h[0], h[1], clock)
+                else:
+                    self._trail(pos, price, price)
             if hit is None and fresh and clock - pos.entry_time >= pos.max_hold_sec:
                 hit = ("time_exit", price, clock)
             if hit is None and fresh and flatten:
@@ -183,12 +186,15 @@ class ExecutionAgent(Agent):
             if hit is None:
                 return "updated" if price is not None else "skip"
             kind, ref, t = hit
+            if kind == "stop_loss" and pos.stop_loss != self._initial_stop(pos):
+                kind = "trailing_stop"
             try:
                 fx = self.md.eur_per(pos.quote_ccy)
             except Exception:  # noqa: BLE001
                 fx = pos.fx_entry
             fill = self._exit_fill(pos, kind, ref, fx)
-            labels = {"stop_loss": "Stop-Loss erreicht", "take_profit": "Take-Profit erreicht",
+            labels = {"stop_loss": "Stop-Loss erreicht", "trailing_stop": "Trailing-Stop erreicht (Gewinn gesichert)",
+                      "take_profit": "Take-Profit erreicht",
                       "time_exit": "Maximale Haltedauer erreicht", "kill_switch": "Kill Switch: Glattstellung"}
             rationale = {"rule": kind, "label": labels[kind], "trigger_price": ref, "bar_time": t,
                          "stop_loss": pos.stop_loss, "take_profit": pos.take_profit,
@@ -203,6 +209,37 @@ class ExecutionAgent(Agent):
                           {"position_id": pos.id, "pnl_eur": pos.pnl_eur, "test": pos.is_test})
             record_equity(s, acc, force=True)
             return "closed"
+
+    @staticmethod
+    def _initial_stop(pos: Position) -> float:
+        rat = pos.rationale or {}
+        return float((rat.get("trail") or {}).get("initial_stop") or (rat.get("levels") or {}).get("stop_loss")
+                     or pos.stop_loss)
+
+    def _trail(self, pos: Position, high: float, low: float) -> None:
+        """Move the stop in the trade's favour (only when TRAILING_STOP=true)."""
+        if not self.st.trailing_stop:
+            return
+        from app.strategies.base import trail_stop
+
+        rat = dict(pos.rationale or {})
+        tr = dict(rat.get("trail") or {})
+        init_stop = self._initial_stop(pos)
+        tr.setdefault("initial_stop", init_stop)
+        risk = abs(pos.entry_price - init_stop)
+        extreme = tr.get("extreme", pos.entry_price)
+        extreme = max(extreme, high) if pos.side == "long" else min(extreme, low)
+        new_stop = trail_stop(pos.side, pos.entry_price, pos.stop_loss, risk, extreme)
+        if new_stop != pos.stop_loss:
+            if not tr.get("active"):  # log only the first move (break-even reached), not every step
+                tr["active"] = True
+                self.decision(f"GEWINN GESICHERT {pos.symbol} ({pos.side}): +1 R erreicht, Stop von "
+                              f"{pos.stop_loss:.6g} auf {new_stop:.6g} nachgezogen", {"position_id": pos.id})
+            pos.stop_loss = new_stop
+        if extreme != tr.get("extreme") or tr != (rat.get("trail") or {}):
+            tr["extreme"] = extreme
+            rat["trail"] = tr
+            pos.rationale = rat
 
     @staticmethod
     def _bar_hit(pos: Position, o: float, h: float, l: float) -> tuple[str, float] | None:  # noqa: E741

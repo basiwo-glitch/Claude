@@ -99,3 +99,41 @@ def test_blended_ev_moves_from_replay_to_live():
     assert abs(ev10 - (10 * -0.5 + PRIOR_STRENGTH * 0.4) / (10 + PRIOR_STRENGTH)) < 1e-12
     assert -0.5 < blended_ev(0.4, 200, -0.5) < -0.4  # many live trades dominate
     assert blended_ev(None, 7, 0.2) == 0.2
+
+
+def test_trailing_stop_locks_in_profit():
+    from app.strategies.base import trail_stop
+
+    # long, entry 100, initial stop 98 (risk 2)
+    assert trail_stop("long", 100, 98, 2, 101) == 98          # not yet +1 R
+    assert trail_stop("long", 100, 98, 2, 102) == 100         # +1 R -> break-even
+    assert trail_stop("long", 100, 100, 2, 105) == 103       # follows at the risk distance
+    assert trail_stop("long", 100, 103, 2, 104) == 103       # never moves back
+    assert trail_stop("short", 100, 102, 2, 97) == 99
+
+
+def test_replay_with_trailing_turns_reversal_into_win():
+    # entry 100, SL 99 (risk 1), TP 102; price runs to 101.8 then falls back through the entry
+    c = [100, 100.9, 101.8, 100.5, 99.0]
+    h = [100, 101.0, 101.9, 101.0, 100.0]
+    l = [100, 100.4, 101.0, 99.5, 98.5]
+    ind = mk(c, h, l, c)
+    base = FixedLevels([0], sl=1, tp=2).replay(ind, "long", 0.0)
+    trail = FixedLevels([0], sl=1, tp=2).replay(ind, "long", 0.0, trail=True)
+    assert base.r_values[0] == -1.0
+    assert trail.trail_exits == 1 and trail.r_values[0] > 0  # stop was at 100.9 when the price fell
+
+
+def test_daily_trend_filter():
+    import numpy as np
+
+    from app.data.base import Candles
+    from app.indicators import compute
+    from app.strategies.base import daily_trend_at, htf_allows
+
+    n = 120
+    c = np.linspace(100, 50, n)  # falling daily trend
+    d = compute(Candles("X", "1d", np.arange(n) * 86400.0, c, c * 1.01, c * 0.99, c, np.ones(n)))
+    tr = daily_trend_at(d, np.array([n * 86400.0, 10.0]))
+    assert tr[0] == -1 and tr[1] == 0  # before the first closed daily bar: unknown
+    assert not htf_allows(tr, "long")[0] and htf_allows(tr, "short")[0]

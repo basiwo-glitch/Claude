@@ -25,7 +25,7 @@ def today_str(ts: float | None = None) -> str:
 def get_account(s: Session, name: str) -> Account:
     acc = s.query(Account).filter(Account.name == name).one_or_none()
     if acc is None:
-        cap = get_settings().starting_capital
+        cap = get_settings().capital_for(name)
         acc = Account(name=name, currency="EUR", starting_capital=cap, cash=cap, peak_equity=cap,
                       day_start_equity=cap, day_start_date=today_str(), created_at=now())
         s.add(acc)

@@ -119,6 +119,13 @@ class Settings:
     loss_cooldown_min: int = field(default_factory=lambda: _int("LOSS_COOLDOWN_MIN", 60))
     max_consecutive_errors: int = field(default_factory=lambda: _int("MAX_CONSECUTIVE_ERRORS", 5))
 
+    # --- trade management (switched on only after app.research shows an improvement) ---
+    trailing_stop: bool = field(default_factory=lambda: _bool("TRAILING_STOP", False))
+    htf_filter: bool = field(default_factory=lambda: _bool("HTF_FILTER", False))
+
+    # --- additional paper accounts trading the same signals: "NAME:capital,..." -------
+    extra_accounts_raw: str = field(default_factory=lambda: _env("EXTRA_ACCOUNTS", "PAPER_1K:1000") or "")
+
     # --- strategy evaluation ----------------------------------------------------
     auto_disable_min_trades: int = field(default_factory=lambda: _int("AUTO_DISABLE_MIN_TRADES", 20))
     auto_disable_profit_factor: float = field(default_factory=lambda: _float("AUTO_DISABLE_PROFIT_FACTOR", 0.9))
@@ -137,6 +144,26 @@ class Settings:
     @property
     def account_name(self) -> str:
         return "TEST" if self.is_synthetic else "PAPER"
+
+    @property
+    def extra_accounts(self) -> dict[str, float]:
+        """Additional paper accounts (not in synthetic mode)."""
+        if self.is_synthetic:
+            return {}
+        out: dict[str, float] = {}
+        for part in self.extra_accounts_raw.split(","):
+            if ":" in part:
+                name, cap = part.split(":", 1)
+                name = name.strip().upper()
+                if name and name not in ("PAPER", "TEST", "SELFTEST", "LIVE"):
+                    try:
+                        out[name] = float(cap)
+                    except ValueError:
+                        pass
+        return out
+
+    def capital_for(self, account: str) -> float:
+        return self.extra_accounts.get(account, self.starting_capital)
 
 
 @lru_cache(maxsize=1)

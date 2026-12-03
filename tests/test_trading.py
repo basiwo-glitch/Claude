@@ -252,3 +252,49 @@ def test_direction_balance_caps_one_side(env, monkeypatch):
         vetoed = [s.get(Signal, i) for i in ids if i not in approved]
         assert sides == ["long", "short", "short"]
         assert vetoed and "direction" in [c["key"] for c in vetoed[0].risk_notes["checks"] if not c["ok"]]
+
+
+def test_extra_account_trades_same_signal_with_own_capital(env, monkeypatch):
+    monkeypatch.setenv("EXTRA_ACCOUNTS", "PAPER_1K:1000")
+    from app.config import reset_settings_cache
+    from app.engine.orchestrator import Orchestrator
+
+    reset_settings_cache()
+    _, md, _ = env
+    orch = Orchestrator(md)
+    assert orch.accounts == ["PAPER", "PAPER_1K"]
+    sid = make_signal()
+    approved, _ = review(md, [sid])
+    ExecutionAgent(md).execute(1, approved, "PAPER")
+    res = orch._extra_accounts_trade(1, [sid])
+    assert res["PAPER_1K"]["executed"] == 1
+    with session_scope() as s:
+        big = s.query(Position).filter(Position.account == "PAPER").one()
+        small = s.query(Position).filter(Position.account == "PAPER_1K").one()
+        assert get_account(s, "PAPER_1K").starting_capital == 1000
+        assert abs(small.qty / big.qty - 0.1) < 0.01  # same risk rules, a tenth of the capital
+        assert small.client_order_id != big.client_order_id
+    orch.run_monitor()  # monitors both accounts without errors
+
+
+def test_trailing_stop_in_live_monitor(env, monkeypatch):
+    monkeypatch.setenv("TRAILING_STOP", "true")
+    from app.config import reset_settings_cache
+
+    reset_settings_cache()
+    ref, md, p = env
+    ex, pid = open_position(md)  # long, SL 98, TP 104, entry ~100
+    p.add_bar("AAAUSDT", T0 + 60, 100.2, 103.0, 100.1, 102.8)  # +1.4 R -> stop follows
+    p.set_price("AAAUSDT", 102.8)
+    ref[0] = T0 + 125
+    ExecutionAgent(md).monitor("PAPER")
+    with session_scope() as s:
+        pos = s.get(Position, pid)
+        assert pos.status == "open" and pos.stop_loss > pos.entry_price  # profit locked in
+    p.add_bar("AAAUSDT", T0 + 180, 102.0, 102.1, 99.0, 99.5)  # falls back
+    p.set_price("AAAUSDT", 99.5)
+    ref[0] = T0 + 245
+    ExecutionAgent(md).monitor("PAPER")
+    with session_scope() as s:
+        pos = s.get(Position, pid)
+        assert pos.exit_reason.startswith("Trailing-Stop") and pos.pnl_eur > 0

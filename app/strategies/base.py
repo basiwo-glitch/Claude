@@ -40,6 +40,8 @@ class HistoryStats:
     tp_hits: int = 0
     sl_hits: int = 0
     time_exits: int = 0
+    trail_exits: int = 0
+    blocked_by_htf: int = 0
     bars_used: int = 0
     r_values: list[float] = field(default_factory=list)
 
@@ -113,7 +115,7 @@ class Strategy:
         return out
 
     def replay(self, ind: Indicators, side: str, cost_frac: float, entries: np.ndarray | None = None,
-               end: int | None = None) -> HistoryStats:
+               end: int | None = None, trail: bool = False) -> HistoryStats:
         """Replay the rule over history. cost_frac = round-trip costs as fraction of price.
 
         Entry at the signal bar's close, exits checked on subsequent bars; when stop and
@@ -135,6 +137,8 @@ class Strategy:
                 continue
             e, s, t = c[i], sl_arr[i], tp_arr[i]
             risk = abs(e - s)
+            s0 = s
+            extreme = e
             if not np.isfinite(risk) or risk <= 0 or not np.isfinite(t):
                 continue
             r = None
@@ -144,20 +148,29 @@ class Strategy:
                 if side == "long":
                     if l[j] <= s:
                         r = (min(s, o[j]) - e) / risk
-                        st.sl_hits += 1
+                        if s != s0:
+                            st.trail_exits += 1
+                        else:
+                            st.sl_hits += 1
                     elif h[j] >= t:
                         r = (t - e) / risk
                         st.tp_hits += 1
                 else:
                     if h[j] >= s:
                         r = (e - max(s, o[j])) / risk
-                        st.sl_hits += 1
+                        if s != s0:
+                            st.trail_exits += 1
+                        else:
+                            st.sl_hits += 1
                     elif l[j] <= t:
                         r = (e - t) / risk
                         st.tp_hits += 1
                 if r is not None:
                     exit_j = j
                     break
+                if trail:  # move the stop only after the bar has been checked (conservative)
+                    extreme = max(extreme, h[j]) if side == "long" else min(extreme, l[j])
+                    s = trail_stop(side, e, s, risk, extreme)
             if r is None:
                 if i + self.max_hold_bars <= n - 1:
                     exit_j = i + self.max_hold_bars
@@ -180,6 +193,43 @@ class Strategy:
             gl = -arr[arr < 0].sum()
             st.profit_factor = float(arr[arr > 0].sum() / gl) if gl > 0 else None
         return st
+
+
+def trail_stop(side: str, entry: float, stop: float, init_risk: float, extreme: float) -> float:
+    """Trailing stop at the distance of the initial risk, active once the trade is +1 R in profit.
+
+    At +1 R the stop therefore sits at break-even; afterwards it follows the best price.
+    The stop only ever moves in the trade's favour.
+    """
+    if init_risk <= 0:
+        return stop
+    if side == "long":
+        if extreme - entry >= init_risk:
+            return max(stop, extreme - init_risk)
+    else:
+        if entry - extreme >= init_risk:
+            return min(stop, extreme + init_risk)
+    return stop
+
+
+def daily_trend_at(daily: Indicators | None, close_times: np.ndarray) -> np.ndarray:
+    """Daily trend (+1 up, -1 down, 0 flat/unknown) known at each given time (only closed daily bars)."""
+    out = np.zeros(len(close_times), dtype=int)
+    if daily is None or len(daily) == 0:
+        return out
+    c, e20, e50 = daily.c, daily.ema20, daily.ema50
+    lab = np.where((c > e50) & (e20 > e50), 1, np.where((c < e50) & (e20 < e50), -1, 0))
+    lab = np.where(np.isnan(e50), 0, lab)
+    d_close = daily.candles.t + 86400
+    idx = np.searchsorted(d_close, close_times, side="right") - 1
+    ok = idx >= 0
+    out[ok] = lab[idx[ok]]
+    return out
+
+
+def htf_allows(trend: np.ndarray, side: str) -> np.ndarray:
+    """Long only when the daily trend is not down, short only when it is not up."""
+    return trend != -1 if side == "long" else trend != 1
 
 
 def cross_up(a: np.ndarray, b: np.ndarray | float) -> np.ndarray:

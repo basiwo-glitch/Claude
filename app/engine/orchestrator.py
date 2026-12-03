@@ -17,7 +17,7 @@ from app.agents.strategist import StrategyAnalyst
 from app.agents.technical import TechnicalAnalyst
 from app.config import get_settings
 from app.data.hub import MarketData
-from app.db import Cycle, StrategyState, now, session_scope
+from app.db import Cycle, Signal, StrategyState, now, session_scope
 from app.engine.portfolio import ACCOUNT_LOCK, get_account, record_equity
 from app.strategies import STRATEGIES
 
@@ -38,6 +38,8 @@ class Orchestrator:
         self.md = md
         self.account = account or st.account_name
         self.is_test = st.is_synthetic if is_test is None else is_test
+        # extra paper accounts (e.g. PAPER_1K with 1 000 EUR) trade the same signals with their own capital
+        self.extra_accounts = list(st.extra_accounts) if account is None else []
         p = agent_prefix
         self.scanner = MarketScanner(md, prefix=p)
         self.technical = TechnicalAnalyst(md, prefix=p)
@@ -48,6 +50,33 @@ class Orchestrator:
         ensure_strategy_rows()
         with session_scope() as s:
             get_account(s, self.account)
+            for name in self.extra_accounts:
+                get_account(s, name)
+
+    @property
+    def accounts(self) -> list[str]:
+        return [self.account] + self.extra_accounts
+
+    def _extra_accounts_trade(self, cid: int, signal_ids: list[int]) -> dict:
+        """Copy this cycle's new signals to every extra account, then risk review + execution there."""
+        out = {}
+        for name in self.extra_accounts:
+            clone_ids = []
+            with session_scope() as s:
+                for sid in signal_ids:
+                    g = s.get(Signal, sid)
+                    if g is None:
+                        continue
+                    c = Signal(**{col.name: getattr(g, col.name) for col in Signal.__table__.columns
+                                  if col.name not in ("id", "account", "status", "risk_notes", "veto_reason")})
+                    c.account, c.status, c.risk_notes = name, "proposed", {}
+                    s.add(c)
+                    s.flush()
+                    clone_ids.append(c.id)
+            approved, _ = self.risk.review(cid, clone_ids, name)
+            executed, _ = self.execution.execute(cid, approved, name)
+            out[name] = {"signals": len(clone_ids), "approved": len(approved), "executed": len(executed)}
+        return out
 
     def run_cycle(self) -> dict:
         with session_scope() as s:
@@ -74,11 +103,14 @@ class Orchestrator:
             signal_ids, strat_res = step("3_signale", lambda: self.strategist.run(cid, analyses, self.account, self.is_test))
             approved, risk_res = step("4_risikopruefung", lambda: self.risk.review(cid, signal_ids, self.account))
             executed, exec_res = step("5_ausfuehrung", lambda: self.execution.execute(cid, approved, self.account))
-            mon = step("6_positionen", lambda: self.execution.monitor(self.account))
+            extra = (step("5b_zusatzkonten", lambda: self._extra_accounts_trade(cid, signal_ids))
+                     if self.extra_accounts else {})
+            mon = step("6_positionen", self.run_monitor)
 
             def _save():
                 with ACCOUNT_LOCK, session_scope() as s:
-                    record_equity(s, get_account(s, self.account), force=True)
+                    for name in self.accounts:
+                        record_equity(s, get_account(s, name), force=True)
             step("7_speichern", _save)
             reason = None
             if not executed:
@@ -96,7 +128,7 @@ class Orchestrator:
             summary.update({
                 "markets_scanned": scan_res.get("markets_scanned", 0), "analysed": len(analyses),
                 "signals": len(signal_ids), "approved": len(approved), "executed": len(executed),
-                "closed": len(mon.get("closed", [])), "no_trade_reason": reason,
+                "closed": len(mon.get("closed", [])), "no_trade_reason": reason, "extra_accounts": extra,
             })
             with session_scope() as s:
                 c = s.get(Cycle, cid)
@@ -126,8 +158,14 @@ class Orchestrator:
         return summary
 
     def run_monitor(self) -> dict:
-        self.risk.check_account_limits(self.account)
-        return self.execution.monitor(self.account)
+        res = {}
+        for name in self.accounts:
+            self.risk.check_account_limits(name)
+            res[name] = self.execution.monitor(name)
+        main = dict(res[self.account])
+        main["closed"] = [p for r in res.values() for p in r.get("closed", [])]
+        return main
 
     def run_performance(self) -> dict:
-        return self.performance.run(self.account)
+        res = {name: self.performance.run(name) for name in self.accounts}
+        return res[self.account]

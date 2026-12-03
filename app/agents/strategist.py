@@ -25,7 +25,8 @@ from app.config import get_settings
 from app.db import Position, Signal, StrategyState, session_scope
 from app.engine.costs import round_trip_cost_frac
 from app.strategies import STRATEGIES
-from app.strategies.base import HistoryStats, wilson
+from app.data.base import TF_SECONDS
+from app.strategies.base import HistoryStats, daily_trend_at, htf_allows, wilson
 
 
 @dataclass
@@ -53,7 +54,8 @@ def pooled(stats: list[HistoryStats]) -> HistoryStats:
     rs = [r for s in stats for r in s.r_values]
     out = HistoryStats(n=len(rs), r_values=rs, bars_used=sum(s.bars_used for s in stats),
                        tp_hits=sum(s.tp_hits for s in stats), sl_hits=sum(s.sl_hits for s in stats),
-                       time_exits=sum(s.time_exits for s in stats))
+                       time_exits=sum(s.time_exits for s in stats),
+                       trail_exits=sum(s.trail_exits for s in stats))
     if rs:
         a = np.array(rs)
         out.wins = int((a > 0).sum())
@@ -118,12 +120,20 @@ class StrategyAnalyst(Agent):
                     conds = strat.conditions(ind)
                     lo, sh = strat.entries(ind, conds)
                     cost = round_trip_cost_frac(a.asset_class, a.scan.ticker.quote_volume, est_notional, self.st)
-                    for side, arr in (("long", lo), ("short", sh)):
+                    trend = None
+                    if self.st.htf_filter and tf != "1d":
+                        trend = daily_trend_at(a.ind.get("1d"), ind.candles.t + TF_SECONDS[tf])
+                    for side, raw in (("long", lo), ("short", sh)):
                         if side == "short" and not self.st.allow_shorts:
                             continue
-                        hs = strat.replay(ind, side, cost, entries=arr)
+                        arr = raw & htf_allows(trend, side) if trend is not None else raw
+                        # the model replays exactly what will be traded (same filter, same stop management)
+                        hs = strat.replay(ind, side, cost, entries=arr, trail=self.st.trailing_stop)
                         hist[(sname, side, a.asset_class)].append(hs)
                         per_symbol[(sname, side, a.symbol)] = hs
+                        if raw[-1] and not arr[-1]:
+                            skipped.append(f"{a.symbol}/{sname}/{side}: gegen den Tagestrend (Filter)")
+                            continue
                         if arr[-1]:
                             if not enabled.get(sname, True):
                                 skipped.append(f"{a.symbol}/{sname}/{side}: Strategie deaktiviert")
@@ -202,6 +212,7 @@ class StrategyAnalyst(Agent):
             "mtf_alignment": a.summary.get("alignment"),
             "mtf_trends": {k: v.get("trend") for k, v in a.summary["tf"].items()},
             "levels": {"entry": e, "stop_loss": slv, "take_profit": tpv,
+                       "trailing_stop": self_trailing(),
                        "stop_rule": f"{strat.sl_atr} × ATR", "target_rule": "Bollinger-Mitte" if sname == "mean_reversion"
                        else f"{strat.tp_atr} × ATR", "max_hold_bars": strat.max_hold_bars},
             "support_resistance": {"support": a.summary["tf"].get("1h", {}).get("support"),
@@ -249,6 +260,12 @@ class StrategyAnalyst(Agent):
                       "context": f"Struktur {h1.get('structure')}, ADX(1h) {h1.get('adx')}",
                       "best_rule": f"{best_short[0]}: EV {best_short[1].mean_r:+.2f} R (n={best_short[1].n})" if best_short else None},
         }
+
+
+def self_trailing() -> bool:
+    from app.config import get_settings
+
+    return get_settings().trailing_stop
 
 
 def _r(x, nd=3):

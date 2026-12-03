@@ -164,3 +164,7 @@ input { min-width: 180px; flex: 0 1 240px; }
 .finding { border-left: 2px solid var(--line-2); padding: 6px 12px; margin-bottom: 10px; }
 .finding.warning { border-color: var(--amber); }
 .finding .t { font-weight: 600; font-size: 13px; } .finding .e, .finding .s { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+
+#acct-seg button { min-height: 34px; padding: 6px 12px; }
+@media (max-width: 640px) { .topbar { flex-wrap: wrap; } .brand-sep, .brand-mode { display: none; } }
+.pipeline .empty { grid-column: 1 / -1; }

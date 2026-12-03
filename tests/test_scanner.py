@@ -46,3 +46,24 @@ def test_new_listings_are_skipped():
         cid = c.id
     out = TechnicalAnalyst(md).run(cid, items)
     assert [a.symbol for a in out] == ["OLDUSDT"]
+
+
+def test_research_tool_runs(monkeypatch, capsys):
+    from app import research
+    from app.data.synthetic import SyntheticProvider
+
+    class Fake(SyntheticProvider):
+        def __init__(self):
+            super().__init__(symbols=["SYNBTC", "SYNETH", "SYNSOL"])
+
+        def list_tickers(self):
+            ts = super().list_tickers()
+            for t in ts:
+                t.quote_volume = 1e9
+            return ts
+
+    monkeypatch.setattr(research, "BinanceProvider", Fake)
+    monkeypatch.setattr("sys.argv", ["research", "--markets", "3"])
+    assert research.main() == 0
+    out = capsys.readouterr().out
+    assert "3 Märkte" in out and "GESAMT" in out and "EMPFEHLUNG" in out

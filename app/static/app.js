@@ -13,7 +13,30 @@
   const ago = (t) => { if (!t) return "nie"; const s = Date.now() / 1000 - t; if (s < 60) return `vor ${Math.max(0, s | 0)} s`; if (s < 3600) return `vor ${(s / 60) | 0} min`; if (s < 86400) return `vor ${(s / 3600).toFixed(1)} h`; return `vor ${(s / 86400).toFixed(1)} T`; };
   const STATUS_DOT = { ok: "green", working: "green", idle: "yellow", warning: "yellow", halted: "yellow", error: "red", never: "" };
 
+  // ------------------------------------------------------------- paper account (10.000 € / 1.000 € ...)
+  let account = null, accounts = [];
+  try { account = localStorage.getItem("acct"); } catch (e) {}
+  function withAccount(path) {
+    if (!account || !path.startsWith("/api/")) return path;
+    return path + (path.includes("?") ? "&" : "?") + "account=" + encodeURIComponent(account);
+  }
+  async function loadAccounts() {
+    try { accounts = await api("/api/accounts"); } catch (e) { accounts = []; }
+    if (!accounts.find((a) => a.name === account)) account = (accounts.find((a) => a.main) || {}).name || null;
+    const seg = $("#acct-seg");
+    seg.classList.toggle("hidden", accounts.length < 2);
+    seg.innerHTML = accounts.map((a) => `<button data-a="${esc(a.name)}" class="${a.name === account ? "active" : ""}">${num(a.capital, 0)} €</button>`).join("");
+    seg.querySelectorAll("button").forEach((b) => (b.onclick = () => {
+      account = b.dataset.a; try { localStorage.setItem("acct", account); } catch (e) {}
+      seg.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+      if (term.chart) term.chart.data = null;
+      refresh();
+    }));
+  }
+  const accountLabel = () => { const a = accounts.find((x) => x.name === account); return a && !a.main ? ` · ${num(a.capital, 0)} €` : ""; };
+
   async function api(path, opts = {}) {
+    path = withAccount(path);
     const r = await fetch(path, { credentials: "same-origin", headers: { "Content-Type": "application/json" }, ...opts });
     if (r.status === 401) { location.reload(); throw new Error("auth"); }
     if (!r.ok) { let m = r.statusText; try { m = (await r.json()).detail || m; } catch (e) {} throw new Error(m); }
@@ -41,7 +64,7 @@
   async function loadOverview() {
     overview = await api("/api/overview");
     $("#synthetic-banner").classList.toggle("hidden", !overview.synthetic);
-    $("#brand-mode").textContent = overview.synthetic ? "TEST · SYNTHETISCH" : "PAPER";
+    $("#brand-mode").textContent = (overview.synthetic ? "TEST · SYNTHETISCH" : "PAPER") + accountLabel();
     const h = overview.health, pill = $("#health-pill");
     pill.querySelector(".dot").className = "dot " + h;
     pill.querySelector("span").textContent = { green: "System OK", yellow: "Eingeschränkt", red: "Störung" }[h] || h;
@@ -294,7 +317,7 @@
     } catch (e) { if (e.message !== "auth") toast("Fehler: " + e.message); console.error(e); }
     finally { busy = false; if (again) setTimeout(refresh, 0); }
   }
-  showTab(active);
+  loadAccounts().finally(() => showTab(active));
   setInterval(() => { if (!document.hidden) refresh(); }, 10000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   window.addEventListener("resize", () => { if (active === "overview" || active === "performance") refresh(); });

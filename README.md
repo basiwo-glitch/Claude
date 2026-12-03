@@ -58,6 +58,13 @@ Das legt systemd-Dienste (`ai-trader-worker`, `ai-trader-api` auf 127.0.0.1:8090
 **Lokal ausprobieren:** `cp .env.example .env` (Werte setzen), dann `docker compose up -d --build`.
 **Ohne echte Daten (Demo):** `MARKET_DATA_MODE=synthetic`. Alles läuft dann auf dem Konto TEST, und das Dashboard zeigt einen gelben Warnbalken.
 
+## Zweites Konto und Varianten
+
+* **1.000-€-Konto:** `EXTRA_ACCOUNTS=PAPER_1K:1000` (Standard). Es handelt dieselben Signale mit eigenem Kapital, eigener Risikoprüfung und eigener Bilanz. Umschalten oben rechts im Dashboard.
+* **Trailing-Stop** (`TRAILING_STOP=true`): Ab +1 R wandert der Stop auf den Einstieg und folgt danach dem besten Kurs im Abstand des Anfangsrisikos.
+* **Tagestrend-Filter** (`HTF_FILTER=true`): keine Longs gegen einen fallenden, keine Shorts gegen einen steigenden Tagestrend.
+* Beide sind standardmäßig aus. `python -m app.research` vergleicht die Varianten auf echter Binance-Historie nach Kosten. Eingeschaltet wird nur, was dort besser abschneidet.
+
 ## Nachweise / Tests
 
 `python -m pytest -q tests`: Indikatoren gegen pandas-Referenz, Replay-Logik, Risikoprüfungen, Fills und G&V (long/short, Gap, Stop-zuerst, Zeitstopp, Glattstellung), Doppelorder-Schutz, Tagesverlust- und Drawdown-Stopp, Datenanbieter mit simulierten API-Antworten (Fail-over, 429, Circuit Breaker), API-Auth, Worker im Hintergrund mit Lease, vollständige Pipeline über 16 simulierte Stunden.
