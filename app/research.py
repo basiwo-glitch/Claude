@@ -120,9 +120,6 @@ def main() -> int:
     return 0
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
 
 # ----------------------------------------------------------------------------- optimisation
 GRID_TF = {"scalping": ["5m", "15m"], "daytrading": ["15m", "1h"], "momentum": ["1h", "4h", "1d"],
@@ -282,3 +279,7 @@ def reset() -> int:
     else:
         print("Es waren keine optimierten Parameter aktiv.")
     return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

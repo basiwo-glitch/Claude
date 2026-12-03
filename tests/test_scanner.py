@@ -105,3 +105,13 @@ def test_optimize_apply_and_get_strategy(monkeypatch, tmp_path, capsys):
     assert STRATEGIES["momentum"].sl_atr == 2.0  # defaults untouched
     assert research.reset() == 0
     assert get_strategy("momentum", "crypto").timeframe("crypto") == "1h"
+
+
+def test_research_runs_as_module():
+    """`python -m app.research` must reach every subcommand (main guard at the end of the file)."""
+    import subprocess
+    import sys
+
+    r = subprocess.run([sys.executable, "-m", "app.research", "reset"], capture_output=True, text=True, timeout=60,
+                       env={**__import__("os").environ, "STRATEGY_PARAMS_FILE": "/nonexistent/x.json"})
+    assert r.returncode == 0 and "keine optimierten Parameter" in r.stdout, r.stderr
