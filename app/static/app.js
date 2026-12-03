@@ -73,6 +73,14 @@
     k.textContent = overview.kill_switch.active ? "Kill Switch AKTIV" : "Kill Switch";
     return overview;
   }
+  $("#health-pill").style.cursor = "pointer";
+  $("#health-pill").onclick = async () => {
+    const h = await api("/api/health");
+    const bad = h.components.filter((c) => c.status !== "green");
+    modal(`<h2>Systemstatus</h2>` + (bad.length
+      ? `<p class="note">Diese Komponenten sind nicht grün:</p><div class="components">${bad.map((c) => `<div class="comp"><span class="dot ${c.status}"></span><div><div class="name">${esc(c.name)}</div><div class="detail">${esc(c.detail)}</div></div></div>`).join("")}</div>`
+      : `<p class="note">Alle ${h.components.length} Komponenten arbeiten normal.</p>`));
+  };
   $("#btn-kill").onclick = async () => {
     const on = overview && overview.kill_switch.active;
     if (!confirm(on ? "Kill Switch aufheben und Handel wieder erlauben?" : "Kill Switch aktivieren? Es werden keine neuen Trades eröffnet.")) return;

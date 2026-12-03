@@ -40,6 +40,11 @@ def system_health() -> dict:
         halt = get_state(s, f"halt:{st.account_name}", {"active": False})
         agents = {a.name: a for a in s.query(AgentState).all()}
         selftest = get_state(s, "selftest")
+        from app.db import Cycle
+
+        last_ok = (s.query(Cycle.finished_at).filter(Cycle.account == st.account_name, Cycle.status == "ok")
+                   .order_by(Cycle.id.desc()).first())
+        last_ok_cycle_age = _age(last_ok[0]) if last_ok else None
 
     hb_age = _age(hb.get("ts"))
     if hb_age is not None and hb_age < 30 and hb.get("leader"):
@@ -63,6 +68,8 @@ def system_health() -> dict:
         age = _age(j.get("last_end"))
         if j.get("status") == "running" and (j.get("overdue_sec") or 0) <= 0:
             prev_ok = j.get("runs", 0) > 0 and (j.get("failures", 0) < j.get("runs", 0))
+            if not prev_ok and key == "cycle":  # right after a worker restart: look at the stored cycles
+                prev_ok = last_ok_cycle_age is not None and last_ok_cycle_age < limits[key]
             comps.append(_c(label, "green" if prev_ok else "yellow", "läuft gerade", job=j))
         elif j.get("status") == "ok" and age is not None and age < limits[key]:
             comps.append(_c(label, "green", f"zuletzt erfolgreich {_fmt_age(age)} ({j.get('duration')} s)", job=j))
