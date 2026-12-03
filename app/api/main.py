@@ -154,7 +154,19 @@ def healthz():
 
 @app.get("/")
 def index(_=Depends(require_auth)):
-    return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
+    """Dashboard page. Asset URLs carry a version stamp so a browser never mixes an old page with new scripts."""
+    import hashlib
+
+    from fastapi.responses import HTMLResponse
+
+    h = hashlib.sha1()
+    for name in ("index.html", "app.js", "chart.js", "styles.css"):
+        h.update((STATIC / name).read_bytes())
+    v = h.hexdigest()[:10]
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    for name in ("app.js", "chart.js", "styles.css"):
+        html = html.replace(f"/static/{name}\"", f"/static/{name}?v={v}\"")
+    return HTMLResponse(html, headers={"Cache-Control": "no-store, max-age=0"})
 
 
 @app.get("/static/{name}")
@@ -162,7 +174,8 @@ def static_file(name: str, _=Depends(require_auth)):
     path = (STATIC / name).resolve()
     if path.parent != STATIC.resolve() or not path.is_file():
         raise HTTPException(404)
-    return FileResponse(path, headers={"Cache-Control": "no-cache"})
+    # versioned URLs (?v=...) may be cached; the page itself is never cached
+    return FileResponse(path, headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 # ---------------------------------------------------------------------------- read

@@ -24,6 +24,7 @@
     try { accounts = await api("/api/accounts"); } catch (e) { accounts = []; }
     if (!accounts.find((a) => a.name === account)) account = (accounts.find((a) => a.main) || {}).name || null;
     const seg = $("#acct-seg");
+    if (!seg) return;
     seg.classList.toggle("hidden", accounts.length < 2);
     seg.innerHTML = accounts.map((a) => `<button data-a="${esc(a.name)}" class="${a.name === account ? "active" : ""}" title="${num(a.risk_per_trade_pct, 1)} % Risiko pro Trade, max. ${a.max_open_positions} Positionen">${esc(a.label)}</button>`).join("");
     seg.querySelectorAll("button").forEach((b) => (b.onclick = () => {
@@ -229,7 +230,7 @@
   let balCache = null;
   document.querySelectorAll("#bal-seg button").forEach((b) => (b.onclick = () => { balPeriod = b.dataset.p; localStorageSet("bal", balPeriod); drawBalance(); }));
   function drawBalance() {
-    const b = balCache; if (!b) return;
+    const b = balCache; if (!b || !$("#bal-table")) return;
     document.querySelectorAll("#bal-seg button").forEach((x) => x.classList.toggle("active", x.dataset.p === balPeriod));
     const rows = b[balPeriod] || [];
     const label = balPeriod === "daily" ? "Tag" : "Monat";
