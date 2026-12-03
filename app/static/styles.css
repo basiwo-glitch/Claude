@@ -168,3 +168,4 @@ input { min-width: 180px; flex: 0 1 240px; }
 #acct-seg button { min-height: 34px; padding: 6px 12px; }
 @media (max-width: 640px) { .topbar { flex-wrap: wrap; } .brand-sep, .brand-mode { display: none; } }
 .pipeline .empty { grid-column: 1 / -1; }
+#acct-seg { max-width: 100%; overflow-x: auto; } #acct-seg button { white-space: nowrap; }

@@ -129,7 +129,14 @@ async def _select_account(request: Request, call_next):
 @app.get("/api/accounts")
 def accounts_ep(_=Depends(require_auth)):
     st = get_settings()
-    return [{"name": n, "capital": st.capital_for(n), "main": n == st.account_name} for n in _accounts()]
+    out = []
+    for n in _accounts():
+        rp = st.risk_for(n)
+        cap = st.capital_for(n)
+        out.append({"name": n, "capital": cap, "main": n == st.account_name,
+                    "label": rp.label or f"{cap:,.0f} €".replace(",", "."),
+                    "risk_per_trade_pct": rp.risk_per_trade_pct, "max_open_positions": rp.max_open_positions})
+    return out
 
 
 # ---------------------------------------------------------------------------- public

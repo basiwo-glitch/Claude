@@ -25,7 +25,7 @@
     if (!accounts.find((a) => a.name === account)) account = (accounts.find((a) => a.main) || {}).name || null;
     const seg = $("#acct-seg");
     seg.classList.toggle("hidden", accounts.length < 2);
-    seg.innerHTML = accounts.map((a) => `<button data-a="${esc(a.name)}" class="${a.name === account ? "active" : ""}">${num(a.capital, 0)} €</button>`).join("");
+    seg.innerHTML = accounts.map((a) => `<button data-a="${esc(a.name)}" class="${a.name === account ? "active" : ""}" title="${num(a.risk_per_trade_pct, 1)} % Risiko pro Trade, max. ${a.max_open_positions} Positionen">${esc(a.label)}</button>`).join("");
     seg.querySelectorAll("button").forEach((b) => (b.onclick = () => {
       account = b.dataset.a; try { localStorage.setItem("acct", account); } catch (e) {}
       seg.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
@@ -33,7 +33,7 @@
       refresh();
     }));
   }
-  const accountLabel = () => { const a = accounts.find((x) => x.name === account); return a && !a.main ? ` · ${num(a.capital, 0)} €` : ""; };
+  const accountLabel = () => { const a = accounts.find((x) => x.name === account); return ""; };
 
   async function api(path, opts = {}) {
     path = withAccount(path);

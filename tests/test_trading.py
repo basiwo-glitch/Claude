@@ -298,3 +298,31 @@ def test_trailing_stop_in_live_monitor(env, monkeypatch):
     with session_scope() as s:
         pos = s.get(Position, pid)
         assert pos.exit_reason.startswith("Trailing-Stop") and pos.pnl_eur > 0
+
+
+def test_small_account_profiles(env, monkeypatch):
+    monkeypatch.setenv("EXTRA_ACCOUNTS", "PAPER_100:100,PAPER_100X:100")
+    from app.config import reset_settings_cache
+    from app.db import get_state
+
+    reset_settings_cache()
+    _, md, p = env
+    st = get_settings()
+    assert st.risk_for("PAPER_100").risk_per_trade_pct == 2.0 and st.risk_for("PAPER").risk_per_trade_pct == 0.5
+    sizes = {}
+    for acct in ("PAPER_100", "PAPER_100X"):
+        sid = make_signal(account=acct, entry=100, sl=94, tp=112, atr=4.0)  # wide stop like a daily breakout
+        approved, _ = review(md, [sid], account=acct)
+        assert approved == [sid], acct
+        with session_scope() as s:
+            sizes[acct] = s.get(Signal, sid).risk_notes["sizing"]
+    assert sizes["PAPER_100"]["risk_eur"] <= 2.0 + 1e-6
+    assert 9.0 < sizes["PAPER_100X"]["risk_eur"] <= 10.0 + 1e-6      # 10 % risk needs leverage
+    assert sizes["PAPER_100X"]["notional_eur"] > 100                  # > account size = margin
+    # a blown-up experiment account halts itself but never stops the main system
+    with session_scope() as s:
+        get_account(s, "PAPER_100").cash = 60.0
+    RiskManager(md).check_account_limits("PAPER_100")
+    with session_scope() as s:
+        assert get_state(s, "halt:PAPER_100")["kind"] == "drawdown"
+        assert not get_state(s, "kill_switch").get("active")

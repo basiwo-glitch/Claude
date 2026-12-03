@@ -53,6 +53,30 @@ DEFAULT_STOCKS = (
 )
 
 
+@dataclass
+class RiskProfile:
+    label: str | None
+    risk_per_trade_pct: float
+    max_open_positions: int
+    max_position_pct: float
+    max_gross_exposure_pct: float
+    max_daily_loss_pct: float
+    max_drawdown_pct: float
+
+
+# Experiment accounts with 100 EUR (paper only): "normal" vs. "aggressive" risk.
+# Above 100 % position / gross exposure means leverage (margin); only used by the aggressive account to show
+# what 10 % risk per trade really does. Its stops are set so wide that it is never halted.
+ACCOUNT_PROFILES: dict[str, dict] = {
+    "PAPER_100": {"label": "100 € · 2 %", "risk_per_trade_pct": 2.0, "max_open_positions": 3,
+                  "max_position_pct": 40.0, "max_gross_exposure_pct": 100.0, "max_daily_loss_pct": 6.0,
+                  "max_drawdown_pct": 30.0},
+    "PAPER_100X": {"label": "100 € · 10 %", "risk_per_trade_pct": 10.0, "max_open_positions": 3,
+                   "max_position_pct": 300.0, "max_gross_exposure_pct": 300.0, "max_daily_loss_pct": 100.0,
+                   "max_drawdown_pct": 100.0},
+}
+
+
 @dataclass(frozen=True)
 class Settings:
     # --- general -----------------------------------------------------------
@@ -124,7 +148,7 @@ class Settings:
     htf_filter: bool = field(default_factory=lambda: _bool("HTF_FILTER", False))
 
     # --- additional paper accounts trading the same signals: "NAME:capital,..." -------
-    extra_accounts_raw: str = field(default_factory=lambda: _env("EXTRA_ACCOUNTS", "PAPER_1K:1000") or "")
+    extra_accounts_raw: str = field(default_factory=lambda: _env("EXTRA_ACCOUNTS", "PAPER_1K:1000,PAPER_100:100,PAPER_100X:100") or "")
 
     # --- strategy evaluation ----------------------------------------------------
     auto_disable_min_trades: int = field(default_factory=lambda: _int("AUTO_DISABLE_MIN_TRADES", 20))
@@ -164,6 +188,17 @@ class Settings:
 
     def capital_for(self, account: str) -> float:
         return self.extra_accounts.get(account, self.starting_capital)
+
+    def risk_for(self, account: str) -> "RiskProfile":
+        """Effective risk settings of an account (built-in profile for small accounts, else global)."""
+        base = RiskProfile(label=None, risk_per_trade_pct=self.risk_per_trade_pct,
+                           max_open_positions=self.max_open_positions, max_position_pct=self.max_position_pct,
+                           max_gross_exposure_pct=self.max_gross_exposure_pct,
+                           max_daily_loss_pct=self.max_daily_loss_pct, max_drawdown_pct=self.max_drawdown_pct)
+        prof = ACCOUNT_PROFILES.get(account)
+        if prof is None:
+            return base
+        return RiskProfile(**{**base.__dict__, **prof})
 
 
 @lru_cache(maxsize=1)

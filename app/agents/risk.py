@@ -75,15 +75,17 @@ class RiskManager(Agent):
                 set_state(s, halt_key(account), halt)
                 self.decision(f"[{account}] Tagesverlust-Sperre aufgehoben (neuer Tag).")
             if not halt.get("active"):
-                if dd >= self.st.max_drawdown_pct:
+                rp = self.st.risk_for(account)
+                if dd >= rp.max_drawdown_pct:
                     halt = {"active": True, "kind": "drawdown", "at": now(),
-                            "reason": f"Max. Drawdown {dd:.2f} % ≥ {self.st.max_drawdown_pct} % – manuelle Freigabe nötig"}
+                            "reason": f"Max. Drawdown {dd:.2f} % ≥ {rp.max_drawdown_pct} % – manuelle Freigabe nötig"}
                     set_state(s, halt_key(account), halt)
-                    set_kill_switch(s, True, halt["reason"], "risk")
+                    if account == self.st.account_name:  # the global kill switch only for the main account
+                        set_kill_switch(s, True, halt["reason"], "risk")
                     self.decision(f"[{account}] NOTSTOPP: {halt['reason']}", level="WARNING")
-                elif daily <= -self.st.max_daily_loss_pct:
+                elif daily <= -rp.max_daily_loss_pct:
                     halt = {"active": True, "kind": "daily_loss", "date": today_str(), "at": now(),
-                            "reason": f"Tagesverlust {daily:.2f} % ≤ -{self.st.max_daily_loss_pct} % – Pause bis morgen"}
+                            "reason": f"Tagesverlust {daily:.2f} % ≤ -{rp.max_daily_loss_pct} % – Pause bis morgen"}
                     set_state(s, halt_key(account), halt)
                     self.decision(f"[{account}] Handel pausiert: {halt['reason']}", level="WARNING")
             return {"equity": eq, "daily_pct": daily, "drawdown_pct": dd, "halt": halt}
@@ -179,10 +181,11 @@ class RiskManager(Agent):
         exists = s.query(Order.id).filter(Order.client_order_id == cid).first() is not None
         chk("idempotent", "Signal noch nicht ausgeführt", not exists, cid)
         n_open = len(opens) + planned_count
-        chk("max_positions", f"Max. {st.max_open_positions} offene Positionen", n_open < st.max_open_positions, n_open)
+        rp = st.risk_for(account)
+        chk("max_positions", f"Max. {rp.max_open_positions} offene Positionen", n_open < rp.max_open_positions, n_open)
         # direction balance: at most X % of the position slots may point the same way, so one market-wide
         # move cannot hit every position at once (the remaining slots stay free for the other side)
-        side_cap = max(1, int(st.max_open_positions * st.max_same_direction_pct / 100))
+        side_cap = max(1, int(rp.max_open_positions * st.max_same_direction_pct / 100))
         same = sum(1 for p in opens if p.side == sig.side) + (planned_sides or {}).get(sig.side, 0)
         side_label = "Long" if sig.side == "long" else "Short"
         chk("direction", f"Max. {side_cap} {side_label}-Positionen gleichzeitig ({st.max_same_direction_pct:.0f} %)",
@@ -239,17 +242,17 @@ class RiskManager(Agent):
             chk("fx", "Wechselkurs verfügbar", False, str(e)[:120])
             return False, checks, sizing
         qv = (sig.rationale or {}).get("quote_volume")
-        risk_budget = equity * st.risk_per_trade_pct / 100
-        approx_notional = equity * st.max_position_pct / 100
+        risk_budget = equity * rp.risk_per_trade_pct / 100
+        approx_notional = equity * rp.max_position_pct / 100
         slip = slippage_bps(sig.asset_class, qv, approx_notional, st) / 10_000
         fee_rate = fee_eur(sig.asset_class, approx_notional, st) / max(approx_notional, 1)
         per_unit = risk_unit * fx + 2 * price * fx * (slip + fee_rate)
         qty = risk_budget / per_unit if per_unit > 0 else 0.0
         caps = {"risk": qty}
-        caps["max_position"] = equity * st.max_position_pct / 100 / (price * fx)
-        remaining_gross = equity * st.max_gross_exposure_pct / 100 - snap["gross_exposure"] - planned_exposure
+        caps["max_position"] = equity * rp.max_position_pct / 100 / (price * fx)
+        remaining_gross = equity * rp.max_gross_exposure_pct / 100 - snap["gross_exposure"] - planned_exposure
         caps["gross_exposure"] = max(0.0, remaining_gross) / (price * fx)
-        if sig.side == "long":
+        if sig.side == "long" and rp.max_gross_exposure_pct <= 100:  # above 100 % = margin account
             caps["cash"] = max(0.0, (acc.cash - planned_exposure) * 0.995) / (price * fx * (1 + slip + fee_rate))
         qty = max(0.0, min(caps.values()))
         binding = min(caps, key=caps.get)
