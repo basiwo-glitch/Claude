@@ -24,7 +24,8 @@ sleep 2
 fail2ban-client status sshd | sed -n '1,8p' || echo "!! fail2ban-Status nicht abrufbar"
 
 echo ">> 2/3 Push-Benachrichtigungen (ntfy)"
-if ! grep -q '^NTFY_TOPIC=' .env; then
+if ! grep -q '^NTFY_TOPIC=.' .env; then
+  sed -i '/^NTFY_TOPIC=$/d' .env
   echo "NTFY_TOPIC=aitrader-$(openssl rand -hex 8)" >> .env
 fi
 grep -q '^NTFY_TRADES=' .env || echo "NTFY_TRADES=main" >> .env
