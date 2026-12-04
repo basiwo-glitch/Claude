@@ -10,6 +10,7 @@ import math
 
 from sqlalchemy.orm import Session
 
+from app import notify
 from app.agents.base import Agent
 from app.config import get_settings
 from app.data.hub import MarketData
@@ -83,11 +84,14 @@ class RiskManager(Agent):
                     if account == self.st.account_name:  # the global kill switch only for the main account
                         set_kill_switch(s, True, halt["reason"], "risk")
                     self.decision(f"[{account}] NOTSTOPP: {halt['reason']}", level="WARNING")
+                    notify.send(f"AI Trader: Notstopp ({account})", halt["reason"], priority="high", tags="rotating_light")
                 elif daily <= -rp.max_daily_loss_pct:
                     halt = {"active": True, "kind": "daily_loss", "date": today_str(), "at": now(),
                             "reason": f"Tagesverlust {daily:.2f} % ≤ -{rp.max_daily_loss_pct} % – Pause bis morgen"}
                     set_state(s, halt_key(account), halt)
                     self.decision(f"[{account}] Handel pausiert: {halt['reason']}", level="WARNING")
+                    if account == self.st.account_name:
+                        notify.send(f"AI Trader: Tagespause ({account})", halt["reason"], tags="pause_button")
             return {"equity": eq, "daily_pct": daily, "drawdown_pct": dd, "halt": halt}
 
     def register_cycle_result(self, ok: bool, account: str) -> None:
@@ -105,6 +109,8 @@ class RiskManager(Agent):
             if n >= self.st.max_consecutive_errors and not kill_switch_state(s).get("active"):
                 set_kill_switch(s, True, f"{n} fehlgeschlagene Zyklen in Folge", "risk")
                 self.decision(f"NOTSTOPP: {n} fehlgeschlagene Zyklen in Folge – Kill Switch aktiviert.", level="WARNING")
+                notify.send("AI Trader: Kill Switch aktiviert", f"{n} fehlgeschlagene Zyklen in Folge ({account}). "
+                            "Bitte im Dashboard unter System prüfen.", priority="urgent", tags="rotating_light")
 
     # -- signal level -------------------------------------------------------------------
     def review(self, cycle_id: int, signal_ids: list[int], account: str) -> tuple[list[int], dict]:

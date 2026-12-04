@@ -532,6 +532,10 @@ def kill_switch(body: KillSwitchBody, user=Depends(require_auth)):
     with session_scope() as s:
         v = set_kill_switch(s, body.active, body.reason or ("manuell aktiviert" if body.active else "manuell aufgehoben"),
                             user, body.flatten)
+        from app import notify
+
+        notify.send(f"AI Trader: Kill Switch {'AKTIV' if body.active else 'aufgehoben'}", v["reason"],
+                    priority="high" if body.active else "default", tags="rotating_light" if body.active else "ok")
         s.add(AgentLog(agent="risk", level="WARNING", message=f"Kill Switch {'AKTIVIERT' if body.active else 'deaktiviert'} "
                        f"durch {user}: {v['reason']}" + (" – alle Positionen werden glattgestellt" if v["flatten"] else ""),
                        data=v, ts=now()))

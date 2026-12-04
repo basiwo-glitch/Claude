@@ -135,6 +135,21 @@ def system_health() -> dict:
     if selftest:
         comps.append(_c("Integrations-Selbsttest", "green" if selftest.get("ok") else "red",
                         f"{'bestanden' if selftest.get('ok') else 'FEHLGESCHLAGEN'} {_fmt_age(_age(selftest.get('at')))}"))
+    with session_scope() as s:
+        bk = get_state(s, "backup")
+    if st.database_url.startswith("sqlite"):
+        if not bk:
+            comps.append(_c("Datensicherung", "yellow", "noch keine Sicherung (läuft einmal täglich)"))
+        elif not bk.get("ok"):
+            comps.append(_c("Datensicherung", "red", f"fehlgeschlagen: {bk.get('detail')}"))
+        else:
+            age = _age(bk.get("at"))
+            comps.append(_c("Datensicherung", "green" if age is not None and age < 36 * 3600 else "yellow",
+                            f"letzte Sicherung {_fmt_age(age)} ({bk.get('size_mb')} MB, 14 Tage aufbewahrt)"))
+    from app import notify
+
+    comps.append(_c("Push-Benachrichtigungen", "green",
+                    "aktiv (ntfy)" if notify.enabled() else "nicht eingerichtet (optional)"))
     comps.append(_c("Echtgeld-Modus", "green", "deaktiviert (nur Paper-Trading)"))
 
     worst = "green"

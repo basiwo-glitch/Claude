@@ -85,6 +85,12 @@ def _short(res):
     return {k: res[k] for k in keep if k in res}
 
 
+def _housekeeping() -> dict:
+    from app import housekeeping
+
+    return {"status": "ok", **{k: (v if isinstance(v, dict) else "gesendet") for k, v in housekeeping.run().items()}}
+
+
 class Worker:
     def __init__(self) -> None:
         self.st = get_settings()
@@ -100,6 +106,7 @@ class Worker:
             Job("cycle", st.cycle_interval_sec, self.orch.run_cycle, st.cycle_timeout_sec),
             Job("monitor", st.monitor_interval_sec, self.orch.run_monitor, 120),
             Job("performance", st.performance_interval_sec, self.orch.run_performance, 300),
+            Job("housekeeping", 300, _housekeeping, 900),
         ]
         # first cycle shortly after start, monitor first
         self.jobs[0].next_run = time.time() + 3

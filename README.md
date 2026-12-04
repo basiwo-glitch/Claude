@@ -80,3 +80,14 @@ Das legt systemd-Dienste (`ai-trader-worker`, `ai-trader-api` auf 127.0.0.1:8090
 * Yahoo Finance ist eine inoffizielle, rate-limitierte Quelle. Bei Ausfällen fallen nur die Aktien weg, Krypto läuft weiter. Ein Anbieter mit API-Schlüssel lässt sich über `MarketDataProvider` anbinden.
 * Paper-Fills sind ein Modell (Kurs + Slippage). Echte Orderbücher, Teilausführungen und Leihgebühren für Shorts werden nicht simuliert.
 * Der Kill Switch nach Fehlerserien bleibt aktiv, bis Sie ihn bewusst aufheben.
+
+## Absicherung, Backups, Push-Benachrichtigungen
+
+Einmalig als root: `bash /opt/ai-trader/deploy/setup_extras.sh`
+
+* **fail2ban** sperrt IPs nach 5 falschen SSH-Logins in 10 min für 1 h (Wiederholer bis 1 Woche).
+  Passwort-Login bleibt erlaubt, damit man sich nicht aussperrt.
+* **Backup**: der Worker sichert die SQLite-DB einmal täglich nach `data/backups/` (14 Tage).
+  Status unter System → „Datensicherung“.
+* **ntfy**: Push bei Trades des Hauptkontos, Kill Switch/Notstopp/Tagespause und täglich um 21 Uhr
+  die Bilanz aller Konten. App „ntfy“ installieren und das vom Skript ausgegebene Thema abonnieren.

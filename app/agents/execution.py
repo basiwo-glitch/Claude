@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import time
 
+from app import notify
 from app.agents.base import Agent
 from app.agents.risk import client_order_id, kill_switch_state
 from app.brokers.base import Fill
@@ -96,6 +97,11 @@ class ExecutionAgent(Agent):
                 f"(Ref {price:.6g}, Slippage {pos.slippage_eur:.2f} €, Gebühr {pos.entry_fee_eur:.2f} €). "
                 f"SL {pos.stop_loss:.6g}, TP {pos.take_profit:.6g}.",
                 {"position_id": pos.id, "client_order_id": cid, "test": sig.is_test})
+            if notify.trade_enabled(account, self.st.account_name) and not sig.is_test:
+                notify.send(f"{'Kauf' if sig.side == 'long' else 'Leerverkauf'} {sig.symbol}",
+                            f"{sig.strategy} · {pos.qty:.6g} @ {pos.entry_price:.6g} · Stop {pos.stop_loss:.6g} · "
+                            f"Ziel {pos.take_profit:.6g} · Konto {account}", tags="chart_with_upwards_trend"
+                            if sig.side == "long" else "chart_with_downwards_trend")
             record_equity(s, acc, force=True)
             return pos.id
 
@@ -207,6 +213,10 @@ class ExecutionAgent(Agent):
                           f"→ {pos.pnl_eur:+.2f} € ({pos.r_multiple:+.2f} R)" if pos.r_multiple is not None else
                           f"GESCHLOSSEN {pos.symbol}: {labels[kind]}",
                           {"position_id": pos.id, "pnl_eur": pos.pnl_eur, "test": pos.is_test})
+            if notify.trade_enabled(account, self.st.account_name) and not pos.is_test and pos.pnl_eur is not None:
+                notify.send(f"{pos.pnl_eur:+.2f} € {pos.symbol}".replace(".", ","),
+                            f"{labels[kind]} · {pos.strategy} {pos.side} · {pos.r_multiple or 0:+.2f} R · Konto {account}",
+                            tags="moneybag" if pos.pnl_eur > 0 else "small_red_triangle_down")
             record_equity(s, acc, force=True)
             return "closed"
 
