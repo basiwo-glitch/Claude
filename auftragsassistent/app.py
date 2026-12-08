@@ -65,18 +65,18 @@ def betrieb_laden(betrieb_id: str) -> dict:
     return json.loads(pfad.read_text(encoding="utf-8"))
 
 
-def benachrichtigen(titel: str, text: str, prioritaet: str = "default") -> None:
-    if not NTFY_TOPIC:
-        return
-    try:
-        requests.post(
-            f"https://ntfy.sh/{NTFY_TOPIC}",
-            data=text.encode("utf-8"),
-            headers={"Title": titel.encode("utf-8"), "Priority": prioritaet},
-            timeout=5,
-        )
-    except requests.RequestException:
-        log.warning("ntfy nicht erreichbar")
+def benachrichtigen(titel: str, text: str, prioritaet: str = "default", topics: list[str] | None = None) -> None:
+    """Push über ntfy.sh an das eigene Topic und optional an Topics der Betriebe."""
+    for topic in dict.fromkeys(t for t in [NTFY_TOPIC, *(topics or [])] if t):
+        try:
+            requests.post(
+                f"https://ntfy.sh/{topic}",
+                data=text.encode("utf-8"),
+                headers={"Title": titel.encode("utf-8"), "Priority": prioritaet},
+                timeout=5,
+            )
+        except Exception:  # Benachrichtigung darf eine Anfrage nie scheitern lassen
+            log.warning("ntfy-Benachrichtigung fehlgeschlagen", exc_info=True)
 
 
 # ---------- Schutz gegen Missbrauch (KI-Kosten) ----------
@@ -107,14 +107,44 @@ def demo():
     return FileResponse(STATIC / "demo.html")
 
 
-@app.get("/impressum", include_in_schema=False)
+def rechtstext(datei: str) -> str:
+    """Füllt Impressum/Datenschutz aus Umgebungsvariablen, damit persönliche Daten nicht im Repo liegen."""
+    from html import escape
+    fehlt = "[nicht eingetragen]"
+    anschrift = os.getenv("IMPRESSUM_ANSCHRIFT", "")
+    zeilen = [z.strip() for z in anschrift.split("|") if z.strip()]
+    ust_id = os.getenv("IMPRESSUM_UST_ID", "").strip()
+    klein = os.getenv("IMPRESSUM_KLEINUNTERNEHMER", "").strip().lower() in ("1", "ja", "true")
+    if ust_id:
+        ust = "Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: " + escape(ust_id)
+    elif klein:
+        ust = "Kleinunternehmer gemäß § 19 UStG, es wird keine Umsatzsteuer ausgewiesen."
+    else:
+        ust = ""
+    werte = {
+        "NAME": escape(os.getenv("IMPRESSUM_NAME", "")) or fehlt,
+        "ANSCHRIFT": "<br>".join(escape(z) for z in zeilen) or fehlt,
+        "ANSCHRIFT_EINZEILIG": ", ".join(escape(z) for z in zeilen) or fehlt,
+        "EMAIL": escape(os.getenv("IMPRESSUM_EMAIL", "")) or fehlt,
+        "TELEFON": escape(os.getenv("IMPRESSUM_TELEFON", "")) or fehlt,
+        "UST": ust,
+        "HOSTER": escape(os.getenv("IMPRESSUM_HOSTER", "")) or "Die Website wird bei einem Hoster in der EU betrieben",
+        "STAND": escape(os.getenv("DATENSCHUTZ_STAND", "Dezember 2026")),
+    }
+    html = (STATIC / datei).read_text(encoding="utf-8")
+    for k, v in werte.items():
+        html = html.replace("{{" + k + "}}", v)
+    return html
+
+
+@app.get("/impressum", include_in_schema=False, response_class=HTMLResponse)
 def impressum():
-    return FileResponse(STATIC / "impressum.html")
+    return rechtstext("impressum.html")
 
 
-@app.get("/datenschutz", include_in_schema=False)
+@app.get("/datenschutz", include_in_schema=False, response_class=HTMLResponse)
 def datenschutz():
-    return FileResponse(STATIC / "datenschutz.html")
+    return rechtstext("datenschutz.html")
 
 
 @app.get("/formular/{betrieb_id}", include_in_schema=False, response_class=HTMLResponse)
@@ -168,15 +198,28 @@ def anfrage(betrieb_id: str, anfrage: Anfrage, request: Request):
             (time.time(), betrieb_id, anfrage.name, anfrage.kontakt, anfrage.plz, anfrage.text, ergebnis.model_dump_json()),
         )
     prio = "urgent" if ergebnis.dringlichkeit == "notfall" else "default"
-    benachrichtigen(f"[{betrieb['name']}] {ergebnis.gewerk}, {ergebnis.dringlichkeit}", f"{anfrage.name}, {anfrage.kontakt}\n{ergebnis.zusammenfassung}", prio)
+    benachrichtigen(f"[{betrieb['name']}] {ergebnis.gewerk}, {ergebnis.dringlichkeit}", f"{anfrage.name}, {anfrage.kontakt}\n{ergebnis.zusammenfassung}", prio,
+                    topics=[str(betrieb.get("ntfy_topic", ""))])
     return ergebnis
+
+
+def zugang_ok(betrieb: dict, token: str) -> bool:
+    """Admin-Token sieht alles, das Token aus der Betriebs-JSON nur diesen Betrieb."""
+    gueltig = [t for t in (ADMIN_TOKEN, str(betrieb.get("token", ""))) if len(t) >= 16]
+    return any(secrets.compare_digest(token, t) for t in gueltig)
+
+
+@app.get("/admin/{betrieb_id}", include_in_schema=False)
+def admin(betrieb_id: str):
+    betrieb_laden(betrieb_id)
+    return FileResponse(STATIC / "admin.html", headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
 
 @app.get("/api/anfragen/{betrieb_id}")
 def anfragen_liste(betrieb_id: str, token: str = ""):
-    if not ADMIN_TOKEN or not secrets.compare_digest(token, ADMIN_TOKEN):
+    betrieb = betrieb_laden(betrieb_id)
+    if not zugang_ok(betrieb, token):
         raise HTTPException(401, "Token fehlt oder falsch")
-    betrieb_laden(betrieb_id)
     with db() as con:
         zeilen = con.execute(
             "SELECT * FROM anfragen WHERE betrieb = ? ORDER BY zeit DESC LIMIT 200", (betrieb_id,)

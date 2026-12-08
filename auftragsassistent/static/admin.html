@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Anfragen – Auftragsassistent</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  .anfrage { margin-bottom: 16px; }
+  .kopf { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .zeit { color: var(--muted); font-size: .9rem; margin-left: auto; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  .leer { color: var(--muted); }
+  pre { white-space: pre-wrap; font-family: inherit; background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="logo">Anfragen</span><nav><select id="filter" aria-label="Filter"><option value="">Alle</option><option value="notfall">Nur Notfälle</option><option value="offen">Nur dringend und Notfall</option></select></nav></div></header>
+<main class="wrap"><section>
+  <p class="note" id="info">Lade …</p>
+  <div id="liste"></div>
+</section></main>
+<script>
+const params = new URLSearchParams(location.search);
+const betrieb = location.pathname.split('/').pop();
+const token = params.get('token') || '';
+let daten = [];
+function zeichnen() {
+  const f = document.getElementById('filter').value;
+  const liste = document.getElementById('liste');
+  const sichtbar = daten.filter(a => !f || (f === 'notfall' ? a.auswertung.dringlichkeit === 'notfall' : a.auswertung.dringlichkeit !== 'normal'));
+  liste.replaceChildren();
+  if (!sichtbar.length) { liste.innerHTML = '<p class="leer">Keine Anfragen.</p>'; return; }
+  for (const a of sichtbar) {
+    const w = a.auswertung, karte = document.createElement('div');
+    karte.className = 'card anfrage';
+    const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
+    const kopf = el('div', '', 'kopf');
+    kopf.append(el('span', { notfall: 'Notfall', hoch: 'Dringend', normal: 'Normal' }[w.dringlichkeit], 'badge ' + w.dringlichkeit),
+                el('strong', w.gewerk), el('span', a.name + ' · ' + a.kontakt + (a.plz ? ' · ' + a.plz : '')),
+                el('span', new Date(a.zeit * 1000).toLocaleString('de-DE'), 'zeit'));
+    karte.append(kopf, el('p', a.text));
+    if (!w.im_einzugsgebiet) karte.append(el('p', 'Außerhalb des Einzugsgebiets', 'note'));
+    const det = document.createElement('details');
+    det.append(el('summary', 'Antwortentwurf'), el('pre', w.antwort_entwurf));
+    const knopf = el('button', 'Entwurf kopieren', 'btn ghost');
+    knopf.type = 'button'; knopf.style.marginTop = '10px';
+    knopf.onclick = async () => { await navigator.clipboard.writeText(w.antwort_entwurf); knopf.textContent = 'Kopiert'; };
+    det.append(knopf);
+    karte.append(det);
+    liste.append(karte);
+  }
+}
+async function laden() {
+  const r = await fetch(`/api/anfragen/${encodeURIComponent(betrieb)}?token=${encodeURIComponent(token)}`);
+  const info = document.getElementById('info');
+  if (!r.ok) { info.textContent = r.status === 401 ? 'Zugangslink ungültig.' : 'Fehler beim Laden.'; return; }
+  daten = await r.json();
+  info.textContent = `${daten.length} Anfragen, aktualisiert ${new Date().toLocaleTimeString('de-DE')}`;
+  zeichnen();
+}
+document.getElementById('filter').onchange = zeichnen;
+laden(); setInterval(laden, 60000);
+</script>
+</body>
+</html>
