@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anfrage an {{BETRIEB_NAME}}</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>body{background:transparent}.card{max-width:640px;margin:0 auto}</style>
+</head>
+<body>
+<form id="f" class="card" novalidate>
+  <h3>Anfrage an {{BETRIEB_NAME}}</h3>
+  <label for="name">Name *</label><input id="name" name="name" required autocomplete="name">
+  <div class="row">
+    <div><label for="kontakt">E-Mail oder Telefon *</label><input id="kontakt" name="kontakt" required></div>
+    <div><label for="plz">PLZ</label><input id="plz" name="plz" inputmode="numeric" autocomplete="postal-code"></div>
+  </div>
+  <label for="text">Worum geht es? *</label><textarea id="text" name="text" required></textarea>
+  <p class="note">Ihre Angaben werden nur zur Bearbeitung Ihrer Anfrage gespeichert und mit KI-Unterstützung ausgewertet. <a href="/datenschutz" target="_blank">Datenschutz</a></p>
+  <button class="btn" type="submit">Anfrage senden</button>
+  <div class="meldung" id="m" role="status"></div>
+</form>
+<script>
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, m = document.getElementById('m');
+  try {
+    const r = await fetch('/api/anfrage/{{BETRIEB_ID}}', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
+    if (!r.ok) throw new Error();
+    const a = await r.json();
+    f.reset(); m.className = 'meldung ok';
+    m.textContent = a.dringlichkeit === 'notfall' ? 'Danke! Bei einem akuten Notfall rufen Sie bitte zusätzlich direkt an.' : 'Danke! Wir melden uns schnellstmöglich bei Ihnen.';
+  } catch { m.className = 'meldung fehler'; m.textContent = 'Bitte alle Pflichtfelder ausfüllen und erneut senden.'; }
+});
+</script>
+</body>
+</html>

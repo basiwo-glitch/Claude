@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auftragsassistent – keine Kundenanfrage mehr verpassen</title>
+<meta name="description" content="KI-Assistent für Handwerksbetriebe: beantwortet Anfragen in Minuten, fragt fehlende Infos nach und meldet Notfälle sofort.">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/">Auftragsassistent</a>
+  <nav><a href="#so-gehts">So geht's</a><a href="#preise">Preise</a><a href="/demo">Live-Demo</a><a class="btn" href="#kontakt">Kostenloses Gespräch</a></nav>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <h1>Jede Kundenanfrage beantwortet, während Sie auf der Baustelle sind.</h1>
+  <p class="lead">Der Auftragsassistent liest Anfragen von Ihrer Website, ordnet sie ein, fragt fehlende Infos nach und schickt Ihnen Notfälle sofort aufs Handy. Sie entscheiden nur noch, welche Aufträge Sie annehmen.</p>
+  <div class="actions"><a class="btn" href="/demo">Live-Demo ausprobieren</a><a class="btn ghost" href="#kontakt">15-Minuten-Gespräch anfragen</a></div>
+</div>
+
+<section><div class="wrap">
+  <h2>Kennen Sie das?</h2>
+  <div class="grid">
+    <div class="card"><h3>Anfragen bleiben liegen</h3><p>Abends um zehn sitzen Sie noch an E-Mails. Wer zwei Tage keine Antwort bekommt, ruft den nächsten Betrieb an.</p></div>
+    <div class="card"><h3>Immer dieselben Rückfragen</h3><p>Wie groß ist das Bad? Welche Heizung? Gibt es Fotos? Bis das geklärt ist, gehen drei Mails hin und her.</p></div>
+    <div class="card"><h3>Notfälle gehen unter</h3><p>Ein Rohrbruch landet im selben Postfach wie eine Anfrage für nächstes Frühjahr.</p></div>
+  </div>
+</div></section>
+
+<section id="so-gehts"><div class="wrap">
+  <h2>So funktioniert es</h2>
+  <div class="grid steps">
+    <div class="card"><h3>Formular auf Ihre Website</h3><p>Wir binden ein Anfrageformular mit einer Zeile Code ein. Ihre Website bleibt, wie sie ist.</p></div>
+    <div class="card"><h3>Der Assistent wertet aus</h3><p>Er erkennt Gewerk und Dringlichkeit, prüft Ihr Einzugsgebiet und schreibt eine Antwort mit Ihren Preisspannen und den passenden Rückfragen.</p></div>
+    <div class="card"><h3>Sie bekommen das Ergebnis</h3><p>Notfälle sofort als Push-Nachricht, alles andere übersichtlich sortiert. Sie prüfen die Antwort und schicken sie ab.</p></div>
+  </div>
+</div></section>
+
+<section id="preise"><div class="wrap">
+  <h2>Preise</h2>
+  <div class="grid">
+    <div class="card"><h3>Start</h3><div class="price">149 €<small> / Monat</small></div><p class="note">+ 990 € einmalige Einrichtung</p>
+      <ul><li>Anfrageformular für Ihre Website</li><li>KI-Auswertung und Antwortentwurf</li><li>Push-Nachricht bei Notfällen</li><li>Monatlich kündbar</li></ul></div>
+    <div class="card featured"><h3>Plus</h3><div class="price">299 €<small> / Monat</small></div><p class="note">+ 1.490 € einmalige Einrichtung</p>
+      <ul><li>Alles aus Start</li><li>Online-Terminbuchung für Besichtigungen</li><li>Automatische Bitte um Google-Bewertung nach dem Auftrag</li><li>Monatlicher Bericht</li></ul></div>
+    <div class="card"><h3>Individuell</h3><div class="price">ab 449 €<small> / Monat</small></div><p class="note">Einrichtung nach Aufwand</p>
+      <ul><li>Anbindung an Ihre Handwerkersoftware</li><li>Angebotsentwürfe aus Ihren Vorlagen</li><li>Mehrere Standorte</li></ul></div>
+  </div>
+  <p class="note">Alle Preise netto zzgl. gesetzlicher USt. Der Assistent schreibt Entwürfe. Was rausgeht, entscheiden Sie.</p>
+</div></section>
+
+<section id="kontakt"><div class="wrap">
+  <h2>15 Minuten, unverbindlich</h2>
+  <p>Sagen Sie uns kurz, was Sie machen. Wir melden uns innerhalb eines Werktags und zeigen Ihnen den Assistenten mit Ihren eigenen Leistungen.</p>
+  <form id="kontaktform" class="card" novalidate>
+    <div class="row">
+      <div><label for="k-name">Ihr Name *</label><input id="k-name" name="name" required autocomplete="name"></div>
+      <div><label for="k-firma">Betrieb</label><input id="k-firma" name="firma" autocomplete="organization"></div>
+    </div>
+    <div class="row">
+      <div><label for="k-email">E-Mail *</label><input id="k-email" name="email" type="email" required autocomplete="email"></div>
+      <div><label for="k-tel">Telefon</label><input id="k-tel" name="telefon" type="tel" autocomplete="tel"></div>
+    </div>
+    <label for="k-branche">Gewerk</label>
+    <select id="k-branche" name="branche"><option value="">Bitte wählen</option><option>Sanitär / Heizung</option><option>Elektro</option><option>Dach / Zimmerei</option><option>Maler / Boden</option><option>Garten- und Landschaftsbau</option><option>Anderes</option></select>
+    <label for="k-msg">Nachricht</label><textarea id="k-msg" name="nachricht" placeholder="Wie viele Anfragen bekommen Sie ungefähr pro Woche?"></textarea>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="note">Mit dem Absenden stimmen Sie zu, dass wir Ihre Angaben zur Bearbeitung Ihrer Anfrage speichern. Mehr in der <a href="/datenschutz">Datenschutzerklärung</a>.</p>
+    <button class="btn" type="submit">Gespräch anfragen</button>
+    <div class="meldung" id="k-meldung" role="status"></div>
+  </form>
+</div></section>
+</main>
+
+<footer><div class="wrap"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><span>© Auftragsassistent</span></div></footer>
+
+<script>
+document.getElementById('kontaktform').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target, m = document.getElementById('k-meldung');
+  if (!f.name.value.trim() || !f.email.value.includes('@')) { m.className = 'meldung fehler'; m.textContent = 'Bitte Name und E-Mail angeben.'; return; }
+  const daten = Object.fromEntries(new FormData(f));
+  try {
+    const r = await fetch('/api/kontakt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(daten) });
+    if (!r.ok) throw new Error();
+    f.reset(); m.className = 'meldung ok'; m.textContent = 'Danke! Wir melden uns innerhalb eines Werktags.';
+  } catch { m.className = 'meldung fehler'; m.textContent = 'Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal.'; }
+});
+</script>
+</body>
+</html>

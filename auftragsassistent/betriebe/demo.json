@@ -1,0 +1,25 @@
+{
+  "name": "Muster Haustechnik GmbH",
+  "ort": "Hamburg",
+  "einzugsgebiet_plz_prefix": ["20", "21", "22"],
+  "telefon": "040 123456",
+  "email": "info@muster-haustechnik.example",
+  "notdienst": true,
+  "leistungen": [
+    {
+      "gewerk": "Sanitär",
+      "stichworte": ["bad", "badezimmer", "dusche", "wc", "toilette", "waschbecken", "rohr", "abfluss", "verstopf", "wasserhahn", "armatur", "leck", "wasser"],
+      "preisrahmen": "Kleinreparatur ab 120 €, Badsanierung je nach Größe ca. 8.000–25.000 €",
+      "rueckfragen": ["Wie groß ist der Raum (ca. m²)?", "Gibt es Fotos vom Ist-Zustand?", "Bis wann soll die Arbeit erledigt sein?"]
+    },
+    {
+      "gewerk": "Heizung",
+      "stichworte": ["heizung", "therme", "kessel", "heizkörper", "warmwasser", "wärmepumpe", "gastherme", "brenner", "kalt"],
+      "preisrahmen": "Wartung ab 180 €, Wärmepumpe inkl. Einbau ca. 20.000–35.000 € vor Förderung",
+      "rueckfragen": ["Welches Heizsystem und welches Baujahr?", "Wie groß ist die Wohnfläche?", "Zeigt das Gerät eine Fehlermeldung?"]
+    }
+  ],
+  "notfall_stichworte": ["rohrbruch", "überschwemmung", "wasser läuft", "gasgeruch", "riecht nach gas", "keine heizung", "heizung ausgefallen", "notfall", "dringend", "sofort"],
+  "ton": "freundlich, per Sie, kurz und konkret",
+  "unterschrift": "Ihr Team der Muster Haustechnik GmbH"
+}
