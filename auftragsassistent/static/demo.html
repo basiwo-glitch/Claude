@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live-Demo – Auftragsassistent</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/">Auftragsassistent</a>
+  <nav><a href="/#preise">Preise</a><a class="btn" href="/#kontakt">Kostenloses Gespräch</a></nav>
+</div></header>
+<main class="wrap">
+  <section>
+    <h2>Live-Demo</h2>
+    <p>Stellen Sie sich vor, Sie sind Kunde der <strong>Muster Haustechnik GmbH</strong> in Hamburg. Schreiben Sie eine Anfrage und sehen Sie, was beim Betrieb ankommt.</p>
+    <div class="chips" aria-label="Beispiele">
+      <button type="button" data-t="Hallo, wir möchten unser Bad (ca. 7 m²) komplett sanieren, mit bodengleicher Dusche. Wann hätten Sie Zeit?" data-p="22041">Badsanierung</button>
+      <button type="button" data-t="Notfall! Im Keller ist ein Rohrbruch, das Wasser läuft und läuft." data-p="20095">Rohrbruch</button>
+      <button type="button" data-t="Unsere Gastherme ist 22 Jahre alt. Lohnt sich eine Wärmepumpe für 140 m² Wohnfläche?" data-p="21029">Wärmepumpe</button>
+    </div>
+    <div class="grid">
+      <form id="demoform" class="card" novalidate>
+        <label for="d-name">Name</label><input id="d-name" name="name" value="Familie Schulz">
+        <div class="row">
+          <div><label for="d-kontakt">E-Mail oder Telefon</label><input id="d-kontakt" name="kontakt" value="schulz@example.de"></div>
+          <div><label for="d-plz">PLZ</label><input id="d-plz" name="plz" value="22041" inputmode="numeric"></div>
+        </div>
+        <label for="d-text">Ihre Anfrage</label><textarea id="d-text" name="text">Hallo, wir möchten unser Bad (ca. 7 m²) komplett sanieren, mit bodengleicher Dusche. Wann hätten Sie Zeit?</textarea>
+        <p></p><button class="btn" type="submit">Anfrage senden</button>
+        <div class="meldung" id="d-meldung" role="status"></div>
+      </form>
+      <div class="card result" id="ergebnis" hidden>
+        <h3>Das sieht der Betrieb</h3>
+        <p><span class="badge" id="r-dring"></span> <strong id="r-gewerk"></strong> <span class="note" id="r-gebiet"></span></p>
+        <p id="r-zus"></p>
+        <h3 style="margin-top:16px">Fehlende Infos</h3><ul id="r-fehlt"></ul>
+        <h3>Antwortentwurf</h3><pre id="r-antwort"></pre>
+        <p class="note" id="r-quelle"></p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></div></footer>
+<script>
+const f = document.getElementById('demoform');
+document.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => { f.text.value = b.dataset.t; f.plz.value = b.dataset.p; }));
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const m = document.getElementById('d-meldung'); m.className = 'meldung'; m.textContent = 'Wird ausgewertet …';
+  try {
+    const r = await fetch('/api/anfrage/demo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) });
+    if (r.status === 429) throw new Error('Zu viele Versuche. Bitte in einer Stunde erneut probieren.');
+    if (!r.ok) throw new Error('Bitte alle Felder ausfüllen (Anfrage mindestens 5 Zeichen).');
+    const a = await r.json();
+    const d = document.getElementById('r-dring'); d.className = 'badge ' + a.dringlichkeit; d.textContent = { notfall: 'Notfall', hoch: 'Dringend', normal: 'Normal' }[a.dringlichkeit];
+    document.getElementById('r-gewerk').textContent = a.gewerk;
+    document.getElementById('r-gebiet').textContent = a.im_einzugsgebiet ? 'im Einzugsgebiet' : 'außerhalb des Einzugsgebiets';
+    document.getElementById('r-zus').textContent = a.zusammenfassung;
+    const ul = document.getElementById('r-fehlt'); ul.replaceChildren(...a.fehlende_infos.map(t => Object.assign(document.createElement('li'), { textContent: t })));
+    document.getElementById('r-antwort').textContent = a.antwort_entwurf;
+    document.getElementById('r-quelle').textContent = a.quelle === 'ki' ? 'Ausgewertet mit KI (Claude).' : 'Ausgewertet mit Regeln (KI ist in dieser Demo nicht aktiv).';
+    document.getElementById('ergebnis').hidden = false; m.textContent = '';
+  } catch (err) { m.className = 'meldung fehler'; m.textContent = err.message || 'Fehler'; }
+});
+</script>
+</body>
+</html>
