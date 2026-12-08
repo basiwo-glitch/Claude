@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Installiert den Auftragsassistenten auf einem Debian/Ubuntu-Server, auch neben dem AI Trader.
 #
-#   curl -fsSL https://raw.githubusercontent.com/basiwo-glitch/Claude/main/auftragsassistent/deploy/install.sh -o install.sh
-#   sudo DOMAIN=deine-domain.de bash install.sh
+#   curl -fsSL https://raw.githubusercontent.com/basiwo-glitch/Claude/main/auftragsassistent/deploy/install.sh | sudo bash
+#
+# Fragt beim ersten Mal Domain, Impressum und optional den Claude-API-Key ab.
+# Ohne Fragen: sudo NICHT_FRAGEN=1 DOMAIN=... IMPRESSUM_NAME=... bash install.sh
 #
 # * Code nach /opt/auftragsassistent (eigener git-Klon), Daten in /opt/auftragsassistent/daten
 # * eigener Systembenutzer, Python-venv, systemd-Dienst nur auf 127.0.0.1:${PORT}
@@ -11,6 +13,9 @@
 # * Ohne DOMAIN: Test-Adresse <ip-mit-bindestrichen>.sslip.io
 # * Erneut ausführen = Update (git pull, Abhängigkeiten, Neustart). Die .env bleibt erhalten.
 set -euo pipefail
+
+# Alles steckt in main(), damit "curl ... | sudo bash" das Skript erst komplett einliest.
+main() {
 [ "$(id -u)" -eq 0 ] || { echo "Bitte mit sudo ausführen."; exit 1; }
 
 ZIEL=/opt/auftragsassistent
@@ -38,34 +43,71 @@ echo ">> Python-Umgebung"
 "$ZIEL/venv/bin/pip" install -q --upgrade pip
 "$ZIEL/venv/bin/pip" install -q -r "$ZIEL/code/auftragsassistent/requirements.txt"
 
+# ---- Fragen (nur beim ersten Mal und nur, wenn jemand am Terminal sitzt) ----
+TTY=""
+if [ -r /dev/tty ] && [ -z "${NICHT_FRAGEN:-}" ] && (: < /dev/tty) 2>/dev/null; then TTY=/dev/tty; fi
+frage() {  # frage VARIABLE "Text" [Vorgabe]
+  local var="$1" text="$2" vorgabe="${3:-}" antwort=""
+  if [ -n "${!var:-}" ] || [ -z "$TTY" ]; then return 0; fi
+  if [ -n "$vorgabe" ]; then printf '%s [%s]: ' "$text" "$vorgabe" > "$TTY"; else printf '%s: ' "$text" > "$TTY"; fi
+  IFS= read -r antwort < "$TTY" || true
+  printf -v "$var" '%s' "${antwort:-$vorgabe}"
+}
+q() {  # Wert für .env sicher in Anführungszeichen setzen
+  local v="${1//\\/\\\\}"; v="${v//\"/\\\"}"; v="${v//\$/\\\$}"; v="${v//\`/\\\`}"; printf '"%s"' "$v"
+}
+
 if [ ! -f "$ZIEL/.env" ]; then
-  echo ">> .env anlegen"
   IP=$(curl -4 -fsS https://api.ipify.org || hostname -I | awk '{print $1}')
+  TESTDOMAIN="$(echo "$IP" | tr '.' '-').sslip.io"
+  if [ -n "$TTY" ]; then
+    echo "" > "$TTY"
+    echo "== Ein paar Angaben (Enter übernimmt den Vorschlag in Klammern) ==" > "$TTY"
+    echo "Domain: Wenn du noch keine hast, Enter drücken. Die Seite läuft dann unter $TESTDOMAIN" > "$TTY"
+  fi
+  frage DOMAIN "Domain (ohne https://)" "$TESTDOMAIN"
+  if [ -n "$TTY" ]; then echo "-- Impressum (Pflicht, erscheint öffentlich auf der Website) --" > "$TTY"; fi
+  frage IMPRESSUM_NAME "Vor- und Nachname (bzw. Firmenname)"
+  frage I_STRASSE "Straße und Hausnummer"
+  frage I_ORT "PLZ und Ort"
+  frage IMPRESSUM_EMAIL "E-Mail-Adresse"
+  frage IMPRESSUM_TELEFON "Telefonnummer"
+  frage IMPRESSUM_KLEINUNTERNEHMER "Kleinunternehmerregelung nutzen? (ja/nein)" "ja"
+  frage IMPRESSUM_UST_ID "USt-IdNr. (falls vorhanden, sonst Enter)"
+  frage IMPRESSUM_HOSTER "Hoster des Servers" "Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen"
+  if [ -n "$TTY" ]; then echo "-- KI (optional): Claude-API-Key von https://platform.claude.com. Enter = ohne KI, kostenlos --" > "$TTY"; fi
+  frage ANTHROPIC_API_KEY "Claude-API-Key"
+  DOMAIN="${DOMAIN:-$TESTDOMAIN}"
+  if [ -z "${IMPRESSUM_ANSCHRIFT:-}" ] && { [ -n "${I_STRASSE:-}" ] || [ -n "${I_ORT:-}" ]; }; then
+    IMPRESSUM_ANSCHRIFT="${I_STRASSE:-}|${I_ORT:-}"
+  fi
+
+  echo ">> .env anlegen"
   cat > "$ZIEL/.env" <<EOF
 # Auftragsassistent - Einstellungen. Nach Änderungen: sudo systemctl restart auftragsassistent
-DOMAIN=${DOMAIN:-$(echo "$IP" | tr '.' '-').sslip.io}
-DB_PFAD=$ZIEL/daten/daten.sqlite3
-BETRIEBE_DIR=$ZIEL/betriebe
+DOMAIN=$(q "$DOMAIN")
+DB_PFAD=$(q "$ZIEL/daten/daten.sqlite3")
+BETRIEBE_DIR=$(q "$ZIEL/betriebe")
 ADMIN_TOKEN=$(openssl rand -hex 16)
 NTFY_TOPIC=auftrag-$(openssl rand -hex 6)
 LIMIT_PRO_STUNDE=20
 
-# KI: API-Key aus https://platform.claude.com eintragen (sonst Regeln, kostenlos)
-ANTHROPIC_API_KEY=
-CLAUDE_MODEL=claude-opus-5-5
+# KI: API-Key von https://platform.claude.com (leer = Regeln, kostenlos)
+ANTHROPIC_API_KEY=$(q "${ANTHROPIC_API_KEY:-}")
+CLAUDE_MODEL=$(q "${CLAUDE_MODEL:-claude-opus-5-5}")
 
-# Impressum / Datenschutz (erscheinen öffentlich auf der Website)
-IMPRESSUM_NAME=
-# Zeilen mit | trennen, z. B.: Musterweg 1|12345 Musterstadt
-IMPRESSUM_ANSCHRIFT=
-IMPRESSUM_EMAIL=
-IMPRESSUM_TELEFON=
-IMPRESSUM_KLEINUNTERNEHMER=ja
-IMPRESSUM_UST_ID=
-IMPRESSUM_HOSTER=
+# Impressum / Datenschutz (erscheinen öffentlich auf der Website). Anschrift: Zeilen mit | trennen
+IMPRESSUM_NAME=$(q "${IMPRESSUM_NAME:-}")
+IMPRESSUM_ANSCHRIFT=$(q "${IMPRESSUM_ANSCHRIFT:-}")
+IMPRESSUM_EMAIL=$(q "${IMPRESSUM_EMAIL:-}")
+IMPRESSUM_TELEFON=$(q "${IMPRESSUM_TELEFON:-}")
+IMPRESSUM_KLEINUNTERNEHMER=$(q "${IMPRESSUM_KLEINUNTERNEHMER:-ja}")
+IMPRESSUM_UST_ID=$(q "${IMPRESSUM_UST_ID:-}")
+IMPRESSUM_HOSTER=$(q "${IMPRESSUM_HOSTER:-}")
 EOF
 elif [ -n "${DOMAIN:-}" ]; then
-  sed -i "s|^DOMAIN=.*|DOMAIN=${DOMAIN}|" "$ZIEL/.env"
+  sed -i "/^DOMAIN=/d" "$ZIEL/.env"
+  echo "DOMAIN=$(q "$DOMAIN")" >> "$ZIEL/.env"
 fi
 chmod 600 "$ZIEL/.env"
 chown -R auftrag:auftrag "$ZIEL"
@@ -140,9 +182,13 @@ echo " HTTPS:          $OEFFENTLICH"
 echo " Website:        https://${DOMAIN}"
 echo " Demo:           https://${DOMAIN}/demo"
 echo " Push-Topic:     ${NTFY_TOPIC}   (in der ntfy-App abonnieren)"
-echo " Anfragen-Liste: https://${DOMAIN}/api/anfragen/demo?token=${ADMIN_TOKEN}"
+echo " Anfragen:       https://${DOMAIN}/admin/demo?token=${ADMIN_TOKEN}   (Link geheim halten)"
+echo " Neuer Kunde:    sudo bash $ZIEL/code/auftragsassistent/deploy/neuer_kunde.sh <kurzname>"
 echo " Einstellungen:  sudo nano $ZIEL/.env  (Impressum, API-Key), danach"
 echo "                 sudo systemctl restart auftragsassistent"
 echo " Logs:           journalctl -u auftragsassistent -f"
 echo " Update:         sudo bash $ZIEL/code/auftragsassistent/deploy/install.sh"
 echo "============================================================"
+}
+
+main "$@" < /dev/null

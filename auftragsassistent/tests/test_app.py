@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DB_PFAD", str(tmp_path / "t.sqlite3"))
-    monkeypatch.setenv("ADMIN_TOKEN", "geheim")
+    monkeypatch.setenv("ADMIN_TOKEN", "geheim-geheim-geheim")
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
     monkeypatch.delenv("KI_AKTIV", raising=False)
@@ -54,7 +54,7 @@ def test_kontakt_und_liste(client):
     client.post("/api/anfrage/demo", json={"name": "A", "kontakt": "abc", "text": "Bad sanieren bitte"})
     assert client.get("/api/anfragen/demo").status_code == 401
     assert client.get("/api/anfragen/demo?token=falsch").status_code == 401
-    liste = client.get("/api/anfragen/demo?token=geheim").json()
+    liste = client.get("/api/anfragen/demo?token=geheim-geheim-geheim").json()
     assert len(liste) == 1 and liste[0]["auswertung"]["gewerk"] == "Sanitär"
 
 
@@ -108,3 +108,18 @@ def test_rechtstexte_aus_umgebung(client, monkeypatch):
     assert "§ 19 UStG" in t and "{{" not in t and "nicht eingetragen" not in t
     d = client.get("/datenschutz").text
     assert "Musterweg 1, 12345 Musterstadt" in d and "{{" not in d
+
+
+def test_admin_seite_und_betriebs_token(client, tmp_path, monkeypatch):
+    import json, shutil
+    import auftragsassistent.app as modul
+    shutil.copy(modul.BETRIEBE / "demo.json", tmp_path / "demo.json")
+    b = json.loads((tmp_path / "demo.json").read_text(encoding="utf-8"))
+    b["token"] = "kunde-token-1234567890"
+    (tmp_path / "kunde.json").write_text(json.dumps(b), encoding="utf-8")
+    monkeypatch.setattr(modul, "BETRIEBE", tmp_path)
+    assert client.get("/admin/kunde").status_code == 200
+    assert client.get("/admin/fehlt").status_code == 404
+    assert client.get("/api/anfragen/kunde?token=kunde-token-1234567890").status_code == 200
+    assert client.get("/api/anfragen/demo?token=kunde-token-1234567890").status_code == 401
+    assert client.get("/api/anfragen/kunde?token=geheim-geheim-geheim").status_code == 200
