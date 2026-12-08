@@ -107,14 +107,44 @@ def demo():
     return FileResponse(STATIC / "demo.html")
 
 
-@app.get("/impressum", include_in_schema=False)
+def rechtstext(datei: str) -> str:
+    """Füllt Impressum/Datenschutz aus Umgebungsvariablen, damit persönliche Daten nicht im Repo liegen."""
+    from html import escape
+    fehlt = "[nicht eingetragen]"
+    anschrift = os.getenv("IMPRESSUM_ANSCHRIFT", "")
+    zeilen = [z.strip() for z in anschrift.split("|") if z.strip()]
+    ust_id = os.getenv("IMPRESSUM_UST_ID", "").strip()
+    klein = os.getenv("IMPRESSUM_KLEINUNTERNEHMER", "").strip().lower() in ("1", "ja", "true")
+    if ust_id:
+        ust = "Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: " + escape(ust_id)
+    elif klein:
+        ust = "Kleinunternehmer gemäß § 19 UStG, es wird keine Umsatzsteuer ausgewiesen."
+    else:
+        ust = ""
+    werte = {
+        "NAME": escape(os.getenv("IMPRESSUM_NAME", "")) or fehlt,
+        "ANSCHRIFT": "<br>".join(escape(z) for z in zeilen) or fehlt,
+        "ANSCHRIFT_EINZEILIG": ", ".join(escape(z) for z in zeilen) or fehlt,
+        "EMAIL": escape(os.getenv("IMPRESSUM_EMAIL", "")) or fehlt,
+        "TELEFON": escape(os.getenv("IMPRESSUM_TELEFON", "")) or fehlt,
+        "UST": ust,
+        "HOSTER": escape(os.getenv("IMPRESSUM_HOSTER", "")) or "Die Website wird bei einem Hoster in der EU betrieben",
+        "STAND": escape(os.getenv("DATENSCHUTZ_STAND", "Dezember 2026")),
+    }
+    html = (STATIC / datei).read_text(encoding="utf-8")
+    for k, v in werte.items():
+        html = html.replace("{{" + k + "}}", v)
+    return html
+
+
+@app.get("/impressum", include_in_schema=False, response_class=HTMLResponse)
 def impressum():
-    return FileResponse(STATIC / "impressum.html")
+    return rechtstext("impressum.html")
 
 
-@app.get("/datenschutz", include_in_schema=False)
+@app.get("/datenschutz", include_in_schema=False, response_class=HTMLResponse)
 def datenschutz():
-    return FileResponse(STATIC / "datenschutz.html")
+    return rechtstext("datenschutz.html")
 
 
 @app.get("/formular/{betrieb_id}", include_in_schema=False, response_class=HTMLResponse)

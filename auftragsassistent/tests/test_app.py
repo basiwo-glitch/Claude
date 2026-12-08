@@ -94,3 +94,17 @@ def test_ki_pfad_mit_attrappe(monkeypatch):
     assert a.im_einzugsgebiet is False
     assert aufrufe["model"] == assistent.MODEL
     assert "Muster Haustechnik" in aufrufe["system"][0]["text"]
+
+
+def test_rechtstexte_aus_umgebung(client, monkeypatch):
+    assert "[nicht eingetragen]" in client.get("/impressum").text
+    monkeypatch.setenv("IMPRESSUM_NAME", "Erika <Muster>")
+    monkeypatch.setenv("IMPRESSUM_ANSCHRIFT", "Musterweg 1|12345 Musterstadt")
+    monkeypatch.setenv("IMPRESSUM_EMAIL", "kontakt@example.de")
+    monkeypatch.setenv("IMPRESSUM_TELEFON", "0123 456")
+    monkeypatch.setenv("IMPRESSUM_KLEINUNTERNEHMER", "ja")
+    t = client.get("/impressum").text
+    assert "Erika &lt;Muster&gt;" in t and "Musterweg 1<br>12345 Musterstadt" in t
+    assert "§ 19 UStG" in t and "{{" not in t and "nicht eingetragen" not in t
+    d = client.get("/datenschutz").text
+    assert "Musterweg 1, 12345 Musterstadt" in d and "{{" not in d

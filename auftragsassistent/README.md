@@ -65,10 +65,23 @@ der im zweiten Jahr weiterläuft.
 3. Die ersten 3 Kunden günstiger einrichten, dafür Erfahrungsbericht und Empfehlung.
 4. Nach jedem Kunden: Was hast du wiederholt von Hand gemacht? Das wird automatisiert.
 
+## Livegang auf einem Server
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/basiwo-glitch/Claude/main/auftragsassistent/deploy/install.sh -o install.sh
+sudo DOMAIN=deine-domain.de bash install.sh
+```
+
+Das Skript läuft auch neben dem AI Trader. Es hängt nur einen Block an das Caddyfile an und nutzt Port 8091.
+Danach in `/opt/auftragsassistent/.env` die Impressumsangaben und optional den API-Key eintragen und
+`sudo systemctl restart auftragsassistent` ausführen. Impressum und Datenschutz werden aus der `.env` befüllt,
+deshalb liegen keine persönlichen Daten im Repo. Ein erneuter Aufruf des Skripts aktualisiert die Installation.
+Kunden-Konfigurationen liegen in `/opt/auftragsassistent/betriebe/`.
+
 ## Vor dem Livegang
 
 - Gewerbe anmelden. Kleinunternehmerregelung prüfen (seit 2025: max. 25.000 € Vorjahr / 100.000 € laufendes Jahr).
-- `static/impressum.html` und `static/datenschutz.html` ausfüllen (sind nur Vorlagen).
+- Impressumsangaben in der `.env` eintragen. Die Datenschutzerklärung ist ein Grundgerüst: am besten mit
+  einem Generator oder anwaltlich prüfen lassen.
 - Mit jedem Kunden einen Auftragsverarbeitungsvertrag (AVV) schließen, da du Daten seiner Kunden verarbeitest.
-- Anthropic als Unterauftragsverarbeiter nennen.
-- Hosting in der EU wählen, HTTPS einrichten.
+- AV-Vertrag mit dem Hoster abschließen (bei Hetzner im Kundenkonto per Klick).
