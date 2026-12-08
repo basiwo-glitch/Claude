@@ -58,23 +58,21 @@ der im zweiten Jahr weiterläuft.
 **Laufende Kosten:** Hosting 5–20 €/Monat, KI pro Anfrage meist unter 1 Cent bis wenige Cent
 (abhängig vom Modell), Domain ~15 €/Jahr.
 
-**Erste Kunden gewinnen (30 Tage):**
-1. Woche 1: 50 Handwerksbetriebe in deiner Region mit Website-Kontaktformular raussuchen (Google Maps).
-2. Woche 1–2: Anrufen oder vorbeigehen und die Live-Demo zeigen. Kalte Werbe-E-Mails an Firmen sind
-   in Deutschland ohne Einwilligung problematisch (§ 7 UWG), Anrufe bei Firmen nur bei mutmaßlichem Interesse.
-3. Die ersten 3 Kunden günstiger einrichten, dafür Erfahrungsbericht und Empfehlung.
-4. Nach jedem Kunden: Was hast du wiederholt von Hand gemacht? Das wird automatisiert.
+**Erste Kunden gewinnen:** siehe [Vertriebsmappe](vertrieb/README.md). Wichtig: Kalte Werbeanrufe und -E-Mails
+an Handwerksbetriebe sind ohne Einwilligung nicht erlaubt, deshalb laufen Brief, Besuch, Partner und Netzwerk.
 
 ## Livegang auf einem Server
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/basiwo-glitch/Claude/main/auftragsassistent/deploy/install.sh -o install.sh
-sudo DOMAIN=deine-domain.de bash install.sh
+curl -fsSL https://raw.githubusercontent.com/basiwo-glitch/Claude/main/auftragsassistent/deploy/install.sh | sudo bash
 ```
 
+Das Skript fragt Domain (Enter = Test-Adresse ohne eigene Domain), Impressumsangaben und optional den
+Claude-API-Key ab. Am Ende zeigt es die Links zur Website, zur Anfragen-Übersicht und das Push-Topic.
+Neuer Kunde: `sudo bash /opt/auftragsassistent/code/auftragsassistent/deploy/neuer_kunde.sh <kurzname>`.
+
 Das Skript läuft auch neben dem AI Trader. Es hängt nur einen Block an das Caddyfile an und nutzt Port 8091.
-Danach in `/opt/auftragsassistent/.env` die Impressumsangaben und optional den API-Key eintragen und
-`sudo systemctl restart auftragsassistent` ausführen. Impressum und Datenschutz werden aus der `.env` befüllt,
+Änderungen später in `/opt/auftragsassistent/.env`, danach `sudo systemctl restart auftragsassistent`. Impressum und Datenschutz werden aus der `.env` befüllt,
 deshalb liegen keine persönlichen Daten im Repo. Ein erneuter Aufruf des Skripts aktualisiert die Installation.
 Kunden-Konfigurationen liegen in `/opt/auftragsassistent/betriebe/`.
 
