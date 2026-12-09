@@ -1,0 +1,32 @@
+{
+  "_hinweis": "Die einzige Datei, die vor dem Start ausgefüllt werden muss. Ohne Impressum-Angaben wird nichts veröffentlicht.",
+  "site_url": "https://basiwo-glitch.github.io/Claude",
+  "name": "Handwerker-Rechner",
+  "betreiber": {
+    "name": "",
+    "strasse": "",
+    "ort": "",
+    "email": ""
+  },
+  "buerokit": {
+    "url": "",
+    "preis": "39 €"
+  },
+  "auftragsassistent_url": "",
+  "partnerlinks": [
+    {
+      "titel": "Rechnungen und Buchhaltung online",
+      "text": "Angebote, Rechnungen und Mahnungen in einem Programm, mit Anbindung ans Bankkonto und an den Steuerberater.",
+      "url": "",
+      "kategorien": ["geld", "kalkulation"]
+    }
+  ],
+  "basiszins": [
+    ["2024-01-01", 3.62],
+    ["2024-07-01", 3.37],
+    ["2025-01-01", 2.27],
+    ["2025-07-01", 1.27],
+    ["2026-01-01", 1.27],
+    ["2026-07-01", 1.52]
+  ]
+}
