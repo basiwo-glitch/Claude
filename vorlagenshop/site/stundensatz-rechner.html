@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stundensatz berechnen im Handwerk: kostenloser Rechner</title>
+<meta name="description" content="Kostenloser Stundensatz-Rechner für Handwerker und Selbstständige: Kosten eintragen, verrechenbare Stunden schätzen, Mindest-Stundensatz sofort sehen.">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html">Büro-Kit Handwerk</a>
+  <nav><a href="index.html">Büro-Kit</a></nav>
+</div></header>
+
+<main>
+<section class="hero"><div class="wrap">
+  <h1>Stundensatz berechnen: Was muss ich pro Stunde verlangen?</h1>
+  <p class="lead">Tragen Sie Ihre Kosten ein. Der Rechner zeigt, welchen Stundensatz Sie mindestens brauchen. Alles bleibt in Ihrem Browser, nichts wird gespeichert oder gesendet.</p>
+</div></section>
+
+<section><div class="wrap">
+  <form id="rechner" class="card" oninput="rechne()">
+    <div class="row">
+      <div><label for="einkommen">Gewünschtes Jahreseinkommen Inhaber/in (vor Steuern) €</label><input id="einkommen" type="number" min="0" value="60000"></div>
+      <div><label for="loehne">Löhne Mitarbeitende inkl. Nebenkosten €/Jahr</label><input id="loehne" type="number" min="0" value="0"></div>
+      <div><label for="raum">Miete, Werkstatt, Lager €/Jahr</label><input id="raum" type="number" min="0" value="6000"></div>
+      <div><label for="fahrzeug">Fahrzeuge €/Jahr</label><input id="fahrzeug" type="number" min="0" value="9000"></div>
+      <div><label for="sonst">Versicherung, Werkzeug, Büro, Werbung, Puffer €/Jahr</label><input id="sonst" type="number" min="0" value="13500"></div>
+      <div><label for="personen">Produktive Personen (inkl. Ihnen)</label><input id="personen" type="number" min="1" value="1"></div>
+      <div><label for="tage">Arbeitstage pro Jahr</label><input id="tage" type="number" min="1" max="365" value="205"></div>
+      <div><label for="stunden">Stunden pro Tag</label><input id="stunden" type="number" min="1" max="24" value="8"></div>
+      <div><label for="quote">Anteil verrechenbarer Stunden %</label><input id="quote" type="number" min="1" max="100" value="70"></div>
+      <div><label for="gewinn">Gewinnaufschlag / Wagnis %</label><input id="gewinn" type="number" min="0" value="10"></div>
+    </div>
+  </form>
+
+  <div class="grid" style="margin-top:18px">
+    <div class="card"><h3>Kostendeckend (netto)</h3><div class="ergebnis" id="r_kosten">–</div><p>Darunter arbeiten Sie mit Verlust.</p></div>
+    <div class="card featured"><h3>Empfohlen (netto)</h3><div class="ergebnis" id="r_empf">–</div><p>Inklusive Gewinnaufschlag.</p></div>
+    <div class="card"><h3>Brutto für Privatkunden</h3><div class="ergebnis" id="r_brutto">–</div><p>Mit 19 % Umsatzsteuer.</p></div>
+  </div>
+  <p class="note" id="r_info"></p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="card featured">
+    <h2>Den Rechner gibt es auch als Excel, zusammen mit Angebots- und Mahnvorlagen</h2>
+    <p>Im Büro-Kit Handwerk ist dieser Rechner mit Angebotskalkulation und Offene-Posten-Liste verknüpft, dazu 12 Word-Vorlagen und 40 KI-Prompts.</p>
+    <div class="actions"><a class="btn" href="index.html">Zum Büro-Kit (<span data-preis>39 €</span>)</a></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>So rechnet der Rechner</h2>
+  <p>Alle Jahreskosten (inklusive Ihres eigenen Gehalts) werden durch die Stunden geteilt, die Sie tatsächlich abrechnen können. Fahrten, Angebote schreiben, Einkauf und Büro bezahlt Ihnen niemand direkt. Deshalb sind meist nur 60 bis 75 % der Arbeitszeit verrechenbar. Wer mit 100 % rechnet, setzt den Stundensatz zu niedrig an.</p>
+  <p class="note">Die Berechnung ist eine Orientierung und ersetzt keine betriebswirtschaftliche Beratung, etwa durch Ihre Handwerkskammer.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="index.html">Büro-Kit</a>
+</div></footer>
+
+<script>
+const eur = n => n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+function wert(id) { const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? 0 : v; }
+function rechne() {
+  const kosten = ["einkommen", "loehne", "raum", "fahrzeug", "sonst"].reduce((s, id) => s + wert(id), 0);
+  const std = wert("personen") * wert("tage") * wert("stunden") * wert("quote") / 100;
+  const ok = std > 0;
+  const basis = ok ? kosten / std : 0;
+  const empf = basis * (1 + wert("gewinn") / 100);
+  document.getElementById("r_kosten").textContent = ok ? eur(basis) : "–";
+  document.getElementById("r_empf").textContent = ok ? eur(empf) : "–";
+  document.getElementById("r_brutto").textContent = ok ? eur(empf * 1.19) : "–";
+  document.getElementById("r_info").textContent = ok
+    ? `Grundlage: ${eur(kosten)} Kosten pro Jahr, ${Math.round(std).toLocaleString("de-DE")} verrechenbare Stunden.`
+    : "Bitte Personen, Tage, Stunden und Anteil größer als 0 eintragen.";
+}
+rechne();
+</script>
+</body>
+</html>
