@@ -92,3 +92,18 @@ Einmalig als root: `bash /opt/ai-trader/deploy/setup_extras.sh`
   Status unter System → „Datensicherung“.
 * **ntfy**: Push bei Trades des Hauptkontos, Kill Switch/Notstopp/Tagespause und täglich um 21 Uhr
   die Bilanz aller Konten. App „ntfy“ installieren und das vom Skript ausgegebene Thema abonnieren.
+
+## LIFE//OS Live-Connector (nur lesend)
+
+LIFE//OS (persönliches Dashboard in Claude) kann den Live-Stand des Traders anzeigen. Dafür gibt es einen
+schlanken MCP-Endpunkt unter `/mcp/<LIFEOS_MCP_TOKEN>` (`app/api/mcp_live.py`, Protokoll in `app/lifeos_mcp.py`).
+
+* **Nur lesen:** ein Tool `trader_live_status` – Kontostände aller Paper-Konten, Tages-/Gesamtergebnis,
+  Drawdown, offene Positionen, letzte Trades, Equity der letzten 30 Tage, Systemzustand. Kein Tool kann handeln
+  oder Einstellungen ändern.
+* **Aus, bis ein Token gesetzt ist.** Der Token in der URL ist das Passwort (48 Hex-Zeichen).
+* Einrichten auf dem Server: `cd /opt/ai-trader && git pull --ff-only && bash deploy/setup_lifeos.sh`
+  → zeigt die URL an. In Claude unter **Connectors → Hinzufügen → Custom → Web** mit dem Namen
+  **LIFE OS Live** und dieser URL eintragen (Authentifizierung: keine).
+* Optional: `QUOTEN_STATUS_URL` in `.env` setzen, dann reicht derselbe Connector als `quoten_live_status`
+  den Status-JSON eines anderen lokalen Dienstes (z. B. Quotenradar) durch.
