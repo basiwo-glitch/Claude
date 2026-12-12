@@ -1116,6 +1116,53 @@ html:not(.mo-off) .qk:focus-within::before{opacity:1;animation:qkspin 2.4s linea
 .qk-ent{margin-left:auto;font:600 11px var(--fm);color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
 @keyframes qkin{from{opacity:0;transform:translateY(6px) scale(.7);filter:blur(3px)}}
 html.mo-off .qkc{animation:none}
+
+/* ---- Jetzt dran ---- */
+.nwp{position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--nc) 40%,var(--line))!important;background:radial-gradient(120% 140% at 0% 50%,color-mix(in srgb,var(--nc) 14%,transparent),transparent 60%),var(--pan)!important}
+.nwp::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--nc) 22%,transparent) 50%,transparent 65%);transform:translateX(-110%);pointer-events:none}
+.nw{display:flex;align-items:center;gap:18px}
+.nwret{position:relative;width:112px;height:112px;flex:none}.nwret svg{width:100%;height:100%;overflow:visible}
+.nwret circle,.nwret path{fill:none;stroke-linecap:round}
+.nwbg{stroke:rgba(255,255,255,.06);stroke-width:6}.nwprog{stroke:var(--nc);stroke-width:6;transform:rotate(-90deg);transform-origin:60px 60px;filter:drop-shadow(0 0 6px var(--nc));transition:stroke-dashoffset 1s}
+.nwspin path{stroke:var(--nc);stroke-width:2.5}.nwdash{stroke:color-mix(in srgb,var(--nc) 50%,transparent);stroke-width:1;stroke-dasharray:2 7}
+.nwspin{transform-origin:60px 60px;animation:nwsp 14s linear infinite}@keyframes nwsp{to{transform:rotate(360deg)}}
+.nwlock path{stroke:var(--nc);stroke-width:3;filter:drop-shadow(0 0 4px var(--nc))}
+.nwdot{fill:var(--nc);filter:drop-shadow(0 0 6px var(--nc));animation:nwdot 1.6s ease-in-out infinite;transform-origin:60px 60px}@keyframes nwdot{50%{transform:scale(.55);opacity:.6}}
+.nwtime{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.nwtime b{font:600 26px var(--fm);color:var(--ink);text-shadow:0 0 14px var(--nc);line-height:1}.nwtime span{font-size:10px;color:var(--dim);margin-top:2px}.nwtime b svg{width:26px;height:26px;color:var(--nc)}
+.nwret:has(.nwtime span) .nwdot{display:none}
+.nwtx{min-width:0;flex:1}.nwtag{display:inline-block;font:700 10.5px var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--nc);border:1px solid color-mix(in srgb,var(--nc) 50%,transparent);border-radius:6px;padding:2px 7px;margin-bottom:6px}
+.nwtx h3{margin:0 0 4px;font:600 21px var(--fd);overflow-wrap:anywhere}.nwtx p{margin:0 0 12px;color:var(--dim);font-size:13.5px}.nwtx .btns{justify-content:flex-start}
+.nwgo{box-shadow:0 0 22px color-mix(in srgb,var(--nc) 40%,transparent)}
+/* Lock-on: Klammern fliegen von außen ein, Blitz, Shine */
+html:not(.mo-off) .nwp.lock .nwlock{animation:nwlk .75s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes nwlk{0%{transform:scale(1.9) rotate(-35deg);opacity:0}60%{opacity:1}100%{transform:none}}
+.nwlock{transform-origin:60px 60px}
+html:not(.mo-off) .nwp.lock .nwret::after{content:'';position:absolute;inset:18%;border-radius:50%;box-shadow:0 0 0 2px var(--nc);animation:nwring .9s .45s ease-out both}
+@keyframes nwring{from{transform:scale(.3);opacity:1}to{transform:scale(1.9);opacity:0}}
+html:not(.mo-off) .nwp.lock::after{animation:nwsh 1.1s .5s ease-in-out both}@keyframes nwsh{to{transform:translateX(110%)}}
+html:not(.mo-off) .nwp.lock .nwtx>*{animation:nwin .5s cubic-bezier(.2,.9,.3,1) both}
+html:not(.mo-off) .nwp.lock .nwtx>:nth-child(2){animation-delay:.08s}html:not(.mo-off) .nwp.lock .nwtx>:nth-child(3){animation-delay:.14s}html:not(.mo-off) .nwp.lock .nwtx>:nth-child(4){animation-delay:.2s}
+@keyframes nwin{from{opacity:0;transform:translateX(18px);filter:blur(4px)}}
+.nwp.nwout .nw{transition:.33s cubic-bezier(.6,0,.4,1);transform:translateX(40px);opacity:0;filter:blur(6px)}
+@media (max-width:560px){.nw{gap:12px}.nwret{width:84px;height:84px}.nwtime b{font-size:20px}.nwtx h3{font-size:17px}.nwtx .btns .btn{padding:8px 10px;font-size:13px}}
+/* ---- Klausur-Bereitschaft ---- */
+.rdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.rd{border:1px solid var(--line);border-radius:14px;padding:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 9%,transparent),transparent 55%)}
+.rdtop{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.rdtop b{font:600 15px var(--fd)}.rdtop span{color:var(--dim);font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.rdtop em{font:700 10.5px var(--fm);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--st);border:1px solid var(--st);border-radius:6px;padding:2px 6px;box-shadow:0 0 12px color-mix(in srgb,var(--st) 35%,transparent)}
+.rdbody{display:flex;align-items:center;gap:14px;margin:8px 0 10px}
+.rdring{position:relative;width:128px;height:128px;flex:none}.rdring svg{width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
+.rdring circle{fill:none;stroke-width:7;stroke-linecap:round}.rdbg{stroke:rgba(255,255,255,.055)}
+.rdr{stroke:var(--c);filter:drop-shadow(0 0 4px var(--c))}
+html:not(.mo-off) .rdr{animation:rdin 1.3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.15s + var(--i) * .12s)}
+@keyframes rdin{from{stroke-dashoffset:var(--C)}to{stroke-dashoffset:var(--o)}}
+.rdsoll{stroke:rgba(255,255,255,.55);stroke-width:1;stroke-dasharray:2 3}.rdsolld{fill:#fff!important;stroke:none!important;filter:drop-shadow(0 0 5px #fff)}
+html:not(.mo-off) .rdsolld{animation:rdpulse 1.8s ease-in-out infinite}@keyframes rdpulse{50%{opacity:.35}}
+.rdc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.rdc b{font:600 26px var(--fm);line-height:1}.rdc span{font-size:11px;color:var(--dim);margin-left:1px}.rdc i{display:block;font-style:normal;font-size:10.5px;color:var(--dim);margin-top:3px}
+.rdleg{display:grid;gap:6px;flex:1;min-width:0}.rdleg div{display:flex;align-items:center;gap:7px;font-size:12.5px}.rdleg i{width:9px;height:9px;border-radius:50%;flex:none}.rdleg span{color:var(--dim);flex:1}.rdleg b{font:600 12px var(--fm)}
+.rdsl i{background:#fff;box-shadow:0 0 6px #fff}
+.rdnext{display:flex;flex-wrap:wrap;gap:6px}.rdnext .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <script>
 {
@@ -2117,7 +2164,7 @@ function motionPanel() {
 
 /* ---------- nach jedem Rendern ---------- */
 let moRoute = '', moFreshT = null, moIO = null;
-function motionAfter(fresh) {
+function motionAfter(fresh) { if (typeof nowAfter === 'function') nowAfter();
   const v = $('#view'), lvl = motionLevel();
   clearTimeout(moFreshT);
   if (fresh && lvl !== 'off') { v.classList.add('fresh'); moFreshT = setTimeout(() => v.classList.remove('fresh'), 2400); } else v.classList.remove('fresh');
@@ -4054,6 +4101,99 @@ ACT.qkAdd = async () => {
   }, 380);
 };
 /* =====================================================================
+   (1) JETZT DRAN: eine Karte im Cockpit, die immer genau die nächste
+       sinnvolle Sache zeigt (geplanter Block, Fälliges, Karteikarten,
+       laufender Unterricht) – mit Zielkreuz, das sich darauf „einloggt“,
+       Countdown-Ring und Ein-Tipp-Aktionen.
+   (2) KLAUSUR-BEREITSCHAFT: pro anstehender Klausur vier Ringe
+       (Themen · Lernplan · Lernzeit · Karteikarten), Soll-Markierung,
+       Status „im Plan / hinterher“ und der nächste konkrete Schritt.
+   ===================================================================== */
+const NOWK = { skip: new Set() };
+function nextAction() {
+  const t = today(), now = hm2m(nowHM()), open = S.tasks.filter(x => !x.done && !NOWK.skip.has(x.id));
+  const startOf = x => x.time && x.due === t ? hm2m(x.time) : x.plan && x.plan.d === t && !x.time ? hm2m(x.plan.t) : null;
+  // 1. Block, der gerade läuft oder in ≤ 60 Min. beginnt
+  const timed = open.map(x => ({ x, s: startOf(x) })).filter(o => o.s != null && o.s + (+o.x.est || 30) > now && o.s - now <= 60).sort((a, b) => a.s - b.s)[0];
+  if (timed) { const dur = +timed.x.est || 30, run = now >= timed.s; return { k: 'block', task: timed.x, s: timed.s, e: timed.s + dur, run, tag: run ? 'Läuft gerade' : `In ${timed.s - now} Min.`, col: timed.x.kind === 'study' ? '#a98bff' : '#ff8a3d' }; }
+  // 2. Unterricht läuft
+  const ls = lessonsOn(t), cur = ls.find(l => hm2m(l.start) <= now && now < hm2m(l.end));
+  if (cur) { const nx = ls.find(l => hm2m(l.start) >= hm2m(cur.end)); return { k: 'lesson', l: cur, nx, s: hm2m(cur.start), e: hm2m(cur.end), run: true, tag: 'Unterricht', col: subj(cur.sid).color }; }
+  // 3. Überfällig / heute fällig – Klausurnähe und Priorität zuerst
+  const urg = x => { let sc = (x.due < t ? 30 : 0) + (4 - (+x.pri || 2)) * 10; const ex = x.eid && byId('exams', x.eid); if (ex) sc += Math.max(0, 20 - diffD(t, ex.date)); return sc; };
+  const due = open.filter(x => x.due && x.due <= t).sort((a, b) => urg(b) - urg(a))[0];
+  if (due) return { k: 'task', task: due, tag: due.due < t ? 'Überfällig' : 'Heute fällig', col: due.due < t ? '#ff5a76' : '#ffb547' };
+  // 4. Karteikarten
+  const cd = typeof cardsDue === 'function' ? cardsDue() : [];
+  if (cd.length) return { k: 'cards', n: cd.length, tag: 'Wiederholen', col: '#28e0ff' };
+  // 5. Morgen fällig
+  const tm = open.filter(x => x.due === addD(t, 1)).sort((a, b) => (+a.pri || 2) - (+b.pri || 2))[0];
+  if (tm) return { k: 'task', task: tm, tag: 'Morgen fällig', col: '#3dffa8' };
+  return { k: 'free', tag: 'Alles erledigt', col: '#3dffa8' };
+}
+function nowCard() {
+  const a = nextAction(), now = hm2m(nowHM()), T = a.task;
+  const p = a.s != null && a.run ? Math.min(1, (now - a.s) / Math.max(1, a.e - a.s)) : a.s != null ? 0 : null;
+  const R = 46, C = 2 * Math.PI * R;
+  let title = '', meta = '', btns = '';
+  if (T) {
+    const s = T.sid && byId('subjects', T.sid), ex = T.eid && byId('exams', T.eid);
+    title = esc(T.title);
+    meta = [s ? `<span style="color:${s.color}">${esc(s.name)}</span>` : '', a.s != null ? `${m2hm(a.s)}–${m2hm(a.e)}` : T.due ? relDay(T.due) : '', `${+T.est || 30} Min.`, ex ? `Klausur ${relDay(ex.date)}` : ''].filter(Boolean).join(' · ');
+    btns = `<button class="btn pri nwgo" data-act="focusTask" data-id="${T.id}">${ic('play')}Fokus starten</button><button class="btn" data-act="nowDone" data-id="${T.id}">${ic('check')}Erledigt</button><button class="btn" data-act="nowSkip" data-id="${T.id}">${ic('right')}Später</button>`;
+  } else if (a.k === 'lesson') {
+    const s = subj(a.l.sid); title = esc(s.name); meta = `${a.l.start}–${a.l.end}${a.l.room ? ' · Raum ' + esc(a.l.room) : ''}${a.nx ? ` · danach ${esc(subj(a.nx.sid).name)} ${a.nx.start}` : ' · danach Schulschluss'}`;
+    btns = `<button class="btn" data-act="go" data-v="school/notes">${ic('cam')}Mitschrift hochladen</button>`;
+  } else if (a.k === 'cards') { title = `${a.n} Karteikarte${a.n > 1 ? 'n' : ''} fällig`; meta = 'Kurz wiederholen hält alles im Langzeitgedächtnis'; btns = `<button class="btn pri nwgo" data-act="cardsLearn">${ic('play')}Jetzt lernen</button>`; }
+  else { const ne = S.events.filter(e => e.date >= today()).sort((x, y) => (x.date + (x.time || '')).localeCompare(y.date + (y.time || '')))[0]; title = 'Nichts Dringendes'; meta = ne ? `Nächster Termin: ${esc(ne.title)} · ${relDay(ne.date)}${ne.time ? ' ' + ne.time : ''}` : 'Zeit für Training, Lernen auf Vorrat oder Pause.'; btns = `<button class="btn" data-act="go" data-v="daily/week">${ic('cal')}Woche ansehen</button>`; }
+  return `<section class="panel s12 nwp" style="--nc:${a.col}" data-nowk="${a.k}|${T ? T.id : a.k === 'lesson' ? a.l.id : ''}">
+    <div class="nw"><div class="nwret"><svg viewBox="0 0 120 120"><circle class="nwbg" cx="60" cy="60" r="${R}"/>${p != null ? `<circle class="nwprog" cx="60" cy="60" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - p)).toFixed(1)}"/>` : ''}
+      <g class="nwspin">${range(4, i => `<path d="M60 4 v12" transform="rotate(${i * 90} 60 60)"/>`).join('')}<circle cx="60" cy="60" r="56" class="nwdash"/></g>
+      <g class="nwlock">${range(4, i => `<path d="M30 22 h-8 v8" transform="rotate(${i * 90} 60 60)"/>`).join('')}</g><circle class="nwdot" cx="60" cy="60" r="5"/></svg>
+      <div class="nwtime">${a.s != null ? (a.run ? `<b>${Math.max(0, a.e - now)}</b><span>Min. übrig</span>` : `<b>${a.s - now}</b><span>Min. bis Start</span>`) : `<b>${ic(a.k === 'cards' ? 'layers' : a.k === 'free' ? 'check' : 'target')}</b>`}</div></div>
+    <div class="nwtx"><span class="nwtag">${esc(a.tag)}</span><h3>${title}</h3><p>${meta}</p><div class="btns">${btns}</div></div></div></section>`;
+}
+Object.assign(ACT, {
+  nowDone: (d, el) => { const r = el.getBoundingClientRect(); document.dispatchEvent(new CustomEvent('lifeos:poi', { detail: { x: r.left + r.width / 2, y: r.top } })); const c = el.closest('.nwp'); c && c.classList.add('nwout'); setTimeout(() => toggleTask(d.id), 380); },
+  nowSkip: (d, el) => { NOWK.skip.add(d.id); const c = el.closest('.nwp'); c && c.classList.add('nwout'); setTimeout(render, 330); },
+});
+// Lock-on-Animation, wenn sich das Ziel ändert
+let NOW_LAST = '';
+function nowAfter() { const c = $('.nwp'); if (!c) return; const k = c.dataset.nowk; if (k !== NOW_LAST) { NOW_LAST = k; c.classList.remove('lock'); void c.offsetWidth; c.classList.add('lock'); } }
+setInterval(() => { const c = $('.nwp'); if (c && !document.hidden && !$("#ov.on") && document.activeElement?.id !== 'qkin') { const n = document.createElement('div'); n.innerHTML = nowCard(); const nn = n.firstElementChild; if (nn.outerHTML !== c.outerHTML.replace(/ lock/, '')) { c.replaceWith(nn); nowAfter(); } } }, 30000);
+
+/* ---------------- Klausur-Bereitschaft ---------------- */
+function readiness(e) {
+  const t = today(), days = diffD(t, e.date), start = addD(e.date, -21);
+  const tp = e.topics || [], tpDone = tp.filter(x => x.done).length;
+  const st = S.tasks.filter(x => x.kind === 'study' && x.eid === e.id), stDone = st.filter(x => x.done).length;
+  const mins = sum(S.study.filter(x => x.sid === e.sid && x.date >= start && x.date <= e.date).map(x => +x.min || 0)), target = Math.max(180, tp.length * 60);
+  const cards = S.cards.filter(c => c.sid === e.sid), known = cards.filter(c => (c.ivl || 0) >= 3).length;
+  const parts = [
+    { k: 'Themen', v: tp.length ? tpDone / tp.length : null, txt: `${tpDone}/${tp.length}`, c: '#3dffa8' },
+    { k: 'Lernplan', v: st.length ? stDone / st.length : null, txt: `${stDone}/${st.length}`, c: '#a98bff' },
+    { k: 'Lernzeit', v: Math.min(1, mins / target), txt: `${Math.round(mins / 6) / 10}/${Math.round(target / 6) / 10} h`, c: '#28e0ff' },
+    { k: 'Karten', v: cards.length ? known / cards.length : null, txt: `${known}/${cards.length}`, c: '#ffb547' },
+  ];
+  const W = { Themen: .35, Lernplan: .25, Lernzeit: .25, Karten: .15 }, act = parts.filter(x => x.v != null), ws = sum(act.map(x => W[x.k]));
+  const score = ws ? sum(act.map(x => x.v * W[x.k])) / ws : 0, soll = Math.max(0, Math.min(1, diffD(start, t) / 21));
+  const status = days <= 0 ? ['Heute!', '#ff5a76'] : score >= soll - .05 ? ['Im Plan', '#3dffa8'] : score >= soll - .2 ? ['Leicht hinterher', '#ffb547'] : ['Hinterher', '#ff5a76'];
+  const nextSt = st.filter(x => !x.done).sort((a, b) => (a.due + (a.time || '')).localeCompare(b.due + (b.time || '')))[0], nextTp = tp.find(x => !x.done);
+  return { e, days, parts, score, soll, status, nextSt, nextTp, mins };
+}
+function readyPanel(span = 's12', limit = 3) {
+  const t = today(), exs = S.exams.filter(e => e.date >= t && diffD(t, e.date) <= 35).sort((a, b) => a.date.localeCompare(b.date)).slice(0, limit);
+  if (!exs.length) return '';
+  return `<section class="panel ${span} rdp"><div class="ph"><h3>Klausur-Bereitschaft</h3><span class="sub">Themen · Lernplan · Lernzeit · Karten</span></div><div class="rdgrid">${exs.map((e, ei) => { const r = readiness(e), s = subj(e.sid);
+    const rings = r.parts.map((p, i) => { const R = 52 - i * 10, C = 2 * Math.PI * R; return `<circle class="rdbg" cx="64" cy="64" r="${R}"/>${p.v != null ? `<circle class="rdr" cx="64" cy="64" r="${R}" style="--c:${p.c};--C:${C.toFixed(1)};--o:${(C * (1 - p.v)).toFixed(1)};--i:${i + ei * 2}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - p.v)).toFixed(1)}"/>` : ''}`; }).join('');
+    const sa = r.soll * 2 * Math.PI - Math.PI / 2, sx = 64 + 60 * Math.cos(sa), sy = 64 + 60 * Math.sin(sa);
+    return `<div class="rd" style="--sc:${s.color}"><div class="rdtop"><b style="color:${s.color}">${esc(s.name)}</b><span>${esc(e.title || e.kind || 'Klausur')}</span><em style="--st:${r.status[1]}">${r.status[0]}</em></div>
+      <div class="rdbody"><div class="rdring"><svg viewBox="0 0 128 128">${rings}${r.days > 0 ? `<line class="rdsoll" x1="64" y1="64" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}"/><circle class="rdsolld" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="3.5"/>` : ''}</svg><div class="rdc"><div><b>${Math.round(r.score * 100)}</b><span>%</span></div><i>${r.days === 0 ? 'heute' : r.days === 1 ? 'morgen' : `in ${r.days} T.`}</i></div></div>
+      <div class="rdleg">${r.parts.map(p => `<div><i style="background:${p.c}"></i><span>${p.k}</span><b>${p.v == null ? '–' : p.txt}</b></div>`).join('')}<div class="rdsl"><i></i><span>Soll heute</span><b>${Math.round(r.soll * 100)} %</b></div></div></div>
+      <div class="rdnext">${r.nextSt ? `<button class="btn pri sm" data-act="focusTask" data-id="${r.nextSt.id}">${ic('play')}${esc(r.nextSt.title.replace(/^Lernen: /, ''))}</button>` : r.nextTp ? `<button class="btn pri sm" data-act="readyFocus" data-id="${e.id}">${ic('play')}${esc(r.nextTp.t)}</button>` : ''}${!(e.topics || []).length ? `<button class="btn sm" data-act="editExam" data-id="${e.id}">${ic('plus')}Themen eintragen</button>` : ''}${!r.parts[1].v && r.parts[1].v !== 0 && (e.topics || []).length ? `<button class="btn sm" data-act="planExam" data-id="${e.id}">${ic('spark')}Lernplan</button>` : ''}</div></div>`; }).join('')}</div></section>`;
+}
+ACT.readyFocus = d => { const e = byId('exams', d.id); if (!e) return; const tp = (e.topics || []).find(x => !x.done); focusStart({ sid: e.sid, topic: tp ? tp.t : (e.title || 'Klausur'), min: 45, eid: e.id, ti: tp ? e.topics.indexOf(tp) : -1 }); };
+/* =====================================================================
    DASHBOARD
    ===================================================================== */
 function greet() { const h = new Date().getHours(); return h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 14 ? 'Hallo' : h < 18 ? 'Guten Nachmittag' : 'Guten Abend'; }
@@ -4148,7 +4288,7 @@ V.dashboard = () => {
     <div class="s6"><div class="sub" style="margin-bottom:6px">Gewohnheits-Quote %</div>${chart((w, h) => lineChart(w, h, { series: [{ v: d14.map(d => { const x = A.habitDay(d); return x == null ? null : Math.round(x * 100); }), c: '#3dffa8', fill: true }], labels: d14.map(d => pd(d).getDate()), min: 0, max: 100 }), 150)}</div></div>
     <div class="kpis" style="margin-top:12px"><div class="kpi"><span>Erledigt diese Woche</span><b>${S.tasks.filter(x => x.done && x.doneAt >= weekStart(t)).length}</b></div><div class="kpi"><span>Offene Aufgaben</span><b>${A.openTasks().length}</b></div><div class="kpi"><span>Lernen · 7 T.</span><b>${sum(range(7, i => A.studyMin(addD(t, -i))))}<em> Min.</em></b></div><div class="kpi"><span>Gewohnh. · 7 T.</span><b>${A.habitPct(7) == null ? '—' : pct(A.habitPct(7)) + ' %'}</b></div></div>`, { span: 's7', acc: 'var(--c)' });
 
-  return `<div class="grid">${installHint()}${quickBar()}${hero}${missionPanel()}${recapPanel()}${kinetPanel()}${liveCockpitPanel()}${linksPanel()}${agenda}${tasks}${habits}${insights}${deadlines}${goals}${fit}${fin}${proj}${prod}${schoolMini()}</div>`;
+  return `<div class="grid">${installHint()}${quickBar()}${nowCard()}${hero}${readyPanel('s12', 2)}${missionPanel()}${recapPanel()}${kinetPanel()}${liveCockpitPanel()}${linksPanel()}${agenda}${tasks}${habits}${insights}${deadlines}${goals}${fit}${fin}${proj}${prod}${schoolMini()}</div>`;
 };
 function schoolMini() {
   const t = today(), ex = S.exams.filter(e => e.date >= t).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
@@ -4281,7 +4421,7 @@ function schOverview() {
   const hw = S.tasks.filter(x => !x.done && x.area === 'school').sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
   const d14 = range(14, i => addD(t, i - 13)), ga = A.gradeAvg();
   const lessons = lessonsOn(t), wl = weekLetter(t), hol = holidayOn(t);
-  return `<div class="grid">
+  return `<div class="grid">${readyPanel()}
   <section class="panel s12" style="--acc:var(--b)"><div class="kpis">
     <div class="kpi"><span>Notenschnitt</span><b style="color:${ga == null ? 'var(--mute)' : gradeCol(ga)}">${fmtGrade(ga)}<em> ${S.meta.scale === 'grades' ? '(1–6)' : 'Pkt. (0–15)'}</em></b></div>
     <div class="kpi"><span>Nächste Prüfung</span><b>${ex[0] ? relDay(ex[0].date) : '—'}</b><em>${ex[0] ? esc(ex[0].title) : ''}</em></div>
