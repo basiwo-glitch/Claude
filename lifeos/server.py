@@ -259,6 +259,12 @@ def reminders_tick(now=None):
     if isinstance(at, (int, float)) and 0 <= time.time() * 1000 - at < 20 * 60 * 1000:
         fire(f"focus|{int(at)}", "Fokus fertig – Netz gesponnen", (fo.get("title") or "Lernsession") + " · Zeit für eine Pause.", ["spider_web"], 4)
 
+    # Sonntagabend: Wochenrückblick
+    if now.weekday() == 6 and 19 <= now.hour < 23:
+        kwn = now.date().isocalendar()[1]
+        fire(f"recap|{now.date().isoformat()}", f"Dein Wochenrückblick KW {kwn} ist da",
+             "Tippe, um deine Woche als Film zu sehen.", ["clapper"], 3, (SITE_URL.rstrip("/") + "/#recap") if SITE_URL else None)
+
     today = now.date()
     if S["digest"] and now.hour >= S["hour"] and now.hour < 12:
         k = f"digest|{today}"
@@ -491,7 +497,7 @@ def overview():
 # ---------------------------------------------------------------- Web
 LOGIN = """<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#04070a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="LIFE//OS"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="LIFE//OS"><link rel="apple-touch-icon" href="/icon-180.png?v=2"><link rel="manifest" href="/manifest.webmanifest">
 <title>LIFE//OS</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 40%,#0a1a1f,#04070a 70%);color:#e4eef2;font:16px/1.5 system-ui,sans-serif}
 form{display:grid;gap:12px;width:min(320px,88vw);text-align:center}h1{margin:8px 0 4px;font:600 26px system-ui;letter-spacing:.3em}h1 span{color:#3dffa8}
 input,button{font:inherit;min-height:50px;border-radius:12px;border:1px solid rgba(120,240,220,.25);padding:0 14px}input{background:#071017;color:inherit;font-size:16px}
