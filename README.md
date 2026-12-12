@@ -105,5 +105,7 @@ schlanken MCP-Endpunkt unter `/mcp/<LIFEOS_MCP_TOKEN>` (`app/api/mcp_live.py`, P
 * Einrichten auf dem Server: `cd /opt/ai-trader && git pull --ff-only && bash deploy/setup_lifeos.sh`
   → zeigt die URL an. In Claude unter **Connectors → Hinzufügen → Custom → Web** mit dem Namen
   **LIFE OS Live** und dieser URL eintragen (Authentifizierung: keine).
-* Optional: `QUOTEN_STATUS_URL` in `.env` setzen, dann reicht derselbe Connector als `quoten_live_status`
-  den Status-JSON eines anderen lokalen Dienstes (z. B. Quotenradar) durch.
+* **Quotenradar:** Läuft Quotenradar auf demselben Server (`/etc/quotenradar.env`), übernimmt das Setup-Skript
+  Port und Passwort (`QUOTEN_URL`, `QUOTEN_PASSWORD_B64`). Derselbe Connector bietet dann `quoten_live_status`:
+  Bilanz, virtuelles Buch der Tipps des Tages, heutige Tipps und die besten kommenden Tipps. Der Connector meldet
+  sich nur lokal (127.0.0.1) bei Quotenradar an; an Quotenradar selbst ändert sich nichts.

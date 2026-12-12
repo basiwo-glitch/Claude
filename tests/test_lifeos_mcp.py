@@ -51,3 +51,24 @@ def test_endpoint_requires_token(monkeypatch):
     assert data["paper_only"] is True and data["live_trading"] is False
     assert data["accounts"][0]["main"] is True
     assert "equity" in data["accounts"][0] and isinstance(data["equity_curve"], list)
+
+
+def test_quoten_summary(monkeypatch):
+    import time
+
+    from app.api import mcp_live
+    now = time.time()
+    fake = {
+        "/api/stats": {"total": {"n": 10, "won": 7, "expected": 7.4, "priced": 5, "profit": 0.5}, "open": 3,
+                       "picks": {"safe": {"name": "Sicherste Tipps", "n": 4, "won": 3, "expected": 3.1, "profit": 5.0, "open": 1}},
+                       "recent": []},
+        "/api/data": {"generated": "x", "games": [{"home": "A", "away": "B", "t": now + 3600, "tips": [
+            {"label": "Über 1,5 Tore", "p": 0.8, "price": 1.3, "ev": 0.03, "chk": False}]}],
+            "today": {"day": "2026-12-12", "picks": [{"pf": "kombi", "p": 0.5, "status": "open", "legs": [1, 2, 3]}]}},
+    }
+    monkeypatch.setattr(mcp_live, "_qr_get", lambda p: fake[p])
+    r = mcp_live.quoten_live({})
+    assert r["balance"]["hit_pct"] == 70.0 and r["value_tips_now"] == 1
+    assert r["virtual_book"]["safe"]["profit_eur"] == 5.0 and r["today"]["picks"][0]["pf"] == "kombi"
+    monkeypatch.setenv("QUOTEN_URL", "http://127.0.0.1:1")
+    assert any(t.name == "quoten_live_status" for t in mcp_live._tools())
