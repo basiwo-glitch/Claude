@@ -19,6 +19,8 @@ import secrets
 import sys
 import threading
 import time
+import shutil
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
@@ -305,6 +307,9 @@ def briefing(d, morning=True):
         lines.append(f'Schule{" (Woche " + w + ")" if w else ""}: {ls[0].get("start")}–{ls[-1].get("end")} · ' + ", ".join(names))
     elif holiday_on(d) and d.weekday() < 5:
         lines.append(f'{holiday_on(d).get("name") or "Ferien"} – kein Unterricht')
+    down = [t["name"] for t in mon_view(0)["targets"] if t.get("up") is False]
+    if down:
+        lines.append("Down: " + ", ".join(down))
     if morning:
         due = sum(1 for c in K("cards", []) or [] if (c.get("due") or "") <= d.isoformat())
         if due:
@@ -331,6 +336,131 @@ def briefing(d, morning=True):
     for p in plans:
         lines.append(f'Training: {p.get("name")} (~{p.get("dur") or 60} Min.)')
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------- Mission Control (Server-Wächter)
+def _mon_targets():
+    try:
+        t = json.loads(os.environ.get("MONITOR_TARGETS") or "null")
+        if isinstance(t, list) and t:
+            return t
+    except ValueError:
+        pass
+    t = [{"name": "ORB LEAGUE", "url": "http://127.0.0.1:8080/"},
+         {"name": "AI Trader", "url": "http://127.0.0.1:8090/healthz"},
+         {"name": "Quotenradar", "url": "http://127.0.0.1:8095/"},
+         {"name": "LIFE//OS", "url": f"http://127.0.0.1:{PORT}/healthz", "self": True}]
+    if SITE_URL:
+        t.append({"name": "HTTPS / Caddy", "url": SITE_URL.rstrip("/") + "/healthz"})
+    return t
+
+
+MON = {"t": {}, "sys": {}, "cpu": None, "started": time.time()}
+
+
+def mon_check(url):
+    t0 = time.time()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "lifeos-monitor"}), timeout=6) as r:
+            code = r.status
+    except urllib.error.HTTPError as e:
+        code = e.code
+    except Exception as e:
+        return None, (getattr(e, "reason", None) and str(e.reason) or str(e))[:90]
+    ms = max(1, int((time.time() - t0) * 1000))
+    return (ms, "") if code < 500 else (None, f"HTTP {code}")
+
+
+def mon_sys():
+    out = {}
+    try:
+        out["load"] = round(os.getloadavg()[0], 2)
+    except OSError:
+        pass
+    out["cores"] = os.cpu_count() or 1
+    try:
+        with open("/proc/stat") as f:
+            v = [int(x) for x in f.readline().split()[1:]]
+        idle, total = v[3] + (v[4] if len(v) > 4 else 0), sum(v)
+        if MON["cpu"]:
+            di, dt = idle - MON["cpu"][0], total - MON["cpu"][1]
+            out["cpu"] = round(100 * (1 - di / dt), 1) if dt > 0 else 0
+        MON["cpu"] = (idle, total)
+    except (OSError, ValueError):
+        pass
+    try:
+        mi = {}
+        with open("/proc/meminfo") as f:
+            for line in f:
+                k, v = line.split(":", 1)
+                mi[k] = int(v.split()[0])
+        out["mem_total"] = round(mi["MemTotal"] / 1048576, 2)
+        out["mem_used"] = round((mi["MemTotal"] - mi.get("MemAvailable", mi.get("MemFree", 0))) / 1048576, 2)
+    except (OSError, KeyError, ValueError):
+        pass
+    try:
+        du = shutil.disk_usage("/")
+        out["disk_total"], out["disk_used"] = round(du.total / 1e9, 1), round(du.used / 1e9, 1)
+    except OSError:
+        pass
+    try:
+        with open("/proc/uptime") as f:
+            out["uptime_h"] = round(float(f.read().split()[0]) / 3600, 1)
+    except (OSError, ValueError):
+        pass
+    return out
+
+
+def mon_tick():
+    now = time.time()
+    for tg in _mon_targets():
+        name = tg.get("name") or tg.get("url")
+        st = MON["t"].setdefault(name, {"up": None, "fails": 0, "hist": [], "since": now, "err": ""})
+        ms, err = mon_check(tg.get("url", ""))
+        st["hist"].append([int(now), ms if ms is not None else -1])
+        st["hist"] = st["hist"][-1440:]
+        st["ms"], st["err"] = ms, err
+        if ms is not None:
+            if st["up"] is False and not tg.get("self"):
+                mins = max(1, round((now - st["since"]) / 60))
+                push(f"{name} wieder online", f"Nach {mins} Min. Ausfall läuft {name} wieder ({ms} ms).", ["white_check_mark"], 4)
+            if st["up"] is not True:
+                st["since"] = now
+            st["up"], st["fails"] = True, 0
+        else:
+            st["fails"] += 1
+            if st["fails"] >= 2 and st["up"] is not False:
+                st["up"], st["since"] = False, now - 60
+                if not tg.get("self"):
+                    push(f"ROTER ALARM: {name} ist down", f"{name} antwortet seit 2 Min. nicht ({err or 'keine Antwort'}).", ["rotating_light"], 5)
+    MON["sys"] = mon_sys()
+    MON["at"] = now
+
+
+def mon_view(points=120):
+    out = []
+    for tg in _mon_targets():
+        name = tg.get("name") or tg.get("url")
+        st = MON["t"].get(name)
+        if not st:
+            out.append({"name": name, "up": None})
+            continue
+        h = st["hist"]
+        ok = sum(1 for x in h if x[1] >= 0)
+        out.append({"name": name, "up": st["up"], "ms": st.get("ms"), "err": st.get("err") or None, "since": st["since"],
+                    "uptime": round(ok / len(h) * 100, 2) if h else None, "hist": [x[1] for x in h[-points:]] if points else []})
+    return {"targets": out, "sys": MON["sys"], "at": MON.get("at"), "now": time.time()}
+
+
+def monitor_worker():
+    every = max(5, int(os.environ.get("MONITOR_INTERVAL", "60") or 60))
+    time.sleep(5)
+    while True:
+        try:
+            mon_tick()
+        except Exception as e:
+            print("Fehler im Server-Wächter:", repr(e))
+        time.sleep(every)
 
 
 def reminder_worker():
@@ -480,6 +610,8 @@ def overview():
         "flashcards": [{"subject": s.get("name"), "cards": len(cs), "due_today": sum(1 for c in cs if (c.get("due") or "") <= today.isoformat()),
                         "decks": sorted({c.get("deck") or "Allgemein" for c in cs})}
                        for s in K("subjects", []) for cs in [[c for c in K("cards", []) or [] if c.get("sid") == s.get("id")]] if cs],
+        "servers": [{"name": t["name"], "status": "online" if t.get("up") else "down" if t.get("up") is False else "unbekannt",
+                     "ms": t.get("ms"), "uptime_24h_pct": t.get("uptime")} for t in mon_view(0)["targets"]],
         "notes_by_subject": [{"subject": s.get("name"), "count": len(ds), "latest": max((d.get("date") or "" for d in ds), default=None)}
                              for s in K("subjects", []) for ds in [[d for d in K("docs", []) or [] if d.get("sid") == s.get("id")]] if ds],
         "training_plans": [{"name": p.get("name"), "day": p.get("day"), "type": p.get("type"), "min": p.get("dur")} for p in K("plans", [])],
@@ -829,6 +961,8 @@ class Handler(BaseHTTPRequestHandler):
             ct = {v: k for k, v in FILE_TYPES.items()}.get(ext, "application/octet-stream")
             with open(fp, "rb") as f:
                 return self._send(200, f.read(), ct, cache="private, max-age=31536000, immutable")
+        if path == "/api/monitor":
+            return self._json(mon_view())
         if path == "/api/state":
             since = float((q.get("since") or ["0"])[0] or 0)
             with lock:
@@ -953,6 +1087,8 @@ def main():
     load()
     save()
     threading.Thread(target=reminder_worker, daemon=True).start()
+    if os.environ.get("MONITOR", "1") != "0":
+        threading.Thread(target=monitor_worker, daemon=True).start()
     print(f"LIFE//OS auf Port {PORT} · Passwort {'an' if PASSWORD else 'AUS'} · Push {'an' if NTFY_TOPIC else 'aus'} · "
           f"Kalender {'an' if CAL_TOKEN else 'aus'} · Live {'an' if TRADER_MCP_URL else 'aus'}")
     Server((HOST, PORT), Handler).serve_forever()
