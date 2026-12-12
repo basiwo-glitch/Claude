@@ -292,8 +292,10 @@ def reminders_tick(now=None):
         k = f"evening|{today}"
         if k not in SENT:
             msg = briefing(tmr, morning=False)
-            if msg:
-                fire(k, "Morgen · " + fmt_d(tmr), msg, ["crescent_moon"])
+            closed = any(j.get("date") == today.isoformat() for j in K("journal", []) or [])
+            link = (SITE_URL.rstrip("/") + "/#nacht") if SITE_URL and not closed else None
+            if msg or not closed:
+                fire(k, "Morgen · " + fmt_d(tmr), (msg or "") + ("" if closed else ("\n\n" if msg else "") + "Tippe für deinen Tagesabschluss."), ["crescent_moon"], 3, link)
             else:
                 SENT[k] = time.time()
     if sent_now:
