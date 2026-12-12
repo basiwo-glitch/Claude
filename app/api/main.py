@@ -36,7 +36,7 @@ from app.db import (AgentLog, AgentState, Analysis, Cycle, EquitySnapshot, Order
 from app.engine.portfolio import account_snapshot, get_account
 from app.indicators import compute
 from app.logging_setup import setup_logging
-from app.strategies import STRATEGIES
+from app.strategies import STRATEGIES, get_strategy
 
 log = logging.getLogger("api")
 STATIC = Path(__file__).resolve().parent.parent / "static"
@@ -192,6 +192,10 @@ def overview(_=Depends(require_auth)):
         acc = get_account(s, acct)
         snap = account_snapshot(s, acc)
         last = s.query(Cycle).filter(Cycle.account == _main()).order_by(Cycle.id.desc()).first()
+        running = last if last is not None and last.status == "running" else None
+        if running is not None:  # show the last *finished* cycle, not the half-done one
+            last = (s.query(Cycle).filter(Cycle.account == _main(), Cycle.status != "running")
+                    .order_by(Cycle.id.desc()).first()) or last
         last_ok = (s.query(Cycle).filter(Cycle.account == _main(), Cycle.status == "ok")
                    .order_by(Cycle.id.desc()).first())
         n_cycles = s.query(func.count(Cycle.id)).filter(Cycle.account == _main()).scalar()
@@ -213,6 +217,8 @@ def overview(_=Depends(require_auth)):
             "markets_analysed_last_cycle": (last_ok.markets_scanned if last_ok else 0),
             "deep_analysed_last_cycle": (last_ok.analysed if last_ok else 0),
             "last_cycle": _cycle_dict(last) if last else None,
+            "running_cycle": ({"id": running.id, "started_at": running.started_at}
+                              if running is not None and running is not last else None),
             "kill_switch": ks, "halt": halt, "live_trading": False,
         }
     out["health"] = system_health()["overall"]
@@ -431,8 +437,15 @@ def performance(_=Depends(require_auth)):
         strategies = []
         for name, strat in STRATEGIES.items():
             r = states.get(name)
+            eff = {}
+            for ac in ("crypto", "stock"):
+                g = get_strategy(name, ac)
+                eff[ac] = {"timeframe": g.timeframe(ac), "active": g.active, "optimised": g.optimised,
+                           "trail": g.trail, "htf_filter": g.htf_filter, "skip_hours": list(g.skip_hours),
+                           "sl_atr": g.sl_atr, "tp_atr": g.tp_atr}
             strategies.append({"name": name, "label": strat.label, "description": strat.description,
-                               "timeframes": strat.timeframes, "enabled": r.enabled if r else True,
+                               "timeframes": {ac: eff[ac]["timeframe"] for ac in eff}, "effective": eff,
+                               "enabled": r.enabled if r else True,
                                "disabled_reason": r.disabled_reason if r else None,
                                "disabled_by": r.disabled_by if r else None, "metrics": by[name]})
         snaps = (s.query(EquitySnapshot.ts, EquitySnapshot.equity).filter(EquitySnapshot.account == acct)

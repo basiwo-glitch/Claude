@@ -64,7 +64,8 @@ Das legt systemd-Dienste (`ai-trader-worker`, `ai-trader-api` auf 127.0.0.1:8090
 * **1.000-€-Konto:** `EXTRA_ACCOUNTS=PAPER_1K:1000,PAPER_100:100,PAPER_100X:100` (Standard). Es handelt dieselben Signale mit eigenem Kapital, eigener Risikoprüfung und eigener Bilanz. Umschalten oben rechts im Dashboard.
 * **Trailing-Stop** (`TRAILING_STOP=true`): Ab +1 R wandert der Stop auf den Einstieg und folgt danach dem besten Kurs im Abstand des Anfangsrisikos.
 * **Tagestrend-Filter** (`HTF_FILTER=true`): keine Longs gegen einen fallenden, keine Shorts gegen einen steigenden Tagestrend.
-* **Optimierung:** `python -m app.research optimize` sucht pro Strategie Zeitrahmen, Stop- und Zielabstand, Trailing und Filter. Gesucht wird auf den älteren 60 % der Historie, geprüft auf den neueren 40 %. Nur was dort nach Kosten im Plus bleibt, wird vorgeschlagen, sonst AUS. `apply` aktiviert den Vorschlag (gilt für Krypto), `reset` stellt die Standardregeln wieder her.
+* **Optimierung:** `python -m app.research optimize` sucht pro Strategie Zeitrahmen, Stop- und Zielabstand, Trailing und Filter. Gesucht wird auf den älteren 60 % der Historie, geprüft auf den neueren 40 %. Nur was dort nach Kosten im Plus bleibt, wird vorgeschlagen, sonst AUS. `apply` aktiviert den Vorschlag (Krypto und Aktien getrennt), `reset` stellt die Standardregeln wieder her. Geprüft werden auch längere Haltedauer und eine Handelspause 16–20 Uhr. `deploy/setup_optimizer.sh` richtet die wöchentliche Selbst-Optimierung ein (So 03:17, Ergebnis per Push).
+* **Kosten pro Konto:** Der Risk Manager prüft den Erwartungswert zusätzlich mit den Kosten der tatsächlichen Ordergröße. Feste Gebühren machen kleine Positionen oft unrentabel; solche Trades werden abgelehnt.
 * Beide sind standardmäßig aus. `python -m app.research` vergleicht die Varianten auf echter Binance-Historie nach Kosten. Eingeschaltet wird nur, was dort besser abschneidet.
 
 ## Nachweise / Tests

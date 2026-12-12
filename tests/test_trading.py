@@ -326,3 +326,22 @@ def test_small_account_profiles(env, monkeypatch):
     with session_scope() as s:
         assert get_state(s, "halt:PAPER_100")["kind"] == "drawdown"
         assert not get_state(s, "kill_switch").get("active")
+
+
+def test_fixed_fees_veto_small_positions(env, monkeypatch):
+    """EV is re-checked with the costs of the actual order: a fixed fee kills small positions, not big ones."""
+    monkeypatch.setenv("EXTRA_ACCOUNTS", "PAPER_100:100")
+    from app.agents import risk as risk_mod
+    from app.config import reset_settings_cache
+
+    reset_settings_cache()
+    monkeypatch.setattr(risk_mod, "fee_eur", lambda ac, notional, st=None: notional * 0.001 + 1.0)
+    _, md, _ = env
+    big = make_signal(account="PAPER")
+    small = make_signal(account="PAPER_100")
+    assert review(md, [big])[0] == [big]
+    assert review(md, [small], account="PAPER_100")[0] == []
+    with session_scope() as s:
+        g = s.get(Signal, small)
+        assert "ev_account" in [c["key"] for c in g.risk_notes["checks"] if not c["ok"]]
+        assert s.get(Signal, big).risk_notes["sizing"]["ev_r_account"] > 0.05

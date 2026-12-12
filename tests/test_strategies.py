@@ -137,3 +137,29 @@ def test_daily_trend_filter():
     tr = daily_trend_at(d, np.array([n * 86400.0, 10.0]))
     assert tr[0] == -1 and tr[1] == 0  # before the first closed daily bar: unknown
     assert not htf_allows(tr, "long")[0] and htf_allows(tr, "short")[0]
+
+
+def test_session_filter_blocks_hours():
+    import copy
+    from datetime import datetime, timezone
+
+    import numpy as np
+
+    from app.data.synthetic import SyntheticProvider
+    from app.indicators import compute
+    from app.strategies import STRATEGIES
+    from app.strategies.base import berlin_hours, close_times
+
+    ind = compute(SyntheticProvider(symbols=["SYNX"]).candles("SYNX", "1h", 1000).closed())
+    base = STRATEGIES["mean_reversion"]
+    lo, sh = base.entries(ind)
+    s = copy.copy(base)
+    s.skip_hours = (16, 17, 18, 19)
+    lo2, sh2 = s.entries(ind)
+    hours = berlin_hours(close_times(ind))
+    blocked = np.isin(hours, [16, 17, 18, 19])
+    assert not (lo2 & blocked).any() and not (sh2 & blocked).any()
+    assert ((lo & ~blocked) == lo2).all() and ((sh & ~blocked) == sh2).all()
+    winter = datetime(2026, 12, 12, 15, 0, tzinfo=timezone.utc).timestamp()
+    summer = datetime(2026, 7, 12, 15, 0, tzinfo=timezone.utc).timestamp()
+    assert list(berlin_hours(np.array([winter, summer]))) == [16, 17]

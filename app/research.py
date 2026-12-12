@@ -15,6 +15,7 @@ Nothing is changed by this tool. Switch a variant on afterwards via TRAILING_STO
                                     40 % it never saw. Writes data/strategy_params.proposed.json
   python -m app.research apply      activates the proposal (data/strategy_params.json)
   python -m app.research reset      back to the default rules
+  python -m app.research auto       optimize + apply + push (weekly systemd timer)
 """
 from __future__ import annotations
 
@@ -53,13 +54,15 @@ def _fmt(st: dict) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", nargs="?", default="compare", choices=["compare", "optimize", "apply", "reset"])
+    ap.add_argument("command", nargs="?", default="compare", choices=["compare", "optimize", "apply", "reset", "auto"])
     ap.add_argument("--markets", type=int, default=25)
     args = ap.parse_args()
     if args.command == "optimize":
         return optimize(args.markets)
     if args.command == "apply":
         return apply()
+    if args.command == "auto":
+        return auto(args.markets)
     if args.command == "reset":
         return reset()
     st = get_settings()
@@ -123,14 +126,19 @@ def main() -> int:
 
 # ----------------------------------------------------------------------------- optimisation
 GRID_TF = {"scalping": ["5m", "15m"], "daytrading": ["15m", "1h"], "momentum": ["1h", "4h", "1d"],
-           "trend": ["4h", "1d"], "breakout": ["1h", "4h", "1d"], "mean_reversion": ["1h", "4h"]}
+           "trend": ["4h", "1d"], "breakout": ["1h", "4h", "1d"], "mean_reversion": ["15m", "1h", "4h"]}
 GRID_SL = [1.5, 2.0, 3.0]
 GRID_TP = [2.0, 3.0, 4.0, 6.0]
+GRID_HOLD = [1, 2]  # multiples of the strategy's default maximum holding period
+SESSION_BLOCK = (16, 17, 18, 19)  # Berlin hours around the US open, the weakest window in the live trades
+GRID_SKIP = [(), SESSION_BLOCK]
 TRAIN_SHARE = 0.6
 MIN_TRAIN, MIN_TEST, MIN_EV = 40, 20, 0.05
+ASSET_CLASSES = ("crypto", "stock")
 
 
-def _load_markets(b, st, n_markets: int) -> list[dict]:
+def _load_crypto(st, n_markets: int) -> list[dict]:
+    b = BinanceProvider()
     tickers = sorted((t for t in b.list_tickers() if t.quote_volume >= st.crypto_min_quote_volume),
                      key=lambda t: -t.quote_volume)
     out = []
@@ -151,97 +159,171 @@ def _load_markets(b, st, n_markets: int) -> list[dict]:
     return out
 
 
-def optimize(n_markets: int) -> int:
+def _load_stocks(st, n_markets: int) -> list[dict]:
+    from app.data.yahoo import YahooProvider
+
+    y = YahooProvider(universe=st.stock_universe)
+    out = []
+    for sym in st.stock_universe[:n_markets]:
+        try:
+            d = y.candles(sym, "1d", 5000).closed()
+            if len(d) < 250:
+                continue
+            qv = float(np.mean(d.v[-20:]) * d.c[-1])
+            m = {"symbol": sym, "qv": qv, "ind": {"1d": compute(d)}}
+            for tf in ("5m", "15m", "1h", "4h"):
+                m["ind"][tf] = compute(y.candles(sym, tf, 5000).closed())
+            out.append(m)
+            print(f"  geladen: {sym}", flush=True)
+        except Exception as e:  # noqa: BLE001
+            print(f"  {sym}: übersprungen ({str(e)[:80]})", file=sys.stderr)
+    return out
+
+
+def _search(markets: list[dict], asset_class: str, st) -> tuple[dict, dict]:
+    """Replays every grid point; returns train / test R values per configuration key."""
     import copy
+
+    from app.strategies.base import berlin_hours, close_times
+
+    est_notional = st.starting_capital * st.max_position_pct / 100 / 2
+    train: dict[tuple, list[float]] = {}
+    test: dict[tuple, list[float]] = {}
+    for m in markets:
+        cost = round_trip_cost_frac(asset_class, m["qv"], est_notional, st)
+        for sname, tfs in GRID_TF.items():
+            base = STRATEGIES[sname]
+            tps = [None] if sname == "mean_reversion" else GRID_TP
+            for tf in tfs:
+                ind = m["ind"].get(tf)
+                if ind is None or len(ind) < base.warmup + 100:
+                    continue
+                split = int(len(ind) * TRAIN_SHARE)
+                trend = daily_trend_at(m["ind"]["1d"], ind.candles.t + TF_SECONDS[tf]) if tf != "1d" else None
+                lo, sh = base.entries(ind)
+                hours = berlin_hours(close_times(ind)) if tf != "1d" else None
+                for skip in GRID_SKIP:
+                    if skip and hours is None:
+                        continue  # daily bars have no time of day
+                    ok_time = ~np.isin(hours, list(skip)) if skip else None
+                    for hold in GRID_HOLD:
+                        for slv in GRID_SL:
+                            for tpv in tps:
+                                s = copy.copy(base)
+                                s.sl_atr = slv
+                                s.max_hold_bars = base.max_hold_bars * hold
+                                if tpv is not None:
+                                    s.tp_atr = tpv
+                                for trail in (False, True):
+                                    for filt in ((False, True) if trend is not None else (False,)):
+                                        key = (sname, tf, slv, tpv, trail, filt, hold, skip)
+                                        for side, raw in (("long", lo), ("short", sh)):
+                                            arr = raw & htf_allows(trend, side) if filt else raw
+                                            if ok_time is not None:
+                                                arr = arr & ok_time
+                                            tr = s.replay(ind, side, cost, entries=arr, end=split, trail=trail)
+                                            te_arr = arr.copy()
+                                            te_arr[:split] = False
+                                            te = s.replay(ind, side, cost, entries=te_arr, trail=trail)
+                                            train.setdefault(key, []).extend(tr.r_values)
+                                            test.setdefault(key, []).extend(te.r_values)
+    return train, test
+
+
+def _choose(sname: str, train: dict, test: dict, verbose: bool = True) -> tuple[dict, dict | None]:
+    """Best configuration on the training part; switched on only if the unseen test part confirms it."""
+    rows = sorted(((float(np.mean(rs)), key) for key, rs in train.items()
+                   if key[0] == sname and len(rs) >= MIN_TRAIN), reverse=True)
+    if not rows:
+        if verbose:
+            print("   zu wenige Trades für eine Bewertung -> AUS")
+        return {"active": False}, None
+    if verbose:
+        for mean_tr, key in rows[:3]:
+            te = _stats(test.get(key, []))
+            _, tf, slv, tpv, trail, filt, hold, skip = key
+            print(f"   {tf:>3} SL {slv}  TP {tpv if tpv else 'BB-Mitte'}  {'Trail' if trail else '-':<5} "
+                  f"{'Filter' if filt else '-':<6} Halten x{hold} {'ohne 16-20 Uhr' if skip else '':<14} "
+                  f"Training {mean_tr:+.3f} R (n={len(train[key])})  Prüfung "
+                  + (f"{te['mean']:+.3f} R (n={te['n']})" if te["n"] else "n=0"))
+    mean_tr, key = rows[0]
+    te = _stats(test.get(key, []))
+    _, tf, slv, tpv, trail, filt, hold, skip = key
+    ok = mean_tr >= MIN_EV and te["n"] >= MIN_TEST and te["mean"] is not None and te["mean"] >= MIN_EV
+    base = STRATEGIES[sname]
+    cfg = {"timeframe": tf, "sl_atr": slv, "trail": trail, "htf_filter": filt,
+           "max_hold_bars": base.max_hold_bars * hold, "skip_hours": list(skip), "active": ok}
+    if tpv is not None:
+        cfg["tp_atr"] = tpv
+    ev = {"train_mean_r": round(mean_tr, 4), "train_n": len(train[key]),
+          "test_mean_r": None if te["mean"] is None else round(te["mean"], 4), "test_n": te["n"]}
+    if verbose:
+        print(f"   -> {'AN' if ok else 'AUS'}: "
+              + ("bestätigt im ungesehenen Prüfzeitraum" if ok else "kein belastbarer Vorteil nach Kosten"))
+    return cfg, ev
+
+
+def optimize(n_markets: int, n_stocks: int = 40) -> int:
     import json
     import os
 
     from app.strategies import params_path
 
     st = get_settings()
-    b = BinanceProvider()
     t0 = time.time()
     print(f"Optimierung mit Walk-Forward-Prüfung ({time.strftime('%d.%m.%Y %H:%M')})")
-    markets = _load_markets(b, st, n_markets)
-    est_notional = st.starting_capital * st.max_position_pct / 100 / 2
-    # (strategy, tf, sl, tp, trail, filter) -> train / test R values
-    train: dict[tuple, list[float]] = {}
-    test: dict[tuple, list[float]] = {}
-    for m in markets:
-        cost = round_trip_cost_frac("crypto", m["qv"], est_notional, st)
-        for sname, tfs in GRID_TF.items():
-            base = STRATEGIES[sname]
-            tps = [None] if sname == "mean_reversion" else GRID_TP
-            for tf in tfs:
-                ind = m["ind"][tf]
-                if len(ind) < base.warmup + 100:
-                    continue
-                split = int(len(ind) * TRAIN_SHARE)
-                trend = daily_trend_at(m["ind"]["1d"], ind.candles.t + TF_SECONDS[tf])
-                lo, sh = base.entries(ind)
-                for slv in GRID_SL:
-                    for tpv in tps:
-                        s = copy.copy(base)
-                        s.sl_atr = slv
-                        if tpv is not None:
-                            s.tp_atr = tpv
-                        for trail in (False, True):
-                            for filt in (False, True):
-                                key = (sname, tf, slv, tpv, trail, filt)
-                                for side, raw in (("long", lo), ("short", sh)):
-                                    arr = raw & htf_allows(trend, side) if filt else raw
-                                    tr = s.replay(ind, side, cost, entries=arr, end=split, trail=trail)
-                                    te_arr = arr.copy()
-                                    te_arr[:split] = False
-                                    te = s.replay(ind, side, cost, entries=te_arr, trail=trail)
-                                    train.setdefault(key, []).extend(tr.r_values)
-                                    test.setdefault(key, []).extend(te.r_values)
-    print(f"{len(markets)} Märkte, {time.time() - t0:.0f} s. Ø R nach Kosten; Training = ältere 60 %, "
-          f"Prüfung = neuere 40 %.\n")
-    proposal = {"generated_at": time.time(), "markets": [m["symbol"] for m in markets],
+    proposal = {"generated_at": time.time(), "markets": {},
                 "method": f"walk-forward {int(TRAIN_SHARE * 100)}/{100 - int(TRAIN_SHARE * 100)}", "strategies": {}}
-    for sname in GRID_TF:
-        rows = []
-        for key, rs in train.items():
-            if key[0] != sname or len(rs) < MIN_TRAIN:
-                continue
-            rows.append((float(np.mean(rs)), key))
-        rows.sort(reverse=True)
-        print(f"== {sname}")
-        if not rows:
-            print("   zu wenige Trades für eine Bewertung -> AUS\n")
-            proposal["strategies"][sname] = {"crypto": {"active": False}, "reason": "zu wenige Trades"}
+    for ac in ASSET_CLASSES:
+        if ac == "stock" and not st.enable_stocks:
             continue
-        for mean_tr, key in rows[:3]:
-            te = _stats(test.get(key, []))
-            _, tf, slv, tpv, trail, filt = key
-            print(f"   {tf:>3} SL {slv}  TP {tpv if tpv else 'BB-Mitte'}  "
-                  f"{'Trail' if trail else '-':<5} {'Filter' if filt else '-':<6} "
-                  f"Training {mean_tr:+.3f} R (n={len(train[key])})  Prüfung "
-                  + (f"{te['mean']:+.3f} R (n={te['n']})" if te["n"] else "n=0"))
-        mean_tr, key = rows[0]
-        te = _stats(test.get(key, []))
-        _, tf, slv, tpv, trail, filt = key
-        ok = mean_tr >= MIN_EV and te["n"] >= MIN_TEST and te["mean"] is not None and te["mean"] >= MIN_EV
-        cfg = {"timeframe": tf, "sl_atr": slv, "trail": trail, "htf_filter": filt, "active": ok}
-        if tpv is not None:
-            cfg["tp_atr"] = tpv
-        proposal["strategies"][sname] = {"crypto": cfg, "evidence": {
-            "train_mean_r": round(mean_tr, 4), "train_n": len(train[key]),
-            "test_mean_r": None if te["mean"] is None else round(te["mean"], 4), "test_n": te["n"]}}
-        print(f"   -> {'AN' if ok else 'AUS'}: "
-              + ("bestätigt im ungesehenen Prüfzeitraum" if ok else "kein belastbarer Vorteil nach Kosten") + "\n")
+        print(f"\n##### {'Krypto' if ac == 'crypto' else 'Aktien'}")
+        markets = _load_crypto(st, n_markets) if ac == "crypto" else _load_stocks(st, n_stocks)
+        if not markets:
+            print("   keine Daten - übersprungen (bisherige Einstellungen bleiben)")
+            continue
+        proposal["markets"][ac] = [m["symbol"] for m in markets]
+        train, test = _search(markets, ac, st)
+        print(f"{len(markets)} Märkte, {time.time() - t0:.0f} s. Ø R nach Kosten; Training = ältere 60 %, "
+              f"Prüfung = neuere 40 %.")
+        for sname in GRID_TF:
+            print(f"== {sname} ({ac})")
+            cfg, ev = _choose(sname, train, test)
+            entry = proposal["strategies"].setdefault(sname, {"evidence": {}})
+            entry[ac] = cfg
+            entry["evidence"][ac] = ev
     path = params_path().replace(".json", ".proposed.json")
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(proposal, f, indent=2, ensure_ascii=False)
-    active = [k for k, v in proposal["strategies"].items() if v["crypto"].get("active")]
-    print(f"Vorschlag gespeichert: {path}")
-    print(f"Aktiv wären (Krypto): {', '.join(active) or 'keine'}. Aktivieren mit: python -m app.research apply")
+    print(f"\nVorschlag gespeichert: {path}")
+    for ac in ASSET_CLASSES:
+        active = [k for k, v in proposal["strategies"].items() if (v.get(ac) or {}).get("active")]
+        if ac in proposal["markets"]:
+            print(f"Aktiv wären ({ac}): {', '.join(active) or 'keine'}")
+    print("Aktivieren mit: python -m app.research apply")
     return 0
 
 
-def apply() -> int:
+def describe(data: dict) -> list[str]:
+    lines = []
+    for name, v in data.get("strategies", {}).items():
+        for ac in ASSET_CLASSES:
+            c = v.get(ac)
+            if not c:
+                continue
+            if c.get("active"):
+                lines.append(f"{name} ({ac}): AN {c.get('timeframe')} SL {c.get('sl_atr')} "
+                             f"TP {c.get('tp_atr', 'BB-Mitte')} Trail {'ja' if c.get('trail') else 'nein'} "
+                             f"Filter {'ja' if c.get('htf_filter') else 'nein'}"
+                             + (" ohne 16-20 Uhr" if c.get("skip_hours") else ""))
+            else:
+                lines.append(f"{name} ({ac}): AUS")
+    return lines
+
+
+def apply(merge_missing: bool = True) -> int:
+    """Activates the proposal. Asset classes that could not be optimised keep their previous settings."""
     import json
     import os
     import shutil
@@ -255,16 +337,48 @@ def apply() -> int:
         return 1
     with open(src, encoding="utf-8") as f:
         data = json.load(f)
+    old = {}
     if os.path.exists(target):
+        with open(target, encoding="utf-8") as f:
+            old = json.load(f)
         shutil.copy(target, target + ".bak")
-    shutil.copy(src, target)
-    for name, v in data.get("strategies", {}).items():
-        c = v.get("crypto", {})
-        print(f"  {name:<15} {'AN ' if c.get('active') else 'AUS'} "
-              + (f"{c.get('timeframe')} SL {c.get('sl_atr')} TP {c.get('tp_atr', 'BB-Mitte')} "
-                 f"Trail {c.get('trail')} Filter {c.get('htf_filter')}" if c.get("active") else ""))
-    print(f"Aktiviert ({target}). Gilt ab dem nächsten Zyklus für Krypto; Aktien behalten die Standardregeln.")
+    if merge_missing:
+        for name, v in (old.get("strategies") or {}).items():
+            for ac in ASSET_CLASSES:
+                if ac in v and ac not in (data["strategies"].get(name) or {}):
+                    data["strategies"].setdefault(name, {})[ac] = v[ac]
+    tmp = target + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+    os.replace(tmp, target)
+    for line in describe(data):
+        print("  " + line)
+    print(f"Aktiviert ({target}). Gilt ab dem nächsten Zyklus.")
     return 0
+
+
+def auto(n_markets: int) -> int:
+    """Weekly self-optimisation: search, walk-forward check, activate, push the result."""
+    import json
+
+    from app import notify
+    from app.strategies import params_path
+
+    try:
+        rc = optimize(n_markets)
+        if rc == 0:
+            rc = apply()
+        with open(params_path(), encoding="utf-8") as f:
+            data = json.load(f)
+        on = [ln.split(":")[0] for ln in describe(data) if ": AN" in ln]
+        notify.send("AI Trader: Strategien neu optimiert",
+                    ("Aktiv: " + ", ".join(on)) if on else "Keine Strategie hat den Walk-Forward-Test bestanden.",
+                    tags="gear")
+        return rc
+    except Exception as e:  # noqa: BLE001
+        notify.send("AI Trader: Optimierung fehlgeschlagen", f"{type(e).__name__}: {e}"[:300],
+                    priority="high", tags="warning")
+        raise
 
 
 def reset() -> int:

@@ -78,6 +78,8 @@ class Strategy:
     htf_filter: bool | None = None
     active: bool = True
     optimised: bool = False
+    # Berlin hours (of the signal bar's close) in which no new trade is opened; set by the optimisation
+    skip_hours: tuple[int, ...] = ()
 
     def timeframe(self, asset_class: str) -> str:
         return self.timeframes.get(asset_class, next(iter(self.timeframes.values())))
@@ -95,6 +97,10 @@ class Strategy:
             sh &= np.nan_to_num(cd.short, nan=0).astype(bool)
         lo[: self.warmup] = False
         sh[: self.warmup] = False
+        if self.skip_hours and n:
+            blocked = np.isin(berlin_hours(close_times(ind)), list(self.skip_hours))
+            lo &= ~blocked
+            sh &= ~blocked
         return lo, sh
 
     def levels(self, ind: Indicators, side: str) -> tuple[np.ndarray, np.ndarray]:
@@ -198,6 +204,32 @@ class Strategy:
             gl = -arr[arr < 0].sum()
             st.profit_factor = float(arr[arr > 0].sum() / gl) if gl > 0 else None
         return st
+
+
+def close_times(ind: Indicators) -> np.ndarray:
+    """Close time of each bar (open time + bar length, bar length taken from the data)."""
+    t = ind.candles.t
+    if len(t) < 2:
+        return t + 3600
+    return t + float(np.median(np.diff(t[-50:])))
+
+
+def berlin_hours(ts: np.ndarray) -> np.ndarray:
+    """Hour of day in Europe/Berlin for unix timestamps (DST-aware)."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    tz = ZoneInfo("Europe/Berlin")
+    days = np.floor(ts / 86400).astype(np.int64)
+    out = np.empty(len(ts), dtype=int)
+    offsets: dict[int, float] = {}
+    for i, (t, d) in enumerate(zip(ts, days)):
+        off = offsets.get(int(d))
+        if off is None:  # offset at noon UTC of that day; DST switches happen at night
+            off = datetime.fromtimestamp(int(d) * 86400 + 43200, tz).utcoffset().total_seconds()
+            offsets[int(d)] = off
+        out[i] = int(((t + off) % 86400) // 3600)
+    return out
 
 
 def trail_stop(side: str, entry: float, stop: float, init_risk: float, extreme: float) -> float:

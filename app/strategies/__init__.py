@@ -59,6 +59,8 @@ def get_strategy(name: str, asset_class: str = "crypto") -> Strategy:
     for k in ("sl_atr", "tp_atr", "max_hold_bars", "trail", "htf_filter", "active"):
         if k in cfg:
             setattr(s, k, cfg[k])
+    if cfg.get("skip_hours"):
+        s.skip_hours = tuple(int(h) for h in cfg["skip_hours"])
     s.optimised = True
     return s
 

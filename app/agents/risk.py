@@ -274,4 +274,16 @@ class RiskManager(Agent):
                   "rr_at_price": round(rr, 3), "price_age_sec": round(price_age or 0, 1), "client_order_id": cid}
         chk("size", "Positionsgröße ≥ 10 € (nach Limits)", notional >= 10 and qty > 0,
             f"{notional:.2f} € (begrenzt durch {binding})")
+        # The model's EV assumes the main account's position size. Fixed fees weigh far more on small
+        # positions, so the EV is re-checked with the costs of *this* order.
+        if notional > 0 and risk_unit > 0 and ev is not None:
+            acct_cost = (2 * fee_eur(sig.asset_class, notional, st) / notional
+                         + 2 * slippage_bps(sig.asset_class, qv, notional, st) / 10_000)
+            acct_cost_r = acct_cost * price / risk_unit
+            ev_acct = ev + (sig.cost_r or 0.0) - acct_cost_r
+            sizing["cost_r_account"] = round(acct_cost_r, 4)
+            sizing["ev_r_account"] = round(ev_acct, 4)
+            chk("ev_account", f"Erwartungswert nach Kosten dieser Ordergröße ≥ {st.min_expected_value_r} R",
+                ev_acct >= st.min_expected_value_r,
+                f"{ev_acct:+.3f} R (Kosten {acct_cost * 100:.2f} % = {acct_cost_r:.2f} R)")
         return all(c["ok"] for c in checks), checks, sizing

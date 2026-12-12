@@ -103,7 +103,8 @@
     ].join("");
     const c = o.last_cycle;
     if (c) {
-      $("#cycle-meta").textContent = `#${c.id} · ${ago(c.finished_at || c.started_at)} · ${c.status}`;
+      const rc = o.running_cycle;
+      $("#cycle-meta").textContent = `#${c.id} · ${ago(c.finished_at || c.started_at)} · ${c.status}` + (rc ? ` · #${rc.id} läuft` : "");
       const names = { "1_marktdaten_scan": "Daten & Scan", "2_technische_analyse": "Technik", "3_signale": "Signale", "4_risikopruefung": "Risiko", "5_ausfuehrung": "Orders", "6_positionen": "Positionen", "7_speichern": "Speichern" };
       $("#pipeline").innerHTML = Object.entries(names).map(([k, label], i) => {
         const s = (c.steps || {})[k];
@@ -271,7 +272,7 @@
     Charts.drawLine($("#eq-big"), p.equity_curve.map((x) => ({ x: x.t, y: x.equity })), { base: p.starting_capital, fmt: (v) => num(v, 0) + " €" });
     Charts.drawLine($("#dd-big"), p.drawdown_curve.map((x) => ({ x: x.t, y: x.dd })), { color: "#ff5f56", fmt: (v) => num(v, 1) + " %", fillTo: 0, empty: "Drawdown" });
     $("#strat-table").innerHTML = `<thead><tr><th>Strategie</th><th>TF</th><th>Aktiv</th><th class="num">Trades</th><th class="num">Trefferquote</th><th class="num">PF</th><th class="num">Ø R</th><th class="num">Netto</th><th class="num">Max DD</th><th>Status</th></tr></thead><tbody>` +
-      p.strategies.map((s) => { const m = s.metrics || {}; return `<tr><td><b>${esc(s.label)}</b><div class="muted" style="white-space:normal;max-width:420px">${esc(s.description)}</div></td><td class="mono">${esc(s.timeframes.crypto)}/${esc(s.timeframes.stock)}</td><td><button class="switch ${s.enabled ? "on" : ""}" data-s="${s.name}" data-on="${s.enabled ? 1 : 0}" aria-label="umschalten"></button></td><td class="num">${m.trades || 0}</td><td class="num">${m.trades ? num(m.win_rate * 100, 1) + " %" : "–"}</td><td class="num">${m.trades ? num(m.profit_factor, 2) : "–"}</td><td class="num ${cls(m.expectancy_r)}">${m.trades ? num(m.expectancy_r, 2) : "–"}</td><td class="num ${cls(m.net_pnl_eur)}">${m.trades ? eur(m.net_pnl_eur) : "–"}</td><td class="num">${m.trades ? num(m.max_drawdown_pct, 2) + " %" : "–"}</td><td style="white-space:normal">${s.enabled ? '<span class="pos">aktiv</span>' : `<span class="neg">${esc(s.disabled_reason || "deaktiviert")}</span>`}</td></tr>`; }).join("") + "</tbody>";
+      p.strategies.map((s) => { const m = s.metrics || {}; return `<tr><td><b>${esc(s.label)}</b><div class="muted" style="white-space:normal;max-width:420px">${esc(s.description)}</div></td><td class="mono">${esc(s.timeframes.crypto)}/${esc(s.timeframes.stock)}${optTag(s)}</td><td><button class="switch ${s.enabled ? "on" : ""}" data-s="${s.name}" data-on="${s.enabled ? 1 : 0}" aria-label="umschalten"></button></td><td class="num">${m.trades || 0}</td><td class="num">${m.trades ? num(m.win_rate * 100, 1) + " %" : "–"}</td><td class="num">${m.trades ? num(m.profit_factor, 2) : "–"}</td><td class="num ${cls(m.expectancy_r)}">${m.trades ? num(m.expectancy_r, 2) : "–"}</td><td class="num ${cls(m.net_pnl_eur)}">${m.trades ? eur(m.net_pnl_eur) : "–"}</td><td class="num">${m.trades ? num(m.max_drawdown_pct, 2) + " %" : "–"}</td><td style="white-space:normal">${s.enabled ? stratStatus(s) : `<span class="neg">${esc(s.disabled_reason || "deaktiviert")}</span>`}</td></tr>`; }).join("") + "</tbody>";
     document.querySelectorAll("#strat-table .switch").forEach((b) => (b.onclick = async () => {
       const on = b.dataset.on === "1";
       if (!confirm(`Strategie ${b.dataset.s} ${on ? "deaktivieren" : "aktivieren"}?`)) return;
@@ -330,4 +331,25 @@
   setInterval(() => { if (!document.hidden) refresh(); }, 10000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   window.addEventListener("resize", () => { if (active === "overview" || active === "performance") refresh(); });
+  // effective state of a strategy after the walk-forward optimisation (per asset class)
+  function stratStatus(s) {
+  const e = s.effective || {};
+  const c = e.crypto ? e.crypto.active !== false : true, k = e.stock ? e.stock.active !== false : true;
+  if (c && k) return '<span class="pos">aktiv</span>';
+  if (!c && !k) return '<span class="warn" title="Kein Vorteil nach Kosten im Walk-Forward-Test">aus (Test)</span>';
+  return `<span class="pos">nur ${c ? "Krypto" : "Aktien"}</span>`;
+}
+  function optTag(s) {
+  const e = s.effective || {};
+  const parts = [];
+  for (const [ac, lab] of [["crypto", "K"], ["stock", "A"]]) {
+    const x = e[ac];
+    if (x && x.optimised && x.active !== false) {
+      const f = [x.trail ? "Trail" : "", x.htf_filter ? "Filter" : "", (x.skip_hours || []).length ? "ohne 16–20" : ""].filter(Boolean).join(", ");
+      parts.push(`${lab}: SL ${num(x.sl_atr, 1)}${f ? " · " + f : ""}`);
+    }
+  }
+  return parts.length ? `<div class="muted" style="font-size:11px;white-space:normal">optimiert · ${esc(parts.join(" | "))}</div>` : "";
+}
 })();
+

@@ -200,3 +200,19 @@ def test_balance_daily_and_monthly(client):
     assert [round(r["pnl"]) for r in reversed(days)] == [100, 100]  # day1: 10000->10100, day2: 10100->10200
     assert sum(r["trades"] for r in b["daily"]) == 1
     assert b["monthly"][0]["end"] == b["equity"]
+
+
+def test_overview_shows_last_finished_cycle_and_effective_strategies(client):
+    from app.db import Cycle, session_scope
+
+    a = ("admin", "secret")
+    with session_scope() as s:
+        s.add(Cycle(account="PAPER", status="ok", steps={}, markets_scanned=110, analysed=25))
+        s.flush()
+        s.add(Cycle(account="PAPER", status="running", steps={}))
+    o = client.get("/api/overview", auth=a).json()
+    assert o["last_cycle"]["status"] == "ok" and o["last_cycle"]["markets_scanned"] == 110
+    assert o["running_cycle"]["id"] > o["last_cycle"]["id"]
+    perf = client.get("/api/performance", auth=a).json()
+    mr = next(x for x in perf["strategies"] if x["name"] == "mean_reversion")
+    assert set(mr["effective"]) == {"crypto", "stock"} and "active" in mr["effective"]["stock"]
