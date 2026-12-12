@@ -9,5 +9,6 @@ git pull --ff-only
 chown -R aitrader:aitrader "$APP"
 bash "$APP/deploy/setup_optimizer.sh" >/dev/null 2>&1 || true
 systemctl restart ai-trader-worker ai-trader-api
+systemctl restart lifeos 2>/dev/null || true
 sleep 3
 systemctl is-active ai-trader-worker ai-trader-api

@@ -193,6 +193,17 @@ def quoten_live(_args: dict | None = None) -> dict:
     }
 
 
+def lifeos_overview(_args: dict | None = None) -> dict:
+    """Read-only overview of the user's LIFE//OS app (tasks, calendar, school, training, habits, goals, projects)."""
+    import requests
+
+    url = (os.getenv("LIFEOS_APP_URL") or "http://127.0.0.1:8097").rstrip("/")
+    r = requests.get(url + "/api/internal/overview", headers={"X-Internal-Token": os.getenv("LIFEOS_INTERNAL_TOKEN", "")},
+                     timeout=10)
+    r.raise_for_status()
+    return r.json()
+
+
 def _tools() -> list[Tool]:
     tools = [Tool("trader_live_status", "AI Trader – Live-Stand",
                   "Live-Stand des Paper-Trading-Systems (nur virtuelles Geld): Kontostände aller Paper-Konten, "
@@ -203,6 +214,13 @@ def _tools() -> list[Tool]:
                           "Live-Stand der eigenen Sport-Prognose-Seite Quotenradar: Bilanz und Trefferquote aller "
                           "ausgewerteten Tipps, virtuelles Buch der Tipps des Tages, heutige Tipps mit Status, "
                           "wahrscheinlichste und lohnende kommende Tipps. Nur lesend.", quoten_live))
+    if os.getenv("LIFEOS_INTERNAL_TOKEN"):
+        tools.append(Tool("lifeos_overview", "LIFE//OS – persönliche Übersicht",
+                          "Aktuelle persönliche Daten aus der LIFE//OS-App des Nutzers: offene Aufgaben und Hausaufgaben, "
+                          "Termine der nächsten 21 Tage, anstehende Prüfungen mit offenen Themen, Notenschnitt je Fach, "
+                          "Stundenplan, Trainingspläne und Workouts der letzten 14 Tage, Gewohnheiten der letzten 7 Tage, "
+                          "Ziele und Projekte. Für Wochenplanung, Prioritäten und Fortschritts-Fragen nutzen. Nur lesend.",
+                          lifeos_overview))
     return tools
 
 

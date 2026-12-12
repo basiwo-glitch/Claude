@@ -72,3 +72,11 @@ def test_quoten_summary(monkeypatch):
     assert r["virtual_book"]["safe"]["profit_eur"] == 5.0 and r["today"]["picks"][0]["pf"] == "kombi"
     monkeypatch.setenv("QUOTEN_URL", "http://127.0.0.1:1")
     assert any(t.name == "quoten_live_status" for t in mcp_live._tools())
+
+
+def test_lifeos_overview_tool_only_with_token(monkeypatch):
+    from app.api import mcp_live
+    monkeypatch.delenv("LIFEOS_INTERNAL_TOKEN", raising=False)
+    assert not any(t.name == "lifeos_overview" for t in mcp_live._tools())
+    monkeypatch.setenv("LIFEOS_INTERNAL_TOKEN", "x" * 48)
+    assert any(t.name == "lifeos_overview" for t in mcp_live._tools())
