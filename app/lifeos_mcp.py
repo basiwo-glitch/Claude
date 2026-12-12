@@ -17,7 +17,9 @@ log = logging.getLogger("lifeos-mcp")
 SUPPORTED_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 SERVER_INFO = {"name": "lifeos-live", "title": "LIFE OS Live", "version": "1.0.0"}
 INSTRUCTIONS = ("Read-only live status of the user's own AI paper-trading system (virtual money, no real "
-                "orders). Values come straight from the trading database at the time of the call.")
+                "orders). Values come straight from the trading database at the time of the call. "
+                "LIFE//OS tools (if present) give read access to the user's own school notes: use lifeos_notes to find "
+                "notes per subject/date, then lifeos_note_pages to look at the photographed pages, e.g. for exam prep.")
 
 
 class Tool:
@@ -68,9 +70,13 @@ def handle(msg: Any, tools: list[Tool]) -> dict | None:
             log.exception("tool %s failed", name)
             return {"jsonrpc": "2.0", "id": mid, "result": {
                 "content": [{"type": "text", "text": f"Fehler: {type(e).__name__}: {e}"}], "isError": True}}
+        extra = []
+        if isinstance(data, dict) and "_content" in data:   # tools may attach extra MCP content (e.g. images)
+            data = dict(data)
+            extra = data.pop("_content") or []
         text = json.dumps(data, ensure_ascii=False, default=str)
         return {"jsonrpc": "2.0", "id": mid, "result": {
-            "content": [{"type": "text", "text": text}], "structuredContent": data, "isError": False}}
+            "content": [{"type": "text", "text": text}] + extra, "structuredContent": data, "isError": False}}
     if method in ("resources/list", "prompts/list"):
         key = method.split("/")[0]
         return {"jsonrpc": "2.0", "id": mid, "result": {key: []}}

@@ -80,3 +80,20 @@ def test_lifeos_overview_tool_only_with_token(monkeypatch):
     assert not any(t.name == "lifeos_overview" for t in mcp_live._tools())
     monkeypatch.setenv("LIFEOS_INTERNAL_TOKEN", "x" * 48)
     assert any(t.name == "lifeos_overview" for t in mcp_live._tools())
+
+
+def test_tool_can_attach_image_content():
+    from app.lifeos_mcp import Tool, handle
+    t = Tool("pics", "Pics", "d", lambda a: {"n": 1, "_content": [{"type": "image", "data": "AAAA", "mimeType": "image/jpeg"}]})
+    r = handle({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "pics"}}, [t])["result"]
+    assert r["content"][0]["type"] == "text" and r["content"][1]["type"] == "image"
+    assert "_content" not in r["structuredContent"] and r["structuredContent"]["n"] == 1
+
+
+def test_notes_tools_only_with_token(monkeypatch):
+    from app.api import mcp_live
+    monkeypatch.delenv("LIFEOS_INTERNAL_TOKEN", raising=False)
+    assert not any(t.name.startswith("lifeos_note") for t in mcp_live._tools())
+    monkeypatch.setenv("LIFEOS_INTERNAL_TOKEN", "x" * 48)
+    names = {t.name for t in mcp_live._tools()}
+    assert {"lifeos_notes", "lifeos_note_pages"} <= names
