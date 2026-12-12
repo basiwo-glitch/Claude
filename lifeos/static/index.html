@@ -1738,99 +1738,118 @@ const SPIDER = (() => {
   document.body.appendChild(cv);
   const g = cv.getContext('2d');
   let W = 0, H = 0, dpr = 1, sc = 1;
-  const resize = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); sc = W < 700 ? .78 : 1; };
+  const resize = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); sc = W < 700 ? .8 : 1; };
   resize(); addEventListener('resize', resize);
-  const B = { x: W * .8, y: H * .7, a: -Math.PI * .75, v: 0 };
-  const HIP = [[7, -3.5], [3.5, -4.5], [-.5, -4.5], [-4, -3.5]];
-  const REST = [[.6, 40], [1.2, 37], [1.85, 36], [2.5, 42]];
-  const L1 = 25, L2 = 28;
-  const legs = range(8, i => { const side = i < 4 ? -1 : 1, k = i % 4; return { side, k, grp: (k + (side > 0 ? 1 : 0)) % 2, f: null, from: null, to: null, t: 1 }; });
-  const rot = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
-  const ideal = l => { const [ang, d] = REST[l.k]; const aa = l.side * ang; const [x, y] = rot(Math.cos(aa) * d * sc, Math.sin(aa) * d * sc, B.a); return [B.x + x + Math.cos(B.a) * B.v * 9, B.y + y + Math.sin(B.a) * B.v * 9]; };
-  let tgt = null, tgtT = 0, rest = 0, wander = null, poi = null, lastFrame = 0, idleFrames = 0, ptr = null;
+  const B = { x: W * .8, y: H * .7, a: -Math.PI * .75, v: 0, w: 0 };
+  // Körper-Koordinaten: x = vorne, y = rechts. Beine sitzen rund um den Vorderkörper (Zentrum x=4).
+  const HIPA = [.55, 1.15, 1.75, 2.35];               // Winkel der Hüfte am Vorderkörper
+  const REST = [[.5, 53], [1.2, 50], [1.95, 48], [2.65, 55]]; // Ruhe-Fußposition: Winkel, Abstand
+  const L1 = 26, L2 = 29, CEPH = 4, HIPR = 5.5;
+  const legs = range(8, i => { const side = i < 4 ? -1 : 1, k = i % 4; return { side, k, grp: (k + (side > 0 ? 1 : 0)) % 2, f: null, from: null, to: null, t: 1, bend: 0 }; });
+  const toW = (x, y) => [B.x + x * Math.cos(B.a) - y * Math.sin(B.a), B.y + x * Math.sin(B.a) + y * Math.cos(B.a)];
+  const toB = (x, y) => { const dx = x - B.x, dy = y - B.y; return [dx * Math.cos(B.a) + dy * Math.sin(B.a), -dx * Math.sin(B.a) + dy * Math.cos(B.a)]; };
+  const hip = l => { const a = l.side * HIPA[l.k]; return toW((CEPH + Math.cos(a) * HIPR) * sc, Math.sin(a) * HIPR * sc); };
+  const ideal = (l, lead = 0) => { const [ang, d] = REST[l.k], a = l.side * ang; return toW((CEPH + Math.cos(a) * d) * sc + lead, Math.sin(a) * d * sc); };
+  let wander = null, rest = 0, poi = null, ptr = null, lastFrame = 0, prev = 0, idle = 0;
   const setPtr = (x, y, strong) => { ptr = { x, y, t: performance.now(), strong }; };
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') setPtr(e.clientX, e.clientY, false); }, { passive: true });
   addEventListener('pointerdown', e => setPtr(e.clientX, e.clientY, true), { passive: true });
   document.addEventListener('lifeos:poi', e => { poi = { x: e.detail.x, y: e.detail.y, t: performance.now() }; });
   function pickTarget(now) {
-    if (poi && now - poi.t < 3500) return { x: poi.x, y: poi.y, stop: 30 * sc };
-    if (ptr && now - ptr.t < (ptr.strong ? 6000 : 2500)) return { x: ptr.x, y: ptr.y, stop: 46 * sc };
-    if (!wander || (Math.hypot(wander.x - B.x, wander.y - B.y) < 20 && now > rest)) {
-      if (!wander || now > rest) { const m = 60; wander = { x: m + Math.random() * (W - 2 * m), y: m + 60 + Math.random() * (H - 2 * m - 120) }; rest = now + 2500 + Math.random() * 6000; }
-    }
-    return { x: wander.x, y: wander.y, stop: 6 };
+    if (poi && now - poi.t < 3500) return { x: poi.x, y: poi.y, stop: 34 * sc };
+    if (ptr && now - ptr.t < (ptr.strong ? 6000 : 2500)) return { x: ptr.x, y: ptr.y, stop: 52 * sc };
+    const arrived = wander && Math.hypot(wander.x - B.x, wander.y - B.y) < 24;
+    if (!wander || (arrived && now > rest)) { const m = 70; wander = { x: m + Math.random() * (W - 2 * m), y: m + 50 + Math.random() * (H - 2 * m - 110) }; rest = now + 2000 + Math.random() * 5000; }
+    return { x: wander.x, y: wander.y, stop: 8 };
   }
-  function ik(h, f, side) {
-    const l1 = L1 * sc, l2 = L2 * sc; let dx = f[0] - h[0], dy = f[1] - h[1]; let d = Math.hypot(dx, dy); const max = l1 + l2 - .5;
-    if (d > max) { f = [h[0] + dx / d * max, h[1] + dy / d * max]; dx = f[0] - h[0]; dy = f[1] - h[1]; d = max; }
-    const base = Math.atan2(dy, dx), al = Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * Math.max(d, .01)), -1, 1));
-    const k1 = [h[0] + Math.cos(base + al) * l1, h[1] + Math.sin(base + al) * l1], k2 = [h[0] + Math.cos(base - al) * l1, h[1] + Math.sin(base - al) * l1];
-    const far = Math.hypot(k1[0] - B.x, k1[1] - B.y) > Math.hypot(k2[0] - B.x, k2[1] - B.y) ? k1 : k2;
-    return [far, f];
+  // Zwei-Segment-IK; das Knie zeigt immer nach außen (weg von der Körperachse) – mit Hysterese, damit es nicht springt
+  function ik(l, h, f) {
+    const l1 = L1 * sc, l2 = L2 * sc; let dx = f[0] - h[0], dy = f[1] - h[1], d = Math.hypot(dx, dy); const max = (l1 + l2) * .985;
+    if (d > max) { f = [h[0] + dx / d * max, h[1] + dy / d * max]; d = max; dx = f[0] - h[0]; dy = f[1] - h[1]; }
+    d = Math.max(d, Math.abs(l1 - l2) + 1);
+    const base = Math.atan2(dy, dx), al = Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1));
+    const ka = [h[0] + Math.cos(base + al) * l1, h[1] + Math.sin(base + al) * l1], kb = [h[0] + Math.cos(base - al) * l1, h[1] + Math.sin(base - al) * l1];
+    const la = toB(ka[0], ka[1])[1] * l.side, lb = toB(kb[0], kb[1])[1] * l.side;
+    if (!l.bend) l.bend = la >= lb ? 1 : -1; else if (l.bend === 1 && lb > la + 6) l.bend = -1; else if (l.bend === -1 && la > lb + 6) l.bend = 1;
+    return [l.bend === 1 ? ka : kb, f];
   }
-  function step(now) {
+  function update(now, dt) {
     const T = pickTarget(now), dx = T.x - B.x, dy = T.y - B.y, d = Math.hypot(dx, dy);
-    const want = d > T.stop ? Math.min(2.6 * sc, (d - T.stop) * .05 + .3) : 0;
-    B.v += (want - B.v) * .08;
-    if (d > 2) { let da = Math.atan2(dy, dx) - B.a; da = Math.atan2(Math.sin(da), Math.cos(da)); B.a += da * (B.v > .2 ? .08 : .03); }
-    B.x += Math.cos(B.a) * B.v; B.y += Math.sin(B.a) * B.v;
-    B.x = clamp(B.x, 10, W - 10); B.y = clamp(B.y, 10, H - 10);
-    const stepping = [0, 0];
-    legs.forEach(l => { if (l.t < 1) stepping[l.grp]++; });
+    let da = Math.atan2(dy, dx) - B.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+    const facing = Math.cos(da);                                    // erst drehen, dann loslaufen
+    const want = d > T.stop ? Math.min(1.9 * sc, (d - T.stop) * .04 + .25) * clamp(facing, .15, 1) : 0;
+    B.v += (want - B.v) * Math.min(1, .07 * dt);
+    const turn = d > T.stop * .6 ? clamp(da, -1, 1) * .045 : 0;
+    B.w += (turn - B.w) * Math.min(1, .12 * dt); B.a += B.w * dt;
+    B.x = clamp(B.x + Math.cos(B.a) * B.v * dt, 12, W - 12); B.y = clamp(B.y + Math.sin(B.a) * B.v * dt, 12, H - 12);
+    const stepping = [0, 0]; legs.forEach(l => { if (l.t < 1) stepping[l.grp]++; });
+    const thr = 17 * sc, speed = (.11 + B.v * .035 + Math.abs(B.w) * 1.2) * dt;
     legs.forEach(l => {
-      const id = ideal(l);
-      if (!l.f) { l.f = id; return; }
-      if (l.t < 1) { l.t = Math.min(1, l.t + .16 + B.v * .02); const e = l.t * l.t * (3 - 2 * l.t); l.f = [l.from[0] + (l.to[0] - l.from[0]) * e, l.from[1] + (l.to[1] - l.from[1]) * e]; return; }
-      const off = Math.hypot(l.f[0] - id[0], l.f[1] - id[1]);
-      if (off > 17 * sc && !stepping[1 - l.grp]) { l.from = l.f; l.to = id; l.t = 0; stepping[l.grp]++; }
+      if (!l.f) { l.f = ideal(l); return; }
+      if (l.t < 1) {
+        l.to = ideal(l, B.v * 7);                                   // Ziel wandert mit, solange der Fuß in der Luft ist
+        l.t = Math.min(1, l.t + speed); const e = l.t * l.t * (3 - 2 * l.t);
+        l.f = [l.from[0] + (l.to[0] - l.from[0]) * e, l.from[1] + (l.to[1] - l.from[1]) * e]; return;
+      }
+      const id = ideal(l), off = Math.hypot(l.f[0] - id[0], l.f[1] - id[1]);
+      const h = hip(l), reach = Math.hypot(l.f[0] - h[0], l.f[1] - h[1]) > (L1 + L2) * sc * .95;
+      if ((off > thr && !stepping[1 - l.grp]) || off > thr * 2.2 || reach) { l.from = l.f; l.t = 0; l.to = ideal(l, B.v * 7); stepping[l.grp]++; }
     });
-    return B.v > .05 || legs.some(l => l.t < 1);
+    return B.v > .04 || Math.abs(B.w) > .002 || legs.some(l => l.t < 1);
   }
   function draw(now) {
     g.clearRect(0, 0, W, H);
-    const glow = '#3dffa8';
-    // Schatten
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(B.x + 4, B.y + 6, 22 * sc, 16 * sc, B.a, 0, 6.3); g.fill();
-    // Beine
-    g.lineCap = 'round'; g.shadowColor = glow; g.shadowBlur = 8;
-    legs.forEach(l => {
+    g.fillStyle = 'rgba(0,0,0,.32)'; g.beginPath(); g.ellipse(B.x + 3, B.y + 7, 26 * sc, 19 * sc, B.a, 0, 6.3); g.fill();
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    // hintere Beine zuerst, damit sich nichts unschön überlagert
+    [...legs].sort((a, b) => b.k - a.k).forEach(l => {
       if (!l.f) return;
-      const [hx, hy] = rot(HIP[l.k][0] * sc, HIP[l.k][1] * sc * (l.side < 0 ? 1 : -1), B.a), h = [B.x + hx, B.y + hy];
-      const [kn, f] = ik(h, l.f, l.side), lift = l.t < 1 ? Math.sin(l.t * Math.PI) : 0;
-      g.strokeStyle = `rgba(61,255,168,${.85 + lift * .15})`; g.lineWidth = 2 * sc + lift;
-      g.beginPath(); g.moveTo(h[0], h[1]); g.lineTo(kn[0], kn[1]); g.stroke();
-      g.strokeStyle = 'rgba(40,224,255,.85)'; g.lineWidth = 1.4 * sc;
-      g.beginPath(); g.moveTo(kn[0], kn[1]); g.lineTo(f[0], f[1]); g.stroke();
-      g.fillStyle = '#9fffe0'; g.beginPath(); g.arc(kn[0], kn[1], 1.6 * sc, 0, 6.3); g.fill();
-      g.fillStyle = '#28e0ff'; g.beginPath(); g.arc(f[0], f[1], (1.4 + lift) * sc, 0, 6.3); g.fill();
+      const h = hip(l), [kn, f] = ik(l, h, l.f), lift = l.t < 1 ? Math.sin(l.t * Math.PI) : 0;
+      // Knie beim Anheben etwas weiter nach außen – wirkt wie ein Bein, das sich hebt
+      const [kbx, kby] = toB(kn[0], kn[1]), K = toW(kbx, kby + l.side * lift * 5 * sc);
+      g.shadowColor = '#3dffa8'; g.shadowBlur = 7 + lift * 6;
+      g.strokeStyle = `rgba(61,255,168,${.88 + lift * .12})`; g.lineWidth = (2.6 + lift * .8) * sc;
+      g.beginPath(); g.moveTo(h[0], h[1]); g.lineTo(K[0], K[1]); g.stroke();
+      // Unterschenkel läuft spitz zu
+      const vx = f[0] - K[0], vy = f[1] - K[1], vl = Math.hypot(vx, vy) || 1, nx = -vy / vl, ny = vx / vl, w0 = 1.5 * sc;
+      g.shadowColor = '#28e0ff'; g.fillStyle = 'rgba(40,224,255,.9)';
+      g.beginPath(); g.moveTo(K[0] + nx * w0, K[1] + ny * w0); g.lineTo(f[0], f[1]); g.lineTo(K[0] - nx * w0, K[1] - ny * w0); g.closePath(); g.fill();
+      g.shadowBlur = 0; g.fillStyle = '#d9fff2'; g.beginPath(); g.arc(K[0], K[1], 1.9 * sc, 0, 6.3); g.fill();
+      if (!lift) { g.fillStyle = 'rgba(40,224,255,.35)'; g.beginPath(); g.arc(f[0], f[1], 2.4 * sc, 0, 6.3); g.fill(); }
     });
-    // Körper
     const pul = .5 + .5 * Math.sin(now / 420);
     g.save(); g.translate(B.x, B.y); g.rotate(B.a); g.scale(sc, sc);
-    g.shadowBlur = 14; g.shadowColor = glow;
-    g.fillStyle = 'rgba(6,16,20,.96)'; g.strokeStyle = 'rgba(61,255,168,.95)'; g.lineWidth = 1.4;
-    g.beginPath(); g.ellipse(-12, 0, 12, 9, 0, 0, 6.3); g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(-6, -5); g.lineTo(-18, 0); g.lineTo(-6, 5); g.strokeStyle = 'rgba(40,224,255,.45)'; g.lineWidth = 1; g.stroke();
-    g.shadowColor = '#28e0ff'; g.shadowBlur = 10 + pul * 10; g.fillStyle = `rgba(40,224,255,${.55 + pul * .45})`;
-    g.beginPath(); g.arc(-12, 0, 2.6 + pul * .8, 0, 6.3); g.fill();
-    g.shadowColor = glow; g.shadowBlur = 12; g.fillStyle = 'rgba(8,20,24,.98)'; g.strokeStyle = 'rgba(61,255,168,.95)'; g.lineWidth = 1.4;
-    g.beginPath(); g.ellipse(4, 0, 7.5, 6.5, 0, 0, 6.3); g.fill(); g.stroke();
-    g.shadowColor = '#28e0ff'; g.shadowBlur = 6; g.fillStyle = '#bff8ff';
-    [[9, -2.2, 1.3], [9, 2.2, 1.3], [7.2, -3.8, .8], [7.2, 3.8, .8]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); });
+    g.shadowBlur = 14; g.shadowColor = '#3dffa8';
+    // Hinterleib
+    g.fillStyle = 'rgba(6,16,20,.97)'; g.strokeStyle = 'rgba(61,255,168,.95)'; g.lineWidth = 1.5;
+    g.beginPath(); g.ellipse(-12, 0, 12.5, 9.5, 0, 0, 6.3); g.fill(); g.stroke();
+    g.shadowBlur = 0; g.strokeStyle = 'rgba(40,224,255,.4)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(-3, 0); g.lineTo(-21, 0); g.moveTo(-8, -6); g.lineTo(-14, 0); g.lineTo(-8, 6); g.moveTo(-14, -6); g.lineTo(-20, 0); g.lineTo(-14, 6); g.stroke();
+    g.shadowColor = '#28e0ff'; g.shadowBlur = 10 + pul * 12; g.fillStyle = `rgba(40,224,255,${.6 + pul * .4})`;
+    g.beginPath(); g.arc(-12, 0, 2.4 + pul, 0, 6.3); g.fill();
+    // Vorderkörper
+    g.shadowColor = '#3dffa8'; g.shadowBlur = 12; g.fillStyle = 'rgba(8,20,24,.98)'; g.strokeStyle = 'rgba(61,255,168,.95)'; g.lineWidth = 1.5;
+    g.beginPath(); g.ellipse(CEPH, 0, 8, 7, 0, 0, 6.3); g.fill(); g.stroke();
+    // Kieferklauen
+    g.shadowBlur = 4; g.strokeStyle = 'rgba(61,255,168,.8)'; g.lineWidth = 1.3;
+    g.beginPath(); g.moveTo(11, -2.5); g.quadraticCurveTo(15, -3, 15.5, -.8); g.moveTo(11, 2.5); g.quadraticCurveTo(15, 3, 15.5, .8); g.stroke();
+    g.shadowColor = '#28e0ff'; g.shadowBlur = 6; g.fillStyle = '#c9faff';
+    [[9.5, -2.1, 1.35], [9.5, 2.1, 1.35], [7.6, -3.9, .85], [7.6, 3.9, .85], [6.2, -1.2, .7], [6.2, 1.2, .7]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); });
     g.restore(); g.shadowBlur = 0;
   }
   function loop(now) {
     requestAnimationFrame(loop);
     const on = spiderOn() && !document.hidden;
     cv.style.display = on ? '' : 'none';
-    if (!on) return;
-    const moving = step(now);
-    idleFrames = moving ? 0 : idleFrames + 1;
-    if (!moving && idleFrames > 3 && now - lastFrame < 66) return;
+    if (!on) { prev = 0; return; }
+    const dt = prev ? clamp((now - prev) / 16.67, .2, 3) : 1; prev = now;
+    const moving = update(now, dt);
+    idle = moving ? 0 : idle + 1;
+    if (!moving && idle > 3 && now - lastFrame < 66) return;
     lastFrame = now; draw(now);
   }
   requestAnimationFrame(loop);
-  return { B };
+  return { B, legs, setPtr };
 })();
 
 /* ---------------- (2) KI-Netz im Cockpit ---------------- */
@@ -3415,7 +3434,7 @@ function demoData() {
 /* =====================================================================
    BOOT
    ===================================================================== */
-window.__lifeos = { get S() { return S; }, ACT, SUB, weekLetter, holidayOn, lessonsOn, A, render, today, save, flush, store, SV }; // debug handle for the console
+window.__lifeos = { get S() { return S; }, get SPIDER() { return SPIDER; }, ACT, SUB, weekLetter, holidayOn, lessonsOn, A, render, today, save, flush, store, SV }; // debug handle for the console
 (() => {
   const cached = lsLoad();
   if (cached) S = normalize(cached);
