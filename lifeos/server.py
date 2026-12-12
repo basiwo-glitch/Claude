@@ -51,6 +51,10 @@ DATA_FILE = os.path.join(STATE_DIR, "data.json")
 SENT_FILE = os.path.join(STATE_DIR, "sent.json")
 KEY_RE = re.compile(r"^[a-z][a-z0-9_]{0,30}$")
 MAX_BODY = 8 * 1024 * 1024
+MAX_FILE = 30 * 1024 * 1024
+FILES_DIR = os.path.join(STATE_DIR, "files")
+FILE_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf"}
+FID_RE = re.compile(r"^[a-f0-9]{24}$")
 
 lock = threading.RLock()
 DATA = {"keys": {}, "at": {}, "secret": secrets.token_hex(16)}
@@ -211,11 +215,11 @@ def reminders_tick(now=None):
     if not S["on"]:
         return sent_now
 
-    def fire(key, title, msg, tags=(), prio=3):
+    def fire(key, title, msg, tags=(), prio=3, click=None):
         if key in SENT:
             return
         SENT[key] = time.time()
-        push(title, msg, tags, prio)
+        push(title, msg, tags, prio, click)
         sent_now.append((title, msg))
 
     window = timedelta(minutes=20)  # verpasste Erinnerungen (Neustart) noch kurz nachholen
@@ -254,6 +258,21 @@ def reminders_tick(now=None):
     at = fo.get("atMs")
     if isinstance(at, (int, float)) and 0 <= time.time() * 1000 - at < 20 * 60 * 1000:
         fire(f"focus|{int(at)}", "Fokus fertig – Netz gesponnen", (fo.get("title") or "Lernsession") + " · Zeit für eine Pause.", ["spider_web"], 4)
+
+    # Nach dem Unterricht: an das Hochladen der Mitschriften erinnern
+    nt = (K("meta", {}) or {}).get("notify") or {}
+    if nt.get("docs", True):
+        td, ls = now.date(), lessons_on(now.date())
+        end = at_time(td, ls[-1].get("end")) if ls and ls[-1].get("end") else None
+        if end and end + timedelta(minutes=15) <= now < end + timedelta(hours=4):
+            done = {d.get("sid") for d in K("docs", []) or [] if d.get("date") == td.isoformat()}
+            miss = []
+            for l in ls:
+                if l.get("sid") not in done and subj_name(l.get("sid")) not in miss:
+                    miss.append(subj_name(l.get("sid")))
+            if miss:
+                fire(f"docs|{td}", "Mitschriften hochladen", "Heute: " + ", ".join(miss[:8]) + " – kurz abfotografieren, dann ist alles für die Klausur da.",
+                     ["notebook_with_decorative_cover"], 3, (SITE_URL.rstrip("/") + "/#school/notes") if SITE_URL else None)
 
     today = now.date()
     if S["digest"] and now.hour >= S["hour"] and now.hour < 12:
@@ -463,6 +482,8 @@ def overview():
                             for l in lessons_on(today)],
         "timetable": [{"day": ["Mo", "Di", "Mi", "Do", "Fr", "Sa"][int(l.get("day", 0))], "period": l.get("p") or None, "start": l.get("start"), "end": l.get("end"),
                        "week": l.get("wk") or "jede", "subject": subs.get(l.get("sid"), {}).get("name"), "room": l.get("room")} for l in K("timetable", [])],
+        "notes_by_subject": [{"subject": s.get("name"), "count": len(ds), "latest": max((d.get("date") or "" for d in ds), default=None)}
+                             for s in K("subjects", []) for ds in [[d for d in K("docs", []) or [] if d.get("sid") == s.get("id")]] if ds],
         "training_plans": [{"name": p.get("name"), "day": p.get("day"), "type": p.get("type"), "min": p.get("dur")} for p in K("plans", [])],
         "workouts_14d": [{"date": w.get("date"), "name": w.get("name"), "type": w.get("type"), "min": w.get("dur"), "rpe": w.get("rpe")}
                          for w in K("workouts", []) if pdate(w.get("date")) and (today - pdate(w["date"])).days <= 14],
@@ -496,6 +517,77 @@ def token():
     return hmac.new(DATA["secret"].encode(), PASSWORD.encode(), hashlib.sha256).hexdigest()
 
 
+# ---------------------------------------------------------------- Mitschriften (Dateien)
+def file_path(fid):
+    if not FID_RE.match(fid or ""):
+        return None
+    for ext in FILE_TYPES.values():
+        p = os.path.join(FILES_DIR, f"{fid}.{ext}")
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def files_mb():
+    try:
+        return round(sum(e.stat().st_size for e in os.scandir(FILES_DIR) if e.is_file()) / 1048576, 1)
+    except FileNotFoundError:
+        return 0
+
+
+def _doc_view(d, subs):
+    return {"id": d.get("id"), "date": d.get("date"), "subject": subs.get(d.get("sid"), {}).get("name"),
+            "period": d.get("p") or None, "title": d.get("title") or None, "topic": d.get("topic") or None,
+            "text": d.get("text") or None, "pages": len(d.get("pages") or []), "pdfs": len(d.get("pdf") or [])}
+
+
+def notes_list(subject="", since="", until="", q="", limit=40):
+    subs = {s.get("id"): s for s in K("subjects", [])}
+    sub = subject.strip().lower()
+    out = []
+    for d in K("docs", []) or []:
+        name = (subs.get(d.get("sid"), {}).get("name") or "").lower()
+        if sub and sub not in name and sub != (subs.get(d.get("sid"), {}).get("code") or "").lower():
+            continue
+        if since and (d.get("date") or "") < since:
+            continue
+        if until and (d.get("date") or "") > until:
+            continue
+        hay = " ".join(str(d.get(k) or "") for k in ("title", "topic", "text")).lower()
+        if q and q.lower() not in hay:
+            continue
+        out.append(_doc_view(d, subs))
+    out.sort(key=lambda x: (x["date"] or "", x["period"] or 0), reverse=True)
+    return {"count": len(out), "notes": out[:max(1, min(limit, 200))],
+            "subjects": sorted({x["subject"] for x in out if x["subject"]})}
+
+
+def notes_pages(ids, max_pages=8):
+    import base64
+    subs = {s.get("id"): s for s in K("subjects", [])}
+    docs = {d.get("id"): d for d in K("docs", []) or []}
+    res, n = [], 0
+    for i in ids:
+        d = docs.get(i)
+        if not d:
+            continue
+        item = _doc_view(d, subs)
+        item["images"] = []
+        for pg in d.get("pages") or []:
+            if n >= max(1, min(max_pages, 12)):
+                item["more"] = True
+                break
+            fp = file_path(pg.get("s") or pg.get("f") or "")
+            if not fp:
+                continue
+            with open(fp, "rb") as f:
+                item["images"].append({"mime": "image/png" if fp.endswith(".png") else "image/webp" if fp.endswith(".webp") else "image/jpeg",
+                                       "b64": base64.b64encode(f.read()).decode()})
+            n += 1
+        res.append(item)
+    return {"docs": res, "images": n}
+
+
 class Handler(BaseHTTPRequestHandler):
     def _send(self, code, body, ctype, headers=(), cache="no-store"):
         if isinstance(body, str):
@@ -522,9 +614,9 @@ class Handler(BaseHTTPRequestHandler):
                 return True
         return False
 
-    def _body(self):
+    def _body(self, limit=MAX_BODY):
         n = int(self.headers.get("Content-Length", 0) or 0)
-        if n > MAX_BODY:
+        if n > limit:
             raise ValueError("zu groß")
         return self.rfile.read(n)
 
@@ -550,6 +642,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_PUT(self):
         self._safe(self._put)
 
+    def do_DELETE(self):
+        self._safe(self._delete)
+
     # ---- GET
     def _get(self):
         path, _, qs = self.path.partition("?")
@@ -569,11 +664,19 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, "Nicht gefunden", "text/plain; charset=utf-8")
             with lock:
                 return self._send(200, build_ics(), "text/calendar; charset=utf-8")
-        if path == "/api/internal/overview":
+        if path.startswith("/api/internal/"):
             if not INTERNAL_TOKEN or not hmac.compare_digest(self.headers.get("X-Internal-Token", ""), INTERNAL_TOKEN):
                 return self._send(404, "Nicht gefunden", "text/plain; charset=utf-8")
+            one = lambda k, d="": (q.get(k) or [d])[0]
             with lock:
-                return self._json(overview())
+                if path == "/api/internal/overview":
+                    return self._json(overview())
+                if path == "/api/internal/notes":
+                    return self._json(notes_list(one("subject"), one("since"), one("until"), one("q"), int(one("limit", "40") or 40)))
+                if path == "/api/internal/pages":
+                    ids = [x for x in one("ids").split(",") if x][:20]
+                    return self._json(notes_pages(ids, int(one("max", "8") or 8)))
+            return self._send(404, "Nicht gefunden", "text/plain; charset=utf-8")
         if not self.authed():
             if path.startswith("/api/"):
                 return self._json({"error": "login"}, 401)
@@ -581,6 +684,15 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/", "/index.html"):
             with open(os.path.join(STATIC, "index.html"), "rb") as f:
                 return self._send(200, f.read(), "text/html; charset=utf-8", cache="no-cache")
+        m = re.match(r"^/api/files/([a-f0-9]{24})$", path)
+        if m:
+            fp = file_path(m.group(1))
+            if not fp:
+                return self._send(404, "Nicht gefunden", "text/plain; charset=utf-8")
+            ext = fp.rsplit(".", 1)[-1]
+            ct = {v: k for k, v in FILE_TYPES.items()}.get(ext, "application/octet-stream")
+            with open(fp, "rb") as f:
+                return self._send(200, f.read(), ct, cache="private, max-age=31536000, immutable")
         if path == "/api/state":
             since = float((q.get("since") or ["0"])[0] or 0)
             with lock:
@@ -589,7 +701,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/config":
             return self._json({"server": True, "ntfy_topic": NTFY_TOPIC, "ntfy_server": NTFY_SERVER,
                                "cal_url": (SITE_URL.rstrip("/") + f"/cal/{CAL_TOKEN}.ics") if CAL_TOKEN and SITE_URL else None,
-                               "live": bool(TRADER_MCP_URL), "site": SITE_URL})
+                               "live": bool(TRADER_MCP_URL), "site": SITE_URL, "files": True, "files_mb": files_mb()})
         m = re.match(r"^/api/live/(trader|quoten)$", path)
         if m:
             try:
@@ -615,6 +727,23 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(401, LOGIN.replace("{msg}", "<p>Falsches Passwort</p>"), "text/html; charset=utf-8")
         if not self.authed():
             return self._json({"error": "login"}, 401)
+        if path == "/api/files":
+            ct = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            if ct not in FILE_TYPES:
+                return self._json({"error": "Dateityp nicht erlaubt"}, 415)
+            try:
+                raw = self._body(MAX_FILE)
+            except ValueError:
+                return self._json({"error": "Datei zu groß (max. 30 MB)"}, 413)
+            if not raw:
+                return self._json({"error": "leer"}, 400)
+            fid = secrets.token_hex(12)
+            os.makedirs(FILES_DIR, exist_ok=True)
+            tmp = os.path.join(FILES_DIR, fid + ".tmp")
+            with open(tmp, "wb") as f:
+                f.write(raw)
+            os.replace(tmp, os.path.join(FILES_DIR, f"{fid}.{FILE_TYPES[ct]}"))
+            return self._json({"ok": True, "fid": fid, "size": len(raw)})
         if path == "/api/push-test":
             ok = push("LIFE//OS verbunden", "Erinnerungen kommen ab jetzt hier an.", ["white_check_mark"])
             return self._json({"ok": ok, "topic": NTFY_TOPIC})
@@ -639,6 +768,18 @@ class Handler(BaseHTTPRequestHandler):
             DATA["at"][m.group(1)] = at
             save()
         return self._json({"ok": True, "at": at})
+
+    def _delete(self):
+        path = self.path.partition("?")[0]
+        if not self.authed():
+            return self._json({"error": "login"}, 401)
+        m = re.match(r"^/api/files/([a-f0-9]{24})$", path)
+        if not m:
+            return self._send(404, "Nicht gefunden", "text/plain; charset=utf-8")
+        fp = file_path(m.group(1))
+        if fp:
+            os.remove(fp)
+        return self._json({"ok": True})
 
     def log_message(self, fmt, *args):
         pass

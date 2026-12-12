@@ -622,8 +622,8 @@ a.si{text-decoration:none}
 .fmeta{font:500 12px var(--fm);color:var(--mute);letter-spacing:.08em}
 .focus.paused .ftime{opacity:.45;animation:blink 2s ease-in-out infinite}
 .focus.paused canvas{filter:saturate(.4) brightness(.75);transition:filter .6s}
-.fbar{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px}
-.fbar .btn{min-width:130px;backdrop-filter:blur(10px);background:rgba(6,14,18,.7)}
+.fbar{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:0 12px}
+.fbar .btn{min-width:108px;backdrop-filter:blur(10px);background:rgba(6,14,18,.7)}
 .focus.won .fbar,.focus.torn .fbar{opacity:0;pointer-events:none;transition:opacity .4s}
 .focus.won .ftime{color:var(--g);text-shadow:0 0 40px rgba(61,255,168,.8)}
 .fcard{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(420px,calc(100% - 32px));padding:18px;border-radius:14px;border:1px solid rgba(61,255,168,.35);background:rgba(5,12,16,.94);backdrop-filter:blur(16px);box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(61,255,168,.12);animation:fcard .5s cubic-bezier(.25,1.35,.45,1);z-index:3}
@@ -666,6 +666,79 @@ a.si{text-decoration:none}
 .msvg.launch .sgl.b{animation-delay:.09s}
 @keyframes sgl{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 .mo-off .focus canvas{filter:none}
+
+/* ---------- Mitschriften ---------- */
+.nchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 2px}
+.nchips button{flex:none;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:rgba(4,9,13,.6);color:var(--dim);border-radius:18px;padding:7px 12px;font-size:13px;cursor:pointer;transition:.2s}
+.nchips button i{width:7px;height:7px;border-radius:50%;background:var(--sc);box-shadow:0 0 6px var(--sc)}
+.nchips button em{font-style:normal;font:500 11px var(--fm);color:var(--mute)}
+.nchips button.on{color:var(--ink);border-color:var(--sc,var(--g));background:color-mix(in srgb,var(--sc,#3dffa8) 14%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--sc,#3dffa8) 25%,transparent)}
+.tstrip{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.tsub{display:inline-flex;align-items:center;gap:6px;border:1px dashed color-mix(in srgb,var(--sc) 60%,transparent);background:none;color:var(--ink);border-radius:8px;padding:8px 11px;font-size:13px;cursor:pointer;transition:.2s}
+.tsub svg{width:14px;height:14px;color:var(--sc)}
+.tsub.done{border-style:solid;background:color-mix(in srgb,var(--sc) 12%,transparent)}
+.tsub:not(.done){animation:tpulse 2.6s ease-in-out infinite}
+@keyframes tpulse{50%{box-shadow:0 0 14px color-mix(in srgb,var(--sc) 35%,transparent)}}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.ncard{display:grid;text-align:left;padding:0;border-radius:10px;overflow:hidden;border:1px solid var(--line2);background:rgba(4,9,13,.7);cursor:pointer;color:var(--ink);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s;position:relative}
+.ncard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sc);box-shadow:0 0 10px var(--sc);z-index:2}
+.ncard:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--sc) 50%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 20px color-mix(in srgb,var(--sc) 15%,transparent)}
+.nthumbs{display:grid;gap:2px;height:150px;background:#0b1419;overflow:hidden;grid-template-rows:minmax(0,1fr)}
+.nthumbs.n2{grid-template-columns:1fr 1fr}.nthumbs.n3{grid-template-columns:2fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.nthumbs.n3 img:first-child{grid-row:1/3}
+.nthumbs.n4{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.nthumbs img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;filter:saturate(.9) contrast(1.05)}
+.ntext{padding:14px;color:var(--dim);font-size:13px;line-height:1.45}
+.nmeta{display:grid;gap:2px;padding:10px 12px 11px 14px}
+.nmeta b{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px}.nmeta b i{width:7px;height:7px;border-radius:50%;background:var(--sc)}
+.nmeta b span{font:500 11px var(--fm);color:var(--mute)}
+.nmeta>span{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nmeta em{font:normal 11px var(--fm);color:var(--mute)}
+.ncard.nnew{animation:nnew 1.6s cubic-bezier(.2,.8,.2,1)}
+@keyframes nnew{0%{transform:scale(.6) translateY(30px);opacity:0;box-shadow:0 0 0 rgba(61,255,168,0)}45%{transform:scale(1.04);opacity:1;box-shadow:0 0 40px rgba(61,255,168,.55)}100%{transform:none}}
+#view.fresh .ncard{animation:rowin .5s cubic-bezier(.2,.8,.2,1) backwards}
+.dpick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 10px}.dpick .btn{cursor:pointer}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-bottom:6px}
+.dthumb{position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;border:1px solid var(--line2);background:#0b1419;animation:tilein .35s cubic-bezier(.3,1.4,.5,1)}
+.dthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.dpdf{height:100%;display:grid;place-content:center;text-align:center;font:600 18px var(--fd);color:#ff9db0}.dpdf small{font:400 10px var(--fb);color:var(--mute);padding:0 6px;margin-top:4px}
+.dload{height:100%;background:linear-gradient(100deg,#0b1419 30%,#12232b 50%,#0b1419 70%);background-size:250% 100%;animation:sheen 1.2s linear infinite}
+.dx{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center;cursor:pointer}
+.dx svg{width:13px;height:13px}
+.dgrid.busy .dx{display:none}
+.dprog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.4);opacity:0}.dprog i{display:block;height:100%;width:0;background:var(--g);box-shadow:0 0 8px var(--g);transition:width .25s}
+.dthumb.up .dprog{opacity:1}
+.dscan{position:absolute;left:0;right:0;top:0;height:2px;background:#28e0ff;box-shadow:0 0 12px #28e0ff,0 0 24px #28e0ff;opacity:0}
+.dthumb.up:not(.ok) .dscan{opacity:1;animation:dscan 1.1s ease-in-out infinite alternate}
+.dthumb.up:not(.ok)::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(40,224,255,.0),rgba(40,224,255,.12));pointer-events:none}
+@keyframes dscan{from{top:0}to{top:calc(100% - 2px)}}
+.dthumb.ok{border-color:rgba(61,255,168,.7);box-shadow:0 0 16px rgba(61,255,168,.35)}
+.dthumb.ok::before{content:"✓";position:absolute;z-index:2;inset:0;display:grid;place-items:center;font-size:30px;color:var(--g);text-shadow:0 0 14px var(--g);background:rgba(3,10,8,.45);animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.dthumb.err{border-color:var(--r)}
+.emat{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.ematstrip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.ematstrip button{flex:none;width:58px;height:76px;padding:0;border-radius:6px;overflow:hidden;border:1px solid var(--line2);background:#0b1419;cursor:pointer}
+.ematstrip img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+/* Viewer */
+.viewer{position:fixed;inset:0;z-index:100;display:none;background:rgba(2,5,8,.97);backdrop-filter:blur(10px)}
+.viewer.on{display:block;animation:fade .25s}
+.vtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;z-index:2;background:linear-gradient(180deg,rgba(2,5,8,.95),transparent)}
+.vt{flex:1;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vstage{position:absolute;inset:60px 0 64px;overflow:auto;display:grid;place-items:center;touch-action:pan-x pan-y pinch-zoom}
+.vstage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.vstage.zoom{place-items:start}.vstage.zoom img{max-width:none;max-height:none;width:220%}
+.vstage img.in{animation:vin .35s cubic-bezier(.2,.8,.2,1)}.vstage img.fr{animation:vfr .35s cubic-bezier(.2,.8,.2,1)}.vstage img.fl{animation:vfl .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes vfr{from{opacity:0;transform:translateX(50px) scale(.97)}}@keyframes vfl{from{opacity:0;transform:translateX(-50px) scale(.97)}}
+.vnav{position:absolute;top:50%;width:44px;height:64px;margin-top:-32px;border:1px solid var(--line2);background:rgba(6,14,18,.7);color:var(--ink);font-size:30px;border-radius:10px;cursor:pointer;z-index:2}
+.vnav.l{left:10px}.vnav.r{right:10px}.vnav[hidden]{display:none}
+@media (hover:none){.vnav{display:none}}
+.vbot{position:absolute;left:0;right:0;bottom:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));text-align:center}
+.vdots{display:flex;justify-content:center;gap:6px;margin-bottom:6px}.vdots i{width:6px;height:6px;border-radius:50%;background:var(--line2);transition:.25s}.vdots i.on{background:var(--g);box-shadow:0 0 8px var(--g);width:16px;border-radius:3px}
+.vnote{font-size:13px;color:var(--dim)}.vnote a{color:var(--c)}
+/* Fokus-Schublade */
+.fdrawer{position:absolute;top:0;right:0;bottom:0;width:min(380px,92vw);z-index:4;background:rgba(4,10,14,.96);border-left:1px solid var(--line2);backdrop-filter:blur(14px);transform:translateX(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.fdrawer.on{transform:none;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+.fdh{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 8px}.fdh b{font:600 14px var(--fd);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.fdl{flex:1;overflow-y:auto;display:grid;gap:10px;padding:4px 14px 20px;align-content:start}
+.fbar .btn[hidden]{display:none}
 </style>
 <script>
 {
@@ -717,7 +790,7 @@ const wtL = t => WT_DE[t] || t;
 const WCOL = { Strength: '#3dffa8', Basketball: '#ffb547', Run: '#28e0ff', Plyometrics: '#a98bff', Mobility: '#1fd1b2', Other: '#8aa0ad' };
 
 /* ---------- state ---------- */
-const KEYS = ['meta', 'tasks', 'events', 'notes', 'routines', 'rlog', 'subjects', 'timetable', 'grades', 'exams', 'study', 'exercises', 'plans', 'workouts', 'metrics', 'shots', 'tx', 'budget', 'savings', 'holdings', 'projects', 'habits', 'hlog', 'books', 'goals', 'miles', 'vision', 'chat', 'links'];
+const KEYS = ['meta', 'tasks', 'events', 'notes', 'routines', 'rlog', 'subjects', 'timetable', 'grades', 'exams', 'study', 'exercises', 'plans', 'workouts', 'metrics', 'shots', 'tx', 'budget', 'savings', 'holdings', 'projects', 'habits', 'hlog', 'books', 'goals', 'miles', 'vision', 'chat', 'links', 'docs'];
 const OBJ_KEYS = ['meta', 'rlog', 'budget', 'hlog'];
 function blank() {
   const o = {};
@@ -855,6 +928,7 @@ const IC = {
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   send: '<path d="M4 12 20 4l-6 16-2.5-6.5z"/><path d="m11.5 13.5 3-3"/>',
+  cam: '<path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   pause: '<path d="M9 6v12M15 6v12"/>',
   play: '<path d="M7 4.5v15l12-7.5z"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="1"/>',
@@ -1175,8 +1249,9 @@ function demoBanner() {
 }
 
 function render() {
-  const h = location.hash.slice(1);
+  const [h, hs] = location.hash.slice(1).split('/');
   route = MODS.some(m => m.id === h) ? h : 'dashboard';
+  if (hs && route === h && SUB[h] !== hs) { SUB[h] = hs; history.replaceState(null, '', '#' + h); }
   const m = MODS.find(x => x.id === route);
   CH = {}; chN = 0;
   $('#ttl').innerHTML = `${esc(m.n)}<small>${esc(m.sub)}</small>`;
@@ -1422,7 +1497,7 @@ function installHint() {
 ACT.hideInstall = () => { S.meta.hideInstall = true; save('meta'); render(); };
 
 /* ---------- Benachrichtigungen & Kalender (Einstellungen) ---------- */
-function notifyCfg() { return Object.assign({ on: true, lead: 30, digest: true, hour: 7, evening: true, ehour: 20 }, S.meta.notify || {}); }
+function notifyCfg() { return Object.assign({ on: true, lead: 30, digest: true, hour: 7, evening: true, ehour: 20, docs: true }, S.meta.notify || {}); }
 function notifyPanel() {
   if (!SV.on) return panel('Erinnerungen & Kalender', `<p class="sub" style="margin:0">Push-Erinnerungen und das Kalender-Abo gibt es in der eigenen LIFE//OS-App auf deinem Server.</p>`, { span: 's6', acc: 'var(--o)' });
   const N = notifyCfg(), C = SV.cfg || {};
@@ -1431,7 +1506,7 @@ function notifyPanel() {
   const hrs = range(24, h => [h, pad(h) + ':00']);
   return panel('Erinnerungen & Kalender', `
     <div class="fgrid">${tog('on', 'Push-Erinnerungen an')}${num('lead', 'Standard vor Terminen', [[0, 'Zum Start'], [10, '10 Min.'], [15, '15 Min.'], [30, '30 Min.'], [60, '1 Std.'], [120, '2 Std.']])}
-    ${tog('digest', 'Morgen-Briefing')}${num('hour', 'Briefing um', hrs.slice(5, 11))}${tog('evening', 'Vorschau auf morgen')}${num('ehour', 'Vorschau um', hrs.slice(17, 23))}</div>
+    ${tog('digest', 'Morgen-Briefing')}${num('hour', 'Briefing um', hrs.slice(5, 11))}${tog('evening', 'Vorschau auf morgen')}${num('ehour', 'Vorschau um', hrs.slice(17, 23))}${tog('docs', 'Nach dem Unterricht an Mitschriften erinnern')}</div>
     <div class="sub" style="margin-top:14px"><b style="color:var(--ink)">Push aufs iPhone:</b> In der App <b>ntfy</b> auf + tippen und dieses Thema abonnieren:</div>
     <div class="cmd"><code>${esc(C.ntfy_topic || 'nicht eingerichtet')}</code>${C.ntfy_topic ? `<button class="btn sm" data-act="liveCopy" data-v="${esc(C.ntfy_topic)}">${ic('copy')}Kopieren</button><button class="btn sm" data-act="pushTest">Test senden</button>` : ''}</div>
     ${C.cal_url ? `<div class="sub" style="margin-top:14px"><b style="color:var(--ink)">Im iPhone-Kalender anzeigen:</b> Termine, Prüfungen, Aufgaben und Meilensteine als Kalender-Abo (mit Erinnerung).</div>
@@ -1597,7 +1672,7 @@ function spotItems(qRaw) {
     out.push({ g: 'Schnellaktion', t: `„${qRaw.trim()}“ als Aufgabe anlegen`, m: 'Heute fällig · Enter', ic: 'plus', c: '#3dffa8', run: () => { upsert('tasks', { title: qRaw.trim(), area: 'life', pri: 2, due: today(), done: false, created: today() }); render(); toast('Aufgabe hinzugefügt'); } });
     if (store.ai) out.push({ g: 'Schnellaktion', t: `KI fragen: „${qRaw.trim()}“`, m: 'Antwort im KI-Assistenten', ic: 'spark', c: '#a98bff', run: () => { ACT.go({ v: 'ai' }); setTimeout(() => aiSend(qRaw.trim()), 60); } });
   }
-  [['AI Trader Live-Stand', 'trend', () => ACT.goLive()], ['Quotenradar Live-Stand', 'ball', () => ACT.goLive()], ['Fokus-Modus starten', 'play', () => focusSheet()], ['Neue Aufgabe', 'check', () => taskForm()], ['Neuer Termin', 'cal', () => eventForm()], ['Ausgabe eintragen', 'wallet', () => txForm({}, { type: 'out' })], ['Einnahme eintragen', 'wallet', () => txForm({}, { type: 'in' })], ['Workout eintragen', 'bolt', () => workoutEditor()], ['Neue Notiz', 'note', () => noteForm()], ['Lerneinheit eintragen', 'book', () => studyForm()], ['Note eintragen', 'trend', () => gradeForm()], ['Neues Ziel', 'target', () => goalForm()], ['Wurfeinheit eintragen', 'ball', () => shotForm()], ['Fokus-Timer', 'clock', go('school', 'study')], ['Backup kopieren', 'copy', () => ACT.exportData()]]
+  [['AI Trader Live-Stand', 'trend', () => ACT.goLive()], ['Quotenradar Live-Stand', 'ball', () => ACT.goLive()], ['Fokus-Modus starten', 'play', () => focusSheet()], ['Mitschrift hochladen', 'cam', () => docForm()], ['Neue Aufgabe', 'check', () => taskForm()], ['Neuer Termin', 'cal', () => eventForm()], ['Ausgabe eintragen', 'wallet', () => txForm({}, { type: 'out' })], ['Einnahme eintragen', 'wallet', () => txForm({}, { type: 'in' })], ['Workout eintragen', 'bolt', () => workoutEditor()], ['Neue Notiz', 'note', () => noteForm()], ['Lerneinheit eintragen', 'book', () => studyForm()], ['Note eintragen', 'trend', () => gradeForm()], ['Neues Ziel', 'target', () => goalForm()], ['Wurfeinheit eintragen', 'ball', () => shotForm()], ['Fokus-Timer', 'clock', go('school', 'study')], ['Backup kopieren', 'copy', () => ACT.exportData()]]
     .filter(a => has(a[0])).forEach(a => out.push({ g: 'Aktionen', t: a[0], ic: a[1], c: '#28e0ff', run: a[2] }));
   allLinks().filter(l => l.url && (has(l.name) || has(l.desc) || has('app') || has('website'))).forEach(l => out.push({ g: 'Apps', t: l.name, m: (l.desc ? l.desc + ' · ' : '') + hostOf(l.url), ic: l.icon || 'link', c: l.color, href: l.url }));
   allLinks().filter(l => !l.url && has(l.name)).forEach(l => out.push({ g: 'Apps', t: `${l.name} verknüpfen`, m: 'Adresse eintragen', ic: 'link', c: l.color, run: () => linkForm(l) }));
@@ -2225,12 +2300,15 @@ const FX = (() => {
     root = document.createElement('div'); root.id = 'focus'; root.className = 'focus';
     root.innerHTML = `<canvas id="fweb"></canvas>
       <div class="fhead"><div class="fsub" id="fsub"></div><div class="ftime num" id="fclock">00:00</div><div class="fmeta" id="fmeta"></div></div>
-      <div class="fbar"><button class="btn" id="fpause">${ic('pause')}Pause</button><button class="btn danger" id="fstop">Beenden</button></div>
+      <div class="fbar"><button class="btn" id="fnotes" hidden>${ic('note')}Mitschriften</button><button class="btn" id="fpause">${ic('pause')}Pause</button><button class="btn danger" id="fstop">Beenden</button></div>
+      <div class="fdrawer" id="fdrawer"><div class="fdh"><b>Mitschriften</b><button class="xbtn" id="fdx" aria-label="Schließen">${ic('x')}</button></div><div class="fdl" id="fdl"></div></div>
       <div class="fcard" id="fcard" hidden></div>`;
     document.body.appendChild(root);
     cv = root.querySelector('#fweb'); g = cv.getContext('2d'); resize(); addEventListener('resize', () => { if (root) resize(); });
     root.querySelector('#fpause').onclick = togglePause;
     root.querySelector('#fstop').onclick = askStop;
+    root.querySelector('#fnotes').onclick = () => root.querySelector('#fdrawer').classList.toggle('on');
+    root.querySelector('#fdx').onclick = () => root.querySelector('#fdrawer').classList.remove('on');
     document.addEventListener('visibilitychange', () => { if (!document.hidden && root && root.classList.contains('on')) lock(); });
   }
   async function lock() { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) { } }
@@ -2243,6 +2321,10 @@ const FX = (() => {
     root.querySelector('#fcard').hidden = true; root.classList.remove('paused', 'won', 'torn'); root.classList.add('on');
     document.documentElement.classList.add('focusing');
     root.querySelector('#fsub').innerHTML = `<i style="background:${subj(f.sid).color}"></i>${esc(subj(f.sid).name)}${f.topic ? ' · ' + esc(f.topic) : ''}`;
+    const nd = typeof docsOf === 'function' && SV.on ? docsOf(f.sid) : [], tq = (f.topic || '').toLowerCase().replace(/^(wiederholen|lernen): /, '');
+    nd.sort((a, b) => ((b.topic || '').toLowerCase().includes(tq) && tq ? 1 : 0) - ((a.topic || '').toLowerCase().includes(tq) && tq ? 1 : 0));
+    root.querySelector('#fnotes').hidden = !nd.length; root.querySelector('#fdrawer').classList.remove('on');
+    root.querySelector('#fdl').innerHTML = nd.slice(0, 24).map(docCard).join('');
     syncPause(); lock(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
   function close() { cancelAnimationFrame(raf); unlock(); if (root) root.classList.remove('on'); document.documentElement.classList.remove('focusing'); f = null; }
@@ -2342,6 +2424,212 @@ const FX = (() => {
 
 // Laufende Session nach Neuladen fortsetzen
 setTimeout(() => { const f = fGet(); if (f) { if (fElapsed(f) > f.dur + 6 * 3600e3) fSet(null); else FX.open(f); } }, 400);
+/* =====================================================================
+   MITSCHRIFTEN: nach dem Unterricht Fotos/PDFs pro Fach hochladen,
+   für die Klausurvorbereitung (Prüfung, Fokus-Modus, Claude) nutzen.
+   Dateien liegen auf dem eigenen Server (nur in der eigenen App).
+   ===================================================================== */
+const fileUrl = fid => 'api/files/' + fid;
+const docsOf = (sid, since = '', until = '9999') => S.docs.filter(d => (!sid || d.sid === sid) && d.date >= since && d.date <= until).sort((a, b) => (b.date + pad(b.p || 0)).localeCompare(a.date + pad(a.p || 0)));
+const docThumb = (d, n = 4) => (d.pages || []).slice(0, n).map(p => `<img loading="lazy" decoding="async" src="${fileUrl(p.s || p.f)}" alt="">`).join('');
+const noServer = () => `<div class="empty" style="padding:18px 10px">Mitschriften hochladen geht in der eigenen LIFE//OS-App auf deinem Server – dort liegen die Dateien sicher bei dir.</div>`;
+
+/* ---------- Liste im Schulmodul ---------- */
+function schNotes() {
+  if (!SV.on) return `<div class="grid">${panel('Mitschriften', noServer(), { span: 's12', acc: 'var(--b)' })}</div>`;
+  const f = SUB.nsub || '', list = docsOf(f), pages = sum(S.docs.map(d => (d.pages || []).length));
+  const byDate = {}; list.forEach(d => (byDate[d.date] = byDate[d.date] || []).push(d));
+  const chips = `<div class="nchips"><button class="${!f ? 'on' : ''}" data-act="nsub" data-v="">Alle <em>${S.docs.length}</em></button>${S.subjects.map(s => { const n = S.docs.filter(d => d.sid === s.id).length; return `<button class="${f === s.id ? 'on' : ''}" style="--sc:${s.color}" data-act="nsub" data-v="${s.id}"><i></i>${esc(s.name)}${n ? ` <em>${n}</em>` : ''}</button>`; }).join('')}</div>`;
+  return `<div class="grid">
+  <section class="panel s12 nhero" style="--acc:var(--b)"><div class="ph"><h3>Mitschriften · ${S.docs.length} Einträge · ${pages} Seiten</h3><button class="btn pri" data-act="docNew" ${f ? `data-sid="${f}"` : ''}>${ic('plus')}Hochladen</button></div>
+    ${todayStrip()}${chips}</section>
+  ${list.length ? Object.entries(byDate).map(([d, ds]) => `<section class="panel s12 nday" style="--acc:var(--c)"><div class="ph"><h3>${relDay(d) === 'heute' ? 'Heute' : fmtDL(d)} <span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0">${weekLetter(d) ? '· Woche ' + weekLetter(d) : ''}</span></h3></div><div class="ngrid">${ds.map(docCard).join('')}</div></section>`).join('')
+    : panel('Noch leer', `<div class="empty">Nach dem Unterricht kurz das Heft oder Arbeitsblatt fotografieren und hier hochladen – dann hast du vor jeder Klausur alles zusammen, und Claude kann daraus Lernzettel und Übungsaufgaben machen.</div><div class="btns" style="justify-content:center"><button class="btn pri" data-act="docNew">${ic('plus')}Erste Mitschrift hochladen</button></div>`, { span: 's12' })}
+  </div>`;
+}
+function docCard(d) {
+  const s = subj(d.sid), n = (d.pages || []).length;
+  return `<button class="ncard ${SUB.nfresh === d.id ? 'nnew' : ''}" style="--sc:${s.color}" data-act="docOpen" data-id="${d.id}"><div class="nthumbs n${Math.min(n, 4)}">${docThumb(d) || `<div class="ntext">${esc((d.text || 'Notiz').slice(0, 120))}</div>`}</div>
+    <div class="nmeta"><b><i></i>${esc(s.name)}${d.p ? ` <span>${d.p}. Std.</span>` : ''}</b><span>${esc(d.topic || d.title || '')}</span><em>${n ? n + (n === 1 ? ' Seite' : ' Seiten') : ''}${(d.pdf || []).length ? ' · PDF' : ''}${d.text ? ' · Notiz' : ''}</em></div></button>`;
+}
+function todayStrip() {
+  const t = today(), ls = lessonsOn(t); if (!ls.length) return '';
+  const seen = []; ls.forEach(l => { if (!seen.some(x => x.sid === l.sid)) seen.push(l); });
+  return `<div class="tstrip"><span class="sub">Heute:</span>${seen.map(l => { const done = S.docs.some(d => d.sid === l.sid && d.date === t), s = subj(l.sid); return `<button class="tsub ${done ? 'done' : ''}" style="--sc:${s.color}" data-act="docNew" data-sid="${l.sid}" data-p="${l.p || ''}">${done ? ic('check') : ic('plus')}${esc(s.name)}</button>`; }).join('')}</div>`;
+}
+function todayNotesPanel() {
+  if (!SV.on) return '';
+  const t = today(), ls = lessonsOn(t); if (!ls.length) return '';
+  const subs = []; ls.forEach(l => { if (!subs.includes(l.sid)) subs.push(l.sid); });
+  const done = subs.filter(sid => S.docs.some(d => d.sid === sid && d.date === t)).length;
+  return panel(`Mitschriften heute · ${done}/${subs.length}`, todayStrip().replace('<span class="sub">Heute:</span>', ''), { span: 's4', acc: 'var(--c)', more: ['Alle', 'notes'], moreAct: 'schTab' });
+}
+ACT.nsub = d => { SUB.nsub = d.v; render(); };
+
+/* ---------- Hochladen ---------- */
+function imgFromFile(file) { return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => res({ im, u }); im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Bild nicht lesbar')); }; im.src = u; }); }
+function toJpeg(src, max, q) {
+  const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, k = Math.min(1, max / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(b => r({ b, w: c.width, h: c.height }), 'image/jpeg', q));
+}
+function upload(blob, onp) {
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); x.open('POST', 'api/files'); x.setRequestHeader('Content-Type', blob.type || 'application/octet-stream');
+    x.upload.onprogress = e => e.lengthComputable && onp && onp(e.loaded / e.total);
+    x.onload = () => { if (x.status === 401) location.reload(); let j = {}; try { j = JSON.parse(x.responseText); } catch (e) { } x.status < 300 && j.fid ? res(j) : rej(new Error(j.error || 'Upload fehlgeschlagen (' + x.status + ')')); };
+    x.onerror = () => rej(new Error('Keine Verbindung zum Server')); x.send(blob);
+  });
+}
+let pdfjsP = null;
+function pdfjs() {
+  if (!pdfjsP) pdfjsP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'; s.onload = () => { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; res(window.pdfjsLib); } catch (e) { rej(e); } }; s.onerror = () => { pdfjsP = null; rej(new Error('PDF-Leser nicht ladbar')); }; document.head.appendChild(s); });
+  return pdfjsP;
+}
+async function pdfPages(file, max = 20) {
+  const lib = await pdfjs(), doc = await lib.getDocument({ data: await file.arrayBuffer() }).promise, out = [];
+  for (let i = 1; i <= Math.min(doc.numPages, max); i++) {
+    const pg = await doc.getPage(i), v0 = pg.getViewport({ scale: 1 }), v = pg.getViewport({ scale: Math.min(2.5, 1800 / Math.max(v0.width, v0.height)) });
+    const c = document.createElement('canvas'); c.width = Math.round(v.width); c.height = Math.round(v.height);
+    await pg.render({ canvasContext: c.getContext('2d'), viewport: v, background: '#ffffff' }).promise; out.push(c);
+  }
+  return { pages: out, total: doc.numPages };
+}
+function docForm(preset = {}, doc = null) {
+  if (!SV.on) { openSheet(`<h2><span>Mitschriften</span><button class="xbtn" data-act="closeSheet" aria-label="Schließen">${ic('x')}</button></h2>${noServer()}`); return; }
+  if (!S.subjects.length) { subjectForm(); toast('Lege zuerst ein Fach an'); return; }
+  const t = today(), d0 = doc || {}, sid0 = d0.sid || preset.sid || (lessonsOn(t).filter(l => l.start <= nowHM()).slice(-1)[0] || {}).sid || S.subjects[0].id;
+  const topics = sid => [...new Set(S.exams.filter(e => e.sid === sid).flatMap(e => (e.topics || []).map(x => x.t)).concat(S.docs.filter(x => x.sid === sid && x.topic).map(x => x.topic)))];
+  openSheet(`<h2><span>${doc ? 'Mitschrift bearbeiten' : 'Mitschrift hochladen'}</span><button class="xbtn" data-act="closeSheet" aria-label="Schließen">${ic('x')}</button></h2>
+    <div class="fgrid"><label class="f">Fach<select id="dsid">${subjOpts(false).map(([v, l]) => `<option value="${v}" ${v === sid0 ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+    <label class="f">Datum<input type="date" id="ddate" value="${esc(d0.date || preset.date || t)}"></label>
+    <label class="f w">Thema<input id="dtopic" list="dtl" value="${esc(d0.topic || '')}" placeholder="z. B. Binomialverteilung"><datalist id="dtl"></datalist></label>
+    <label class="f w">Notiz<textarea id="dtext" rows="2" placeholder="optional – Hausaufgabe, Hinweis vom Lehrer …">${esc(d0.text || '')}</textarea></label></div>
+    <div class="dpick"><label class="btn">${ic('plus')}Fotos / Dateien<input type="file" id="dfiles" accept="image/*,application/pdf" multiple hidden></label><label class="btn">${ic('cam')}Kamera<input type="file" id="dcam" accept="image/*" capture="environment" hidden></label><span class="sub">PDFs werden in Seiten umgewandelt</span></div>
+    <div class="dgrid" id="dgrid">${(d0.pages || []).map((p, i) => `<div class="dthumb old" data-i="${i}"><img src="${fileUrl(p.s || p.f)}" alt=""><button class="dx" data-rm="${i}" aria-label="Seite entfernen">${ic('x')}</button></div>`).join('')}</div>
+    <div class="btns">${doc ? `<button class="btn danger" id="ddel">${ic('trash')}Löschen</button>` : ''}<button class="btn" data-act="closeSheet">Abbrechen</button><button class="btn pri" id="dgo">${doc ? 'Speichern' : 'Hochladen'}</button></div>`, sh => {
+    const items = [], keep = (d0.pages || []).map(() => true), grid = sh.querySelector('#dgrid');
+    const fillTopics = () => { sh.querySelector('#dtl').innerHTML = topics(sh.querySelector('#dsid').value).map(x => `<option value="${esc(x)}">`).join(''); };
+    fillTopics(); sh.querySelector('#dsid').onchange = fillTopics;
+    grid.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; const i = +b.dataset.rm; keep[i] = false; b.parentElement.remove(); });
+    const add = files => [...files].forEach(file => {
+      const it = { file, el: document.createElement('div') }; it.el.className = 'dthumb new'; items.push(it);
+      it.el.innerHTML = file.type === 'application/pdf' ? `<div class="dpdf">PDF<small>${esc(file.name.slice(0, 22))}</small></div>` : '<div class="dload"></div>';
+      it.el.insertAdjacentHTML('beforeend', `<i class="dscan"></i><b class="dprog"><i></i></b><button class="dx" aria-label="Entfernen">${ic('x')}</button>`);
+      it.el.querySelector('.dx').onclick = () => { it.skip = true; it.el.remove(); };
+      grid.appendChild(it.el);
+      if (file.type.startsWith('image/')) { const u = URL.createObjectURL(file); it.el.querySelector('.dload').outerHTML = `<img src="${u}" alt="">`; }
+    });
+    sh.querySelector('#dfiles').onchange = e => { add(e.target.files); e.target.value = ''; };
+    sh.querySelector('#dcam').onchange = e => { add(e.target.files); e.target.value = ''; };
+    if (doc) sh.querySelector('#ddel').onclick = () => confirmSheet('Mitschrift löschen?', 'Die Seiten werden auch vom Server gelöscht.', 'Löschen', () => docDelete(doc.id));
+    sh.querySelector('#dgo').onclick = async () => {
+      const go = sh.querySelector('#dgo'); if (go.disabled) return;
+      const todo = items.filter(x => !x.skip), text = sh.querySelector('#dtext').value.trim();
+      if (!doc && !todo.length && !text) { toast('Wähle Fotos, ein PDF oder schreib eine Notiz'); return; }
+      go.disabled = true; sheetLocked = true; grid.classList.add('busy');
+      const pages = (d0.pages || []).filter((_, i) => keep[i]), pdf = (d0.pdf || []).slice(), removed = (d0.pages || []).filter((_, i) => !keep[i]);
+      let fail = 0;
+      for (const it of todo) {
+        const bar = it.el.querySelector('.dprog i'), setP = p => bar.style.width = Math.round(p * 100) + '%';
+        it.el.classList.add('up');
+        try {
+          if (it.file.type === 'application/pdf') {
+            const o = await upload(it.file, p => setP(p * .3)); pdf.push(o.fid);
+            try {
+              const r = await pdfPages(it.file);
+              for (let k = 0; k < r.pages.length; k++) { const full = await toJpeg(r.pages[k], 2000, .82), sm = await toJpeg(r.pages[k], 1280, .7); const a = await upload(full.b), b = await upload(sm.b); pages.push({ f: a.fid, s: b.fid, w: full.w, h: full.h }); setP(.3 + .7 * (k + 1) / r.pages.length); }
+              if (r.total > r.pages.length) toast(`PDF hat ${r.total} Seiten – die ersten ${r.pages.length} wurden umgewandelt`);
+            } catch (e) { toast('PDF gespeichert, Seiten-Vorschau ging nicht'); }
+          } else {
+            const { im, u } = await imgFromFile(it.file);
+            const full = await toJpeg(im, 2200, .82), sm = await toJpeg(im, 1280, .7); URL.revokeObjectURL(u);
+            const a = await upload(full.b, p => setP(p * .8)), b = await upload(sm.b, p => setP(.8 + p * .2));
+            pages.push({ f: a.fid, s: b.fid, w: full.w, h: full.h });
+          }
+          setP(1); it.el.classList.add('ok');
+        } catch (e) { fail++; it.el.classList.add('err'); toast(e.message || 'Upload fehlgeschlagen'); }
+      }
+      sheetLocked = false;
+      if (fail && !pages.length && !text) { go.disabled = false; grid.classList.remove('busy'); return; }
+      const v = { sid: sh.querySelector('#dsid').value, date: sh.querySelector('#ddate').value || t, topic: sh.querySelector('#dtopic').value.trim(), text, pages, pdf };
+      const ls = lessonsOn(v.date).filter(l => l.sid === v.sid); v.p = d0.p || preset.p || (ls[0] && ls[0].p) || '';
+      const saved = upsert('docs', Object.assign(doc ? { id: doc.id } : { created: Date.now() }, v));
+      removed.forEach(p => { [p.f, p.s].filter(Boolean).forEach(fid => fetch(fileUrl(fid), { method: 'DELETE' }).catch(() => { })); });
+      await new Promise(r => setTimeout(r, motionLevel() === 'off' ? 0 : 650));
+      const r = sh.querySelector('#dgo').getBoundingClientRect(); document.dispatchEvent(new CustomEvent('lifeos:poi', { detail: { x: r.left + r.width / 2, y: r.top } }));
+      closeSheet(); SUB.nfresh = saved.id; render(); setTimeout(() => { SUB.nfresh = ''; }, 2500);
+      toast(fail ? `Gespeichert – ${fail} Datei(en) fehlgeschlagen` : `${esc(subj(v.sid).name)}: ${pages.length} ${pages.length === 1 ? 'Seite' : 'Seiten'} gespeichert`);
+    };
+  });
+}
+function docDelete(id) {
+  const d = byId('docs', id); if (!d) return;
+  (d.pages || []).forEach(p => [p.f, p.s].filter(Boolean).forEach(fid => fetch(fileUrl(fid), { method: 'DELETE' }).catch(() => { })));
+  (d.pdf || []).forEach(fid => fetch(fileUrl(fid), { method: 'DELETE' }).catch(() => { }));
+  S.docs = S.docs.filter(x => x.id !== id); save('docs'); VW.close(); render(); toast('Mitschrift gelöscht');
+}
+ACT.docNew = d => docForm({ sid: d.sid || '', p: d.p ? +d.p : '' });
+ACT.docOpen = d => { const doc = byId('docs', d.id); if (!doc) return; (doc.pages || []).length ? VW.open(doc) : docForm({}, doc); };
+
+/* ---------- Seiten-Viewer ---------- */
+const VW = (() => {
+  let root = null, doc = null, i = 0, zoom = false, x0 = null;
+  function mount() {
+    if (root) return;
+    root = document.createElement('div'); root.id = 'viewer'; root.className = 'viewer';
+    root.innerHTML = `<div class="vtop"><div class="vt" id="vt"></div><button class="ibtn" id="vedit" aria-label="Bearbeiten">${ic('edit')}</button><button class="ibtn" id="vx" aria-label="Schließen">${ic('x')}</button></div>
+      <div class="vstage" id="vstage"><img id="vimg" alt=""></div>
+      <button class="vnav l" id="vprev" aria-label="Vorherige Seite">‹</button><button class="vnav r" id="vnext" aria-label="Nächste Seite">›</button>
+      <div class="vbot"><div class="vdots" id="vdots"></div><div class="vnote" id="vnote"></div></div>`;
+    document.body.appendChild(root);
+    root.querySelector('#vx').onclick = close; root.querySelector('#vprev').onclick = () => go(-1); root.querySelector('#vnext').onclick = () => go(1);
+    root.querySelector('#vedit').onclick = () => { const d = doc; close(); docForm({}, d); };
+    const st = root.querySelector('#vstage');
+    let lastTap = 0;
+    st.addEventListener('click', e => { const n = Date.now(); if (n - lastTap < 320) { zoom = !zoom; st.classList.toggle('zoom', zoom); if (zoom) { const r = st.getBoundingClientRect(); requestAnimationFrame(() => { st.scrollLeft = (e.clientX - r.left) * 1.2; st.scrollTop = (e.clientY - r.top) * 1.2; }); } } lastTap = n; });
+    st.addEventListener('touchstart', e => { x0 = zoom || e.touches.length > 1 ? null : e.touches[0].clientX; }, { passive: true });
+    st.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); x0 = null; });
+    document.addEventListener('keydown', e => { if (!root.classList.contains('on')) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+  }
+  function show(dir = 0) {
+    const pg = doc.pages[i], img = root.querySelector('#vimg'), s = subj(doc.sid);
+    img.classList.remove('in', 'fl', 'fr'); void img.offsetWidth; img.classList.add(dir > 0 ? 'fr' : dir < 0 ? 'fl' : 'in');
+    img.src = fileUrl(pg.s || pg.f); const full = new Image(); full.onload = () => { if (doc && doc.pages[i] === pg) img.src = full.src; }; full.src = fileUrl(pg.f || pg.s);
+    root.querySelector('#vt').innerHTML = `<b style="color:${s.color}">${esc(s.name)}</b> · ${fmtDL(doc.date)}${doc.topic ? ' · ' + esc(doc.topic) : ''} <span class="muted">· ${i + 1}/${doc.pages.length}</span>`;
+    root.querySelector('#vdots').innerHTML = doc.pages.length > 1 ? doc.pages.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('') : '';
+    root.querySelector('#vnote').innerHTML = (doc.text ? esc(doc.text) : '') + ((doc.pdf || []).length ? `${doc.text ? ' · ' : ''}${doc.pdf.map((f, k) => `<a href="${fileUrl(f)}" target="_blank" rel="noopener">Original-PDF${doc.pdf.length > 1 ? ' ' + (k + 1) : ''}</a>`).join(' ')}` : '');
+    root.querySelector('#vprev').hidden = i === 0; root.querySelector('#vnext').hidden = i === doc.pages.length - 1;
+    zoom = false; root.querySelector('#vstage').classList.remove('zoom');
+  }
+  function go(k) { if (!doc) return; const n = clamp(i + k, 0, doc.pages.length - 1); if (n === i) return; i = n; show(k); }
+  function open(d, page = 0) { mount(); doc = d; i = page; root.classList.add('on'); show(0); }
+  function close() { if (root) root.classList.remove('on'); doc = null; }
+  return { open, close };
+})();
+
+/* ---------- Klausurvorbereitung ---------- */
+function examMaterial(e) {
+  if (!SV.on) return '';
+  const prev = S.exams.filter(x => x.sid === e.sid && x.date < e.date && x.id !== e.id).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const since = prev ? addD(prev.date, 1) : addD(e.date, -84), ds = docsOf(e.sid, since, e.date), pages = sum(ds.map(d => (d.pages || []).length));
+  const thumbs = ds.flatMap(d => (d.pages || []).map(p => ({ d, p }))).slice(0, 6);
+  return `<div class="emat"><div class="aphd"><b>Mitschriften</b><span class="sub">${ds.length ? `${ds.length} Einträge · ${pages} Seiten seit ${fmtD(since)}` : `noch keine seit ${fmtD(since)}`}</span></div>
+    ${thumbs.length ? `<div class="ematstrip">${thumbs.map(x => `<button data-act="docOpen" data-id="${x.d.id}"><img loading="lazy" src="${fileUrl(x.p.s || x.p.f)}" alt=""></button>`).join('')}</div>` : ''}
+    <div class="btns" style="justify-content:flex-start;margin-top:8px">${ds.length ? `<button class="btn sm pri" data-act="examClaude" data-id="${e.id}" data-since="${since}">${ic('spark')}Mit Claude lernen</button><button class="btn sm" data-act="examNotes" data-sid="${e.sid}">Alle ansehen</button>` : ''}<button class="btn sm" data-act="docNew" data-sid="${e.sid}">${ic('plus')}Hochladen</button></div></div>`;
+}
+ACT.examNotes = d => { SUB.school = 'notes'; SUB.nsub = d.sid; render(); scrollTo(0, 0); };
+ACT.examClaude = async d => {
+  const e = byId('exams', d.id); if (!e) return;
+  const open = (e.topics || []).filter(x => !x.done).map(x => x.t), all = (e.topics || []).map(x => x.t);
+  const q = `Nutze meinen Connector „LIFE OS Live“: Hol mit lifeos_notes meine ${subj(e.sid).name}-Mitschriften seit ${d.since} und sieh dir die Seiten mit lifeos_note_pages an. `
+    + `Ich schreibe am ${fmtDL(e.date)} die ${e.title}${all.length ? ` (Themen: ${all.join(', ')})` : ''}${open.length ? `; noch unsicher bin ich bei: ${open.join(', ')}` : ''}. `
+    + `Mach mir daraus einen kompakten Lernzettel, 10 Übungsaufgaben im Stil meiner Mitschriften mit Lösungen zum Aufklappen und sag mir, was ich vor allem wiederholen sollte.`;
+  try { await navigator.clipboard.writeText(q); } catch (err) { }
+  window.open('https://claude.ai/new?q=' + encodeURIComponent(q), '_blank', 'noopener');
+  toast('Claude geöffnet – Anfrage ist auch in der Zwischenablage');
+};
 /* =====================================================================
    DASHBOARD
    ===================================================================== */
@@ -2562,7 +2850,7 @@ Object.assign(ACT, {
 const fmtGrade = v => v == null ? '—' : S.meta.scale === 'grades' ? (+v).toFixed(1).replace('.', ',') : de(v);
 const gradeCol = v => { const n = A.gradeNorm(v); return n >= .73 ? 'var(--g)' : n >= .53 ? 'var(--c)' : n >= .33 ? 'var(--o)' : 'var(--r)'; };
 const subj = id => byId('subjects', id) || { name: '—', color: '#8aa0ad' };
-V.school = () => seg('school', [['overview', 'Übersicht'], ['timetable', 'Stundenplan'], ['homework', 'Hausaufgaben'], ['exams', 'Prüfungen & Lernpläne'], ['grades', 'Noten'], ['study', 'Lernen']]) + (({ overview: schOverview, timetable: schTimetable, homework: schHomework, exams: schExams, grades: schGrades, study: schStudy })[SUB.school] || schOverview)();
+V.school = () => seg('school', [['overview', 'Übersicht'], ['timetable', 'Stundenplan'], ['notes', 'Mitschriften'], ['homework', 'Hausaufgaben'], ['exams', 'Prüfungen & Lernpläne'], ['grades', 'Noten'], ['study', 'Lernen']]) + (({ overview: schOverview, timetable: schTimetable, notes: schNotes, homework: schHomework, exams: schExams, grades: schGrades, study: schStudy })[SUB.school] || schOverview)();
 
 function schOverview() {
   const t = today(), ex = S.exams.filter(e => e.date >= t).sort((a, b) => a.date.localeCompare(b.date));
@@ -2577,6 +2865,7 @@ function schOverview() {
     <div class="kpi"><span>Lernzeit · 7 Tage</span><b>${sum(range(7, i => A.studyMin(addD(t, -i))))}<em> Min.</em></b></div>
     <div class="kpi"><span>Ø Prüfungsvorbereitung</span><b>${ex.length ? pct(avg(ex.map(A.examPrep))) + ' %' : '—'}</b></div></div></section>
   ${panel('Unterricht heute' + (wl ? ' · Woche ' + wl : ''), lessons.length ? timeline(lessons.map(l => ({ time: l.start, end: l.end, t: subj(l.sid).name, m: [l.p ? l.p + '. Std.' : '', l.room || ''].filter(Boolean).join(' · '), c: subj(l.sid).color, act: 'editLesson', id: l.id }))) : `<div class="empty">${hol ? esc(hol.name || 'Ferien') + ' – kein Unterricht.' : 'Heute kein Unterricht.'}</div>`, { span: 's4', acc: 'var(--b)', more: ['Woche', 'timetable'], moreAct: 'schTab' })}
+  ${todayNotesPanel()}
   ${panel('Anstehende Prüfungen', ex.length ? ex.slice(0, 5).map(e => examRow(e)).join('') : '<div class="empty">Keine Prüfungen geplant.</div>', { span: 's4', acc: 'var(--o)', more: ['Lernpläne', 'exams'], moreAct: 'schTab' })}
   ${panel('Hausaufgaben', hw.length ? `<div class="list">${hw.slice(0, 6).map(x => taskRow(x)).join('')}</div>` : '<div class="empty">Alle Hausaufgaben erledigt.</div>', { span: 's4', acc: 'var(--r)', more: ['Alle', 'homework'], moreAct: 'schTab' })}
   ${panel('Schnitt pro Fach', subjectBars(), { span: 's6', acc: 'var(--g)', more: ['Noten', 'grades'], moreAct: 'schTab' })}
@@ -2674,6 +2963,7 @@ function schExams() {
   ${up.map(e => { const p = pct(A.examPrep(e)), plan = studyPlan(e); return `<section class="panel s6" style="--acc:${subj(e.sid).color}"><div class="ph"><h3>${esc(e.title)}</h3><button class="xbtn" data-act="editExam" data-id="${e.id}" aria-label="Bearbeiten">${ic('edit')}</button></div>
     <div style="display:flex;gap:16px;align-items:center;margin-bottom:10px">${ring(84, p, p >= 70 ? '#3dffa8' : diffD(t, e.date) <= 3 ? '#ffb547' : '#28e0ff', p + '%', 'VORB.')}<div><div class="big num" style="font-size:28px">${diffD(t, e.date)}<span class="sub"> Tage</span></div><div class="sub">${fmtDL(e.date)}${e.time ? ' · ' + esc(e.time) : ''} · ${esc(subj(e.sid).name)} · ${esc(e.kind || 'Prüfung')}</div></div></div>
     <div class="list">${(e.topics || []).map((tp, i) => `<div class="row" style="min-height:42px;padding:5px 4px">${ckBtn(tp.done, 'topic', e.id, `data-i="${i}"`)}<div class="main" data-act="topic" data-id="${e.id}" data-i="${i}"><div class="t" style="${tp.done ? 'color:var(--mute);text-decoration:line-through' : ''}">${esc(tp.t)}</div></div></div>`).join('') || '<div class="empty">Füge Themen hinzu, um die Vorbereitung zu verfolgen.</div>'}</div>
+    ${examMaterial(e)}
     ${(() => { const ss = S.tasks.filter(x => x.kind === 'study' && x.eid === e.id).sort((a, b) => (a.due + (a.time || '')).localeCompare(b.due + (b.time || ''))), open = ss.filter(x => !x.done); return `<div class="aplan"><div class="aphd"><b>Lernplan</b><span class="sub">${ss.length ? `${ss.length - open.length}/${ss.length} Einheiten erledigt` : 'noch keiner'}</span><button class="btn sm pri" data-act="planExam" data-id="${e.id}">${ic('spark')}${ss.length ? 'Neu planen' : 'Autopilot'}</button></div>${open.length ? `<div class="list">${open.slice(0, 4).map(x => taskRow(x)).join('')}</div>${open.length > 4 ? `<div class="sub" style="padding:6px 2px">+ ${open.length - 4} weitere in deinen Aufgaben</div>` : ''}` : ''}</div>`; })()}
   </section>`; }).join('') || panel('Anstehend', '<div class="empty">Keine anstehenden Prüfungen.</div>', { span: 's12' })}
   ${past.length ? panel('Vergangene Prüfungen', past.map(e => { const g = S.grades.find(x => x.eid === e.id); return `<div class="row" data-act="editExam" data-id="${e.id}" style="cursor:pointer"><span class="pdot" style="background:${subj(e.sid).color}"></span><div class="main"><div class="t">${esc(e.title)}</div><div class="m">${fmtD(e.date)}</div></div><span class="val" style="color:${g ? gradeCol(g.v) : 'var(--mute)'}">${g ? fmtGrade(g.v) : '—'}</span></div>`; }).join(''), { span: 's12' }) : ''}</div>`;

@@ -204,6 +204,43 @@ def lifeos_overview(_args: dict | None = None) -> dict:
     return r.json()
 
 
+def _lifeos_get(path: str, params: dict) -> dict:
+    import requests
+
+    url = (os.getenv("LIFEOS_APP_URL") or "http://127.0.0.1:8097").rstrip("/")
+    r = requests.get(url + path, params=params, headers={"X-Internal-Token": os.getenv("LIFEOS_INTERNAL_TOKEN", "")}, timeout=20)
+    r.raise_for_status()
+    return r.json()
+
+
+def lifeos_notes(args: dict | None = None) -> dict:
+    """List the user's uploaded class notes (Mitschriften) with filters."""
+    a = args or {}
+    params = {k: str(a[k]) for k in ("subject", "since", "until", "limit") if a.get(k)}
+    if a.get("query"):
+        params["q"] = str(a["query"])
+    return _lifeos_get("/api/internal/notes", params)
+
+
+def lifeos_note_pages(args: dict | None = None) -> dict:
+    """Return the photographed pages of the given notes as images (downscaled), max 12 per call."""
+    a = args or {}
+    ids = a.get("ids") or []
+    if isinstance(ids, str):
+        ids = [x.strip() for x in ids.split(",") if x.strip()]
+    if not ids:
+        raise ValueError("ids fehlt – erst lifeos_notes aufrufen und deren id-Werte übergeben")
+    res = _lifeos_get("/api/internal/pages", {"ids": ",".join(str(i) for i in ids[:20]), "max": int(a.get("max_pages") or 8)})
+    content = []
+    for d in res.get("docs", []):
+        content.append({"type": "text", "text": f"--- {d.get('subject')} · {d.get('date')}"
+                        + (f" · {d.get('topic')}" if d.get("topic") else "") + (f" · {d.get('title')}" if d.get("title") else "")
+                        + (f"\nNotiz: {d.get('text')}" if d.get("text") else "") + f" ({len(d.get('images') or [])} Seiten)"})
+        for im in d.pop("images", []) or []:
+            content.append({"type": "image", "data": im["b64"], "mimeType": im["mime"]})
+    return {"docs": res.get("docs", []), "images": res.get("images", 0), "_content": content}
+
+
 def _tools() -> list[Tool]:
     tools = [Tool("trader_live_status", "AI Trader – Live-Stand",
                   "Live-Stand des Paper-Trading-Systems (nur virtuelles Geld): Kontostände aller Paper-Konten, "
@@ -221,6 +258,28 @@ def _tools() -> list[Tool]:
                           "Stundenplan, Trainingspläne und Workouts der letzten 14 Tage, Gewohnheiten der letzten 7 Tage, "
                           "Ziele und Projekte. Für Wochenplanung, Prioritäten und Fortschritts-Fragen nutzen. Nur lesend.",
                           lifeos_overview))
+        tools.append(Tool("lifeos_notes", "LIFE//OS – Mitschriften finden",
+                          "Listet die hochgeladenen Unterrichts-Mitschriften des Nutzers (Fotos/PDFs pro Fach und Tag) mit "
+                          "Datum, Fach, Thema und Seitenzahl. Filter: subject (Fachname, z. B. 'Mathe'), since/until "
+                          "(YYYY-MM-DD), query (Suchtext in Titel/Thema/Notiz). Für Klausurvorbereitung: erst die "
+                          "Prüfung über lifeos_overview finden, dann hier die Mitschriften seit der letzten Klausur holen "
+                          "und mit lifeos_note_pages ansehen. Nur lesend.", lifeos_notes,
+                          {"type": "object", "properties": {
+                              "subject": {"type": "string", "description": "Fachname, z. B. Mathe, Physik, Deutsch"},
+                              "since": {"type": "string", "description": "frühestes Datum YYYY-MM-DD"},
+                              "until": {"type": "string", "description": "spätestes Datum YYYY-MM-DD"},
+                              "query": {"type": "string", "description": "Suchtext in Titel, Thema oder Notiz"},
+                              "limit": {"type": "integer", "description": "max. Anzahl (Standard 40)"}},
+                           "additionalProperties": False}))
+        tools.append(Tool("lifeos_note_pages", "LIFE//OS – Mitschriften ansehen",
+                          "Liefert die Seiten ausgewählter Mitschriften als Bilder (handschriftliche Hefteinträge, "
+                          "Arbeitsblätter, Tafelbilder), damit du sie lesen, zusammenfassen und daraus Lernzettel, "
+                          "Karteikarten oder Übungsaufgaben machen kannst. ids = id-Werte aus lifeos_notes. Höchstens 12 "
+                          "Seiten pro Aufruf – bei mehr in mehreren Aufrufen holen. Nur lesend.", lifeos_note_pages,
+                          {"type": "object", "properties": {
+                              "ids": {"type": "array", "items": {"type": "string"}, "description": "id-Werte aus lifeos_notes"},
+                              "max_pages": {"type": "integer", "description": "max. Seiten in diesem Aufruf (1–12, Standard 8)"}},
+                           "required": ["ids"], "additionalProperties": False}))
     return tools
 
 
