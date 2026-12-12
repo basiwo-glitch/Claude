@@ -1497,7 +1497,7 @@ function installHint() {
 ACT.hideInstall = () => { S.meta.hideInstall = true; save('meta'); render(); };
 
 /* ---------- Benachrichtigungen & Kalender (Einstellungen) ---------- */
-function notifyCfg() { return Object.assign({ on: true, lead: 30, digest: true, hour: 7, evening: true, ehour: 20, docs: true }, S.meta.notify || {}); }
+function notifyCfg() { return Object.assign({ on: true, lead: 30, digest: true, hour: 7, evening: true, ehour: 20 }, S.meta.notify || {}); }
 function notifyPanel() {
   if (!SV.on) return panel('Erinnerungen & Kalender', `<p class="sub" style="margin:0">Push-Erinnerungen und das Kalender-Abo gibt es in der eigenen LIFE//OS-App auf deinem Server.</p>`, { span: 's6', acc: 'var(--o)' });
   const N = notifyCfg(), C = SV.cfg || {};
@@ -1506,7 +1506,7 @@ function notifyPanel() {
   const hrs = range(24, h => [h, pad(h) + ':00']);
   return panel('Erinnerungen & Kalender', `
     <div class="fgrid">${tog('on', 'Push-Erinnerungen an')}${num('lead', 'Standard vor Terminen', [[0, 'Zum Start'], [10, '10 Min.'], [15, '15 Min.'], [30, '30 Min.'], [60, '1 Std.'], [120, '2 Std.']])}
-    ${tog('digest', 'Morgen-Briefing')}${num('hour', 'Briefing um', hrs.slice(5, 11))}${tog('evening', 'Vorschau auf morgen')}${num('ehour', 'Vorschau um', hrs.slice(17, 23))}${tog('docs', 'Nach dem Unterricht an Mitschriften erinnern')}</div>
+    ${tog('digest', 'Morgen-Briefing')}${num('hour', 'Briefing um', hrs.slice(5, 11))}${tog('evening', 'Vorschau auf morgen')}${num('ehour', 'Vorschau um', hrs.slice(17, 23))}</div>
     <div class="sub" style="margin-top:14px"><b style="color:var(--ink)">Push aufs iPhone:</b> In der App <b>ntfy</b> auf + tippen und dieses Thema abonnieren:</div>
     <div class="cmd"><code>${esc(C.ntfy_topic || 'nicht eingerichtet')}</code>${C.ntfy_topic ? `<button class="btn sm" data-act="liveCopy" data-v="${esc(C.ntfy_topic)}">${ic('copy')}Kopieren</button><button class="btn sm" data-act="pushTest">Test senden</button>` : ''}</div>
     ${C.cal_url ? `<div class="sub" style="margin-top:14px"><b style="color:var(--ink)">Im iPhone-Kalender anzeigen:</b> Termine, Prüfungen, Aufgaben und Meilensteine als Kalender-Abo (mit Erinnerung).</div>

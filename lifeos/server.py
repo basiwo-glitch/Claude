@@ -259,21 +259,6 @@ def reminders_tick(now=None):
     if isinstance(at, (int, float)) and 0 <= time.time() * 1000 - at < 20 * 60 * 1000:
         fire(f"focus|{int(at)}", "Fokus fertig – Netz gesponnen", (fo.get("title") or "Lernsession") + " · Zeit für eine Pause.", ["spider_web"], 4)
 
-    # Nach dem Unterricht: an das Hochladen der Mitschriften erinnern
-    nt = (K("meta", {}) or {}).get("notify") or {}
-    if nt.get("docs", True):
-        td, ls = now.date(), lessons_on(now.date())
-        end = at_time(td, ls[-1].get("end")) if ls and ls[-1].get("end") else None
-        if end and end + timedelta(minutes=15) <= now < end + timedelta(hours=4):
-            done = {d.get("sid") for d in K("docs", []) or [] if d.get("date") == td.isoformat()}
-            miss = []
-            for l in ls:
-                if l.get("sid") not in done and subj_name(l.get("sid")) not in miss:
-                    miss.append(subj_name(l.get("sid")))
-            if miss:
-                fire(f"docs|{td}", "Mitschriften hochladen", "Heute: " + ", ".join(miss[:8]) + " – kurz abfotografieren, dann ist alles für die Klausur da.",
-                     ["notebook_with_decorative_cover"], 3, (SITE_URL.rstrip("/") + "/#school/notes") if SITE_URL else None)
-
     today = now.date()
     if S["digest"] and now.hour >= S["hour"] and now.hour < 12:
         k = f"digest|{today}"
