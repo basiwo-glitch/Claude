@@ -1163,6 +1163,90 @@ html:not(.mo-off) .rdsolld{animation:rdpulse 1.8s ease-in-out infinite}@keyframe
 .rdleg{display:grid;gap:6px;flex:1;min-width:0}.rdleg div{display:flex;align-items:center;gap:7px;font-size:12.5px}.rdleg i{width:9px;height:9px;border-radius:50%;flex:none}.rdleg span{color:var(--dim);flex:1}.rdleg b{font:600 12px var(--fm)}
 .rdsl i{background:#fff;box-shadow:0 0 6px #fff}
 .rdnext{display:flex;flex-wrap:wrap;gap:6px}.rdnext .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+
+/* ---- Tagesabschluss: Cockpit-Karte ---- */
+.ngc{position:relative;overflow:hidden;border-color:rgba(140,120,255,.35)!important;background:linear-gradient(135deg,#050a1c,#0b1432 60%,#120f2e)!important;cursor:default}
+.ngc.done{cursor:pointer}
+.ngc-sky i{position:absolute;left:var(--x);top:var(--y);width:2px;height:2px;border-radius:50%;background:#fff;opacity:.2;animation:ngtw 3s var(--d) ease-in-out infinite}@keyframes ngtw{50%{opacity:.9;box-shadow:0 0 6px #fff}}
+.ngc-in{position:relative;display:flex;align-items:center;gap:18px}
+.ngc h3{margin:0 0 4px;font:600 21px var(--fd)}.ngc p{margin:0 0 10px;color:#a9b6d8;font-size:13.5px}.ngc.done p{margin:0}
+.ngtag{display:inline-block;font:700 10.5px var(--fm);letter-spacing:.14em;text-transform:uppercase;color:#b9a8ff;margin-bottom:6px}
+.ngmoon{width:64px;height:64px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#dbe8ff 55%,#a9bce6);box-shadow:0 0 30px rgba(200,220,255,.55),0 0 80px rgba(160,140,255,.35);position:relative;animation:ngfl 6s ease-in-out infinite}
+.ngmoon::after{content:'';position:absolute;inset:-2px -2px -2px 18px;border-radius:50%;background:#0b1432;transform:translate(10px,-6px)}
+@keyframes ngfl{50%{transform:translateY(-4px)}}
+.nggo{background:linear-gradient(90deg,#6d5cff,#28e0ff)!important;color:#fff!important;border:0!important;box-shadow:0 0 24px rgba(109,92,255,.55)}
+.ngstar{width:46px;height:46px;flex:none;background:var(--mc);clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);filter:drop-shadow(0 0 12px var(--mc));animation:ngsp 8s linear infinite}@keyframes ngsp{to{transform:rotate(360deg)}}
+/* Top 3 */
+.tplist{display:grid;gap:6px}.tpi{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(90deg,rgba(255,181,71,.08),transparent 60%);animation:tpin .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i) * .08s)}
+.tpi>b{font:700 18px var(--fm);color:var(--o);text-shadow:0 0 12px rgba(255,181,71,.6);width:16px}.tpi>span{flex:1;min-width:0;cursor:pointer;font-weight:600}.tpi.done>span{text-decoration:line-through;color:var(--mute)}.tpi.done>b{color:var(--g);text-shadow:none}
+@keyframes tpin{from{opacity:0;transform:translateX(-14px)}}
+/* ---- Ritual ---- */
+.nx{position:fixed;inset:0;z-index:9000;display:none;color:#eaf2ff;overflow:hidden}.nx.on{display:block;animation:nxin .8s ease-out}.nx.out{animation:nxout .45s ease-in forwards}
+@keyframes nxin{from{opacity:0;filter:blur(10px)}}@keyframes nxout{to{opacity:0;filter:blur(8px);transform:scale(1.04)}}
+.nx canvas{position:absolute;inset:0;width:100%;height:100%}
+.nx-top-bar{position:absolute;top:calc(14px + var(--st));left:0;right:0;display:flex;justify-content:center;align-items:center;z-index:3}
+.nx-dots{display:flex;gap:6px}.nx-dots i{width:22px;height:3px;border-radius:2px;background:rgba(255,255,255,.15);transition:.5s}.nx-dots i.on{background:linear-gradient(90deg,#b9a8ff,#28e0ff);box-shadow:0 0 8px #8f7dff}
+.nx-x{position:absolute;right:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#cfd8ff;border-radius:12px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer}.nx-x svg{width:18px;height:18px}
+.nx-st{position:absolute;inset:calc(60px + var(--st)) 0 calc(20px + var(--sb));overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:10px 18px 30px;text-align:center;z-index:2}
+.nx-st>*{max-width:620px;width:100%}
+.nx-st.in>*{animation:nxup .7s cubic-bezier(.2,.9,.3,1) both}.nx-st.in>:nth-child(2){animation-delay:.1s}.nx-st.in>:nth-child(3){animation-delay:.2s}.nx-st.in>:nth-child(4){animation-delay:.3s}.nx-st.in>:nth-child(5){animation-delay:.4s}.nx-st.in>:nth-child(6){animation-delay:.5s}
+@keyframes nxup{from{opacity:0;transform:translateY(22px);filter:blur(6px)}}
+.nx-k{font:600 12px var(--fm);letter-spacing:.16em;text-transform:uppercase;color:#b9a8ff;margin:4vh 0 6px}
+.nx-h{font:600 clamp(26px,5.4vw,40px)/1.15 var(--fd);margin:10px 0 8px;text-shadow:0 0 30px rgba(140,120,255,.5);background:linear-gradient(180deg,#fff,#c9d6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nx-sub{color:#a9b6d8;margin:0 0 16px;font-size:14.5px}.nx-sub b{color:#fff}
+.nx-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.nx-stats div{border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 6px;background:rgba(10,16,40,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 0 30px color-mix(in srgb,var(--c) 12%,transparent);animation:nxpop .6s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(.3s + var(--i) * .1s)}
+.nx-stats b{display:block;font:600 30px var(--fm);color:var(--c);text-shadow:0 0 18px var(--c)}.nx-stats span{font-size:11.5px;color:#a9b6d8}
+@keyframes nxpop{from{opacity:0;transform:scale(.6)}}
+@media (max-width:520px){.nx-stats{grid-template-columns:repeat(2,1fr)}}
+.nx-done{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0 16px}
+.nx-done span{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:rgba(61,255,168,.1);border:1px solid rgba(61,255,168,.3);font-size:12.5px;animation:nxpop .5s both;animation-delay:calc(.6s + var(--i) * .06s);transition:transform 1.2s cubic-bezier(.5,0,.8,.4),opacity 1.2s,filter 1.2s}
+.nx-done span svg{width:13px;height:13px;color:var(--g)}.nx-done span.up{background:rgba(61,255,168,.04);border-color:rgba(61,255,168,.15);color:#8fa3c8;transition-duration:.6s}
+.nx-meter{position:relative;height:26px;border-radius:13px;background:rgba(255,255,255,.06);overflow:hidden;margin:6px 0 20px;border:1px solid rgba(255,255,255,.08)}
+.nx-meter i{position:absolute;inset:0 auto 0 0;width:var(--p);background:linear-gradient(90deg,#6d5cff,#28e0ff,#3dffa8);box-shadow:0 0 20px rgba(40,224,255,.6);animation:nxbar 1.6s .5s cubic-bezier(.2,.8,.2,1) both}@keyframes nxbar{from{width:0}}
+.nx-meter span{position:relative;font:600 12px/26px var(--fm);letter-spacing:.08em}
+.nx-next{margin-top:8px;align-self:center;width:auto!important;min-width:200px;padding:12px 22px!important;font-size:15px!important}
+.btn.pri.nx-next{background:linear-gradient(90deg,#6d5cff,#28e0ff)!important;border:0!important;color:#fff!important;box-shadow:0 0 30px rgba(109,92,255,.5)}
+.nx-next.ghostl{background:none!important;border:0!important;color:#b9a8ff!important;box-shadow:none!important}
+/* Kartenstapel */
+.nx-stack{position:relative;height:230px;margin:6px 0 12px;touch-action:none}
+.nx-card{position:absolute;left:50%;top:10px;width:min(330px,82vw);margin-left:calc(min(330px,82vw) / -2);height:180px;border-radius:22px;padding:18px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 30%,#0d1535),#0a1028 70%);border:1px solid color-mix(in srgb,var(--sc) 55%,transparent);box-shadow:0 20px 40px rgba(0,0,0,.45),0 0 30px color-mix(in srgb,var(--sc) 25%,transparent);cursor:grab;user-select:none;-webkit-user-select:none;transition:transform .35s cubic-bezier(.2,1.2,.4,1);animation:nxdeal .6s cubic-bezier(.2,1.3,.4,1) backwards;animation-delay:calc(.3s + var(--i) * .05s)}
+.nx-card:nth-last-child(3){transform:translateY(8px) scale(.96)}.nx-card:nth-last-child(4){transform:translateY(16px) scale(.92)}.nx-card:nth-last-child(n+5){transform:translateY(22px) scale(.88);opacity:.6}
+@keyframes nxdeal{from{opacity:0;transform:translateY(-60px) rotate(-6deg) scale(.9)}}
+.nx-card b{font:600 21px/1.25 var(--fd);overflow-wrap:anywhere}.nx-cs{font:600 11px var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--sc)}
+.nx-lab{position:absolute;top:16px;font:800 13px var(--fm);font-style:normal;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px;border-radius:8px;border:2px solid;opacity:0;transition:opacity .15s}
+.nx-lab.l{right:16px;color:#ffb547;transform:rotate(10deg)}.nx-lab.r{left:16px;color:#28e0ff;transform:rotate(-10deg)}.nx-lab.u{left:50%;transform:translateX(-50%);bottom:14px;top:auto;color:#3dffa8}
+.nx-card.sl .l,.nx-card.sr .r,.nx-card.su .u{opacity:1}
+.nx-empty{position:absolute;inset:40px 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;color:#3dffa8;opacity:.8}.nx-empty svg{width:34px;height:34px;filter:drop-shadow(0 0 10px #3dffa8)}
+.nx-cbtn{display:flex;justify-content:center;gap:8px;margin-bottom:6px}.nx-cbtn .btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#dfe6ff}
+/* Monde */
+.nx-moons{display:flex;justify-content:center;gap:clamp(8px,3vw,22px);margin:18px 0 22px}
+.nx-moons button{background:none;border:0;color:#a9b6d8;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;animation:nxpop .6s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(.2s + var(--i) * .08s)}
+.nx-moons i{width:clamp(44px,11vw,62px);height:clamp(44px,11vw,62px);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,var(--c));position:relative;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.15);transition:.35s cubic-bezier(.2,1.5,.4,1);opacity:.55}
+.nx-moons i::after{content:'';position:absolute;inset:-4%;border-radius:50%;background:#071226;transform:translateX(calc(var(--ph) + 8%))}
+.nx-moons button:hover i{opacity:.85}.nx-moons button.on i{opacity:1;transform:scale(1.2);box-shadow:0 0 30px var(--c),0 0 0 2px var(--c)}.nx-moons button.on{color:#fff}.nx-moons span{font-size:12.5px;font-weight:600}
+.nx-in{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;color:#fff;font:500 16px var(--fb);padding:12px 14px;outline:0;margin-bottom:12px}.nx-in:focus{border-color:#8f7dff;box-shadow:0 0 0 3px rgba(143,125,255,.2)}
+/* Top 3 */
+.nx-top{display:grid;gap:8px;margin:6px 0 14px}
+.nx-slot{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px dashed rgba(255,255,255,.18);text-align:left;color:#7d8bb0;transition:.3s}
+.nx-slot b{font:700 22px var(--fm);width:20px;color:#5d6a8f}.nx-slot span{flex:1;min-width:0;overflow-wrap:anywhere}
+.nx-slot.on{border-style:solid;border-color:rgba(255,181,71,.5);background:linear-gradient(90deg,rgba(255,181,71,.14),rgba(10,16,40,.5));color:#fff;animation:nxslot .5s cubic-bezier(.2,1.5,.4,1)}.nx-slot.on b{color:#ffb547;text-shadow:0 0 14px #ffb547}
+.nx-slot button{background:none;border:0;color:#a9b6d8;cursor:pointer;display:grid}.nx-slot button svg{width:16px;height:16px}
+@keyframes nxslot{from{transform:scale(.94)}}
+.nx-sug{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px}.nx-sug .chip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#dfe6ff}.nx-sug .chip.on{border-color:#ffb547;color:#ffb547;box-shadow:0 0 14px rgba(255,181,71,.35)}.nx-sug em{font-style:normal;opacity:.6;margin-left:6px;font-size:11px}
+.nx-add{display:flex;gap:8px}.nx-add .nx-in{margin:0}
+.nx.fin .nx-st>*{transition:opacity .6s,transform .6s,filter .6s;opacity:0;transform:scale(.9);filter:blur(6px)}
+.nx-fin{margin-top:auto;margin-bottom:6vh}.nx-gn{font:500 18px var(--fd);color:#b9a8ff;margin:8px 0 18px}
+.nx[data-step="4"] .nx-st{justify-content:flex-end}
+/* ---- Sternenhimmel ---- */
+.plkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}.plkpi div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.02)}.plkpi b{display:block;font:600 19px var(--fm);color:var(--ink)}.plkpi span{font-size:11.5px;color:var(--dim)}@media (max-width:560px){.plkpi{grid-template-columns:repeat(2,1fr)}}
+.skyp .ph{flex-wrap:wrap;row-gap:4px}.skyp .ph .sub{order:3;width:100%;margin:0}
+.skyp{background:linear-gradient(180deg,#040817,#08102a)!important}.skykpi div{background:rgba(10,16,40,.5)}
+.skywrap{position:relative;height:min(62vh,560px);border-radius:16px;overflow:hidden;border:1px solid rgba(140,120,255,.2);background:radial-gradient(ellipse at center,#0d1638,#03050f 75%)}
+.skywrap canvas{width:100%;height:100%;display:block;cursor:crosshair;touch-action:manipulation}
+.skytip{position:absolute;z-index:2;display:grid;gap:2px;max-width:210px;padding:8px 10px;border-radius:12px;background:rgba(8,12,30,.88);border:1px solid rgba(140,120,255,.35);font-size:12px;color:#c9d6ff;pointer-events:none;opacity:0;transform:translateY(6px);transition:.2s;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.skytip.on{opacity:1;transform:none}.skytip i{color:#fff;font-style:italic}
+.skyempty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#a9b6d8;text-align:center;padding:20px}.skyempty svg{width:40px;height:40px;color:#b9a8ff;filter:drop-shadow(0 0 12px #8f7dff)}.skyempty b{color:#fff;font-size:16px}
 </style>
 <script>
 {
@@ -1214,7 +1298,7 @@ const wtL = t => WT_DE[t] || t;
 const WCOL = { Strength: '#3dffa8', Basketball: '#ffb547', Run: '#28e0ff', Plyometrics: '#a98bff', Mobility: '#1fd1b2', Other: '#8aa0ad' };
 
 /* ---------- state ---------- */
-const KEYS = ['meta', 'tasks', 'events', 'notes', 'routines', 'rlog', 'subjects', 'timetable', 'grades', 'exams', 'study', 'exercises', 'plans', 'workouts', 'metrics', 'shots', 'tx', 'budget', 'savings', 'holdings', 'projects', 'habits', 'hlog', 'books', 'goals', 'miles', 'vision', 'chat', 'links', 'docs', 'cards'];
+const KEYS = ['meta', 'tasks', 'events', 'notes', 'routines', 'rlog', 'subjects', 'timetable', 'grades', 'exams', 'study', 'exercises', 'plans', 'workouts', 'metrics', 'shots', 'tx', 'budget', 'savings', 'holdings', 'projects', 'habits', 'hlog', 'books', 'goals', 'miles', 'vision', 'chat', 'links', 'docs', 'cards', 'journal'];
 const OBJ_KEYS = ['meta', 'rlog', 'budget', 'hlog'];
 function blank() {
   const o = {};
@@ -2101,7 +2185,7 @@ function spotItems(qRaw) {
     out.push({ g: 'Schnellaktion', t: `„${qRaw.trim()}“ als Aufgabe anlegen`, m: 'Heute fällig · Enter', ic: 'plus', c: '#3dffa8', run: () => { upsert('tasks', { title: qRaw.trim(), area: 'life', pri: 2, due: today(), done: false, created: today() }); render(); toast('Aufgabe hinzugefügt'); } });
     if (store.ai) out.push({ g: 'Schnellaktion', t: `KI fragen: „${qRaw.trim()}“`, m: 'Antwort im KI-Assistenten', ic: 'spark', c: '#a98bff', run: () => { ACT.go({ v: 'ai' }); setTimeout(() => aiSend(qRaw.trim()), 60); } });
   }
-  [['AI Trader Live-Stand', 'trend', () => ACT.goLive()], ['Quotenradar Live-Stand', 'ball', () => ACT.goLive()], ['Tagesstart (J.A.R.V.I.S.)', 'spark', () => JV.open()], ['Fokus-Modus starten', 'play', () => focusSheet()], ['Wochenrückblick abspielen', 'play', () => REC.open(recapWeek())], ['Abi-Kern öffnen', 'spark', () => { SUB.school = 'grades'; location.hash = '#school'; render(); }], ['Mitschrift hochladen', 'cam', () => docForm()], ['Neue Aufgabe', 'check', () => taskForm()], ['Neuer Termin', 'cal', () => eventForm()], ['Ausgabe eintragen', 'wallet', () => txForm({}, { type: 'out' })], ['Einnahme eintragen', 'wallet', () => txForm({}, { type: 'in' })], ['Workout eintragen', 'bolt', () => workoutEditor()], ['Neue Notiz', 'note', () => noteForm()], ['Lerneinheit eintragen', 'book', () => studyForm()], ['Note eintragen', 'trend', () => gradeForm()], ['Neues Ziel', 'target', () => goalForm()], ['Wurfeinheit eintragen', 'ball', () => shotForm()], ['Fokus-Timer', 'clock', go('school', 'study')], ['Backup kopieren', 'copy', () => ACT.exportData()]]
+  [['AI Trader Live-Stand', 'trend', () => ACT.goLive()], ['Quotenradar Live-Stand', 'ball', () => ACT.goLive()], ['Tagesstart (J.A.R.V.I.S.)', 'spark', () => JV.open()], ['Tagesabschluss', 'moon', () => NX.open()], ['Sternenhimmel', 'moon', () => { location.hash = '#daily/stars'; }], ['Fokus-Modus starten', 'play', () => focusSheet()], ['Wochenrückblick abspielen', 'play', () => REC.open(recapWeek())], ['Abi-Kern öffnen', 'spark', () => { SUB.school = 'grades'; location.hash = '#school'; render(); }], ['Mitschrift hochladen', 'cam', () => docForm()], ['Neue Aufgabe', 'check', () => taskForm()], ['Neuer Termin', 'cal', () => eventForm()], ['Ausgabe eintragen', 'wallet', () => txForm({}, { type: 'out' })], ['Einnahme eintragen', 'wallet', () => txForm({}, { type: 'in' })], ['Workout eintragen', 'bolt', () => workoutEditor()], ['Neue Notiz', 'note', () => noteForm()], ['Lerneinheit eintragen', 'book', () => studyForm()], ['Note eintragen', 'trend', () => gradeForm()], ['Neues Ziel', 'target', () => goalForm()], ['Wurfeinheit eintragen', 'ball', () => shotForm()], ['Fokus-Timer', 'clock', go('school', 'study')], ['Backup kopieren', 'copy', () => ACT.exportData()]]
     .filter(a => has(a[0])).forEach(a => out.push({ g: 'Aktionen', t: a[0], ic: a[1], c: '#28e0ff', run: a[2] }));
   allLinks().filter(l => l.url && (has(l.name) || has(l.desc) || has('app') || has('website'))).forEach(l => out.push({ g: 'Apps', t: l.name, m: (l.desc ? l.desc + ' · ' : '') + hostOf(l.url), ic: l.icon || 'link', c: l.color, href: l.url }));
   allLinks().filter(l => !l.url && has(l.name)).forEach(l => out.push({ g: 'Apps', t: `${l.name} verknüpfen`, m: 'Adresse eintragen', ic: 'link', c: l.color, run: () => linkForm(l) }));
@@ -2164,7 +2248,7 @@ function motionPanel() {
 
 /* ---------- nach jedem Rendern ---------- */
 let moRoute = '', moFreshT = null, moIO = null;
-function motionAfter(fresh) { if (typeof nowAfter === 'function') nowAfter();
+function motionAfter(fresh) { if (typeof nowAfter === 'function') nowAfter(); if (typeof skyStart === 'function') skyStart();
   const v = $('#view'), lvl = motionLevel();
   clearTimeout(moFreshT);
   if (fresh && lvl !== 'off') { v.classList.add('fresh'); moFreshT = setTimeout(() => v.classList.remove('fresh'), 2400); } else v.classList.remove('fresh');
@@ -4194,6 +4278,224 @@ function readyPanel(span = 's12', limit = 3) {
 }
 ACT.readyFocus = d => { const e = byId('exams', d.id); if (!e) return; const tp = (e.topics || []).find(x => !x.done); focusStart({ sid: e.sid, topic: tp ? tp.t : (e.title || 'Klausur'), min: 45, eid: e.id, ti: tp ? e.topics.indexOf(tp) : -1 }); };
 /* =====================================================================
+   TAGESABSCHLUSS + STERNENHIMMEL
+   Abendritual in 5 Akten über einem lebendigen Nachthimmel:
+   1 Bilanz (was geschafft wurde, Zähler, Erledigtes steigt als Licht auf)
+   2 Offene Aufgaben als Kartenstapel: wischen → Morgen / Später / Erledigt
+   3 Wie war der Tag? (5 Monde) + ein Satz
+   4 Top 3 für morgen
+   5 Finale: alles verdichtet sich zu einem Stern, der in dein
+     Sternbild aufsteigt. Jeder abgeschlossene Tag = ein Stern.
+   ===================================================================== */
+const MOOD = [['#ff5a76', 'Mies'], ['#ffb547', 'Zäh'], ['#c9d6dd', 'Okay'], ['#28e0ff', 'Gut'], ['#3dffa8', 'Stark']];
+function dayStats(d) {
+  const done = S.tasks.filter(x => x.done && x.doneAt === d), focus = sum(S.study.filter(x => x.date === d).map(x => +x.min || 0));
+  const cards = ((S.meta.cardLog || {})[d]) || 0, wo = S.workouts.filter(w => w.date === d).length;
+  const hs = S.habits.filter(h => !h.archived), hl = S.hlog[d] || {}, hDone = hs.filter(h => +(hl[h.id] || 0) > 0).length;
+  const score = Math.min(1, done.length * .1 + Math.min(1, focus / 150) * .35 + Math.min(1, cards / 40) * .1 + (wo ? .15 : 0) + (hs.length ? hDone / hs.length * .25 : 0));
+  return { d, done, focus, cards, wo, hs: hs.length, hDone, score };
+}
+const jOf = d => S.journal.find(j => j.date === d);
+function nightStreak() { let n = 0, d = today(); if (!jOf(d)) d = addD(d, -1); while (jOf(d)) { n++; d = addD(d, -1); } return n; }
+function nightCard() {
+  const t = today(), h = +nowHM().slice(0, 2), j = jOf(t);
+  if (!j && h < 18) return '';
+  const st = dayStats(t), sk = nightStreak();
+  if (j) return `<section class="panel s12 ngc done" data-act="go" data-v="daily/stars"><div class="ngc-in"><div class="ngstar" style="--mc:${MOOD[(j.rating || 3) - 1][0]}"></div><div><span class="ngtag">Tag gespeichert</span><h3>${j.note ? '„' + esc(j.note) + '“' : 'Ein neuer Stern am Himmel'}</h3><p>${sk} Tag${sk === 1 ? '' : 'e'} in Folge · ${(j.top || []).length ? `Top ${(j.top || []).length} für morgen stehen` : 'Gute Nacht'}</p></div></div></section>`;
+  return `<section class="panel s12 ngc"><div class="ngc-sky">${range(18, i => `<i style="--x:${(i * 37) % 100}%;--y:${(i * 53) % 100}%;--d:${(i % 5) * .6}s"></i>`).join('')}</div><div class="ngc-in"><div class="ngmoon"></div><div><span class="ngtag">Abend</span><h3>Tagesabschluss</h3><p>${st.done.length} erledigt · ${st.focus} Min. Fokus${sk ? ` · Serie: ${sk} Tag${sk === 1 ? '' : 'e'}` : ''}</p><div class="btns"><button class="btn pri nggo" data-act="nightOpen">${ic('moon')}Tag abschließen</button></div></div></div></section>`;
+}
+function topStrip() {
+  const t = today(), tops = S.tasks.filter(x => x.top === t);
+  if (!tops.length) return '';
+  const dn = tops.filter(x => x.done).length;
+  return `<section class="panel s12 tpp"><div class="ph"><h3>Deine Top ${tops.length} für heute</h3><span class="sub">${dn}/${tops.length} erledigt · gestern Abend festgelegt</span></div><div class="tplist">${tops.map((x, i) => `<div class="tpi ${x.done ? 'done' : ''}" style="--i:${i}">${ckBtn(x.done, 'task', x.id)}<b>${i + 1}</b><span data-act="editTask" data-id="${x.id}">${esc(x.title)}</span>${!x.done ? `<button class="btn sm" data-act="focusTask" data-id="${x.id}">${ic('play')}</button>` : ''}</div>`).join('')}</div></section>`;
+}
+
+/* ---------------- Ritual ---------------- */
+const NX = (() => {
+  let root, cv, g, raf, W, H, DPR, stars = [], shoot = [], parts = [], step = 0, ctx = {}, T0 = 0, finaleT = -1, rising = null;
+  function sky() {
+    stars = range(Math.round(W * H / 2600), () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + .2, p: Math.random() * 6.3, s: .4 + Math.random() * 1.6, z: Math.random() }));
+  }
+  function size() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); sky(); }
+  function burst(x, y, col, n = 26, up = false) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = 1 + Math.random() * 4; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (up ? 3 : 0), l: 1, c: col, r: 1 + Math.random() * 2 }); } }
+  function rise(x, y, col) { parts.push({ x, y, vx: (Math.random() - .5) * 1.5, vy: -4 - Math.random() * 3, l: 1.6, c: col, r: 2, trail: [] }); }
+  function draw(now) {
+    const t = (now - T0) / 1000; g.clearRect(0, 0, W, H);
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#02040b'); gr.addColorStop(.6, '#061226'); gr.addColorStop(1, '#0b1a2c'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // Milchstraße
+    g.save(); g.translate(W / 2, H / 2); g.rotate(-.5); const mw = g.createLinearGradient(0, -H * .18, 0, H * .18); mw.addColorStop(0, 'rgba(120,140,255,0)'); mw.addColorStop(.5, 'rgba(140,120,255,.09)'); mw.addColorStop(1, 'rgba(120,140,255,0)'); g.fillStyle = mw; g.fillRect(-W, -H * .18, W * 2, H * .36); g.restore();
+    const px = (ctx.mx || 0) * 12, py = (ctx.my || 0) * 8;
+    for (const s of stars) { const a = .35 + .65 * (.5 + .5 * Math.sin(t * s.s + s.p)); g.globalAlpha = a; g.fillStyle = s.z > .85 ? '#bfe9ff' : '#fff'; g.beginPath(); g.arc(s.x + px * s.z, s.y + py * s.z, s.r, 0, 6.3); g.fill(); }
+    g.globalAlpha = 1;
+    // Mond
+    const nar = W < 640, mx = nar ? W - 92 : W * .82, my = (nar ? 34 : H * .16) + Math.sin(t * .2) * 4, mr = nar ? 15 : Math.min(W, H) * .06;
+    const mg = g.createRadialGradient(mx, my, mr * .2, mx, my, mr * 4); mg.addColorStop(0, 'rgba(200,230,255,.25)'); mg.addColorStop(1, 'rgba(200,230,255,0)'); g.fillStyle = mg; g.beginPath(); g.arc(mx, my, mr * 4, 0, 6.3); g.fill();
+    g.fillStyle = '#e8f4ff'; g.beginPath(); g.arc(mx, my, mr, 0, 6.3); g.fill(); g.fillStyle = '#061226'; g.beginPath(); g.arc(mx + mr * .45, my - mr * .2, mr * .92, 0, 6.3); g.fill();
+    // Sternschnuppen
+    if (Math.random() < .006) shoot.push({ x: Math.random() * W * .8, y: Math.random() * H * .4, l: 1, a: .5 + Math.random() * .3 });
+    shoot = shoot.filter(s => (s.l -= .02) > 0); for (const s of shoot) { s.x += 9; s.y += 9 * s.a; const tg = g.createLinearGradient(s.x, s.y, s.x - 90, s.y - 90 * s.a); tg.addColorStop(0, `rgba(255,255,255,${s.l})`); tg.addColorStop(1, 'rgba(255,255,255,0)'); g.strokeStyle = tg; g.lineWidth = 1.6; g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - 90, s.y - 90 * s.a); g.stroke(); }
+    // Partikel
+    parts = parts.filter(p => (p.l -= .012) > 0);
+    for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += p.trail ? -.02 : .04; p.vx *= .985; if (p.trail) { p.trail.push([p.x, p.y]); if (p.trail.length > 18) p.trail.shift(); g.strokeStyle = p.c; g.globalAlpha = Math.min(1, p.l) * .5; g.lineWidth = 1.5; g.beginPath(); p.trail.forEach(([a, b], i) => i ? g.lineTo(a, b) : g.moveTo(a, b)); g.stroke(); }
+      g.globalAlpha = Math.min(1, p.l); g.fillStyle = p.c; g.shadowColor = p.c; g.shadowBlur = 10; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.3); g.fill(); g.shadowBlur = 0; }
+    g.globalAlpha = 1;
+    if (finaleT >= 0) finale(t);
+    raf = requestAnimationFrame(draw);
+  }
+  /* Finale: Kernstern steigt auf, Sternbild der letzten Tage zeichnet sich */
+  function finale(t) {
+    const ft = t - finaleT, cx = W / 2, cy = H * .5, ty = H * .3;
+    const js = S.journal.slice().sort((a, b) => a.date.localeCompare(b.date)).slice(-14);
+    const pos = js.map((j, i) => { const n = js.length, a = (i / Math.max(1, n - 1) - .5) * Math.PI * .95; return [cx + Math.sin(a) * Math.min(W * .42, 420), ty + (1 - Math.cos(a)) * Math.min(H * .22, 180) + Math.sin(i * 2.1) * 16, j]; });
+    const k = Math.min(1, Math.max(0, (ft - .9) / 1.4)), e = 1 - Math.pow(1 - k, 3);
+    // Linien
+    for (let i = 1; i < pos.length; i++) { const p = Math.min(1, Math.max(0, (ft - 2.2 - i * .06) / .4)); if (!p) continue; const [x1, y1] = pos[i - 1], [x2, y2, j2] = pos[i]; const linked = diffD(pos[i - 1][2].date, j2.date) === 1; g.strokeStyle = linked ? 'rgba(160,220,255,.55)' : 'rgba(160,220,255,.15)'; g.setLineDash(linked ? [] : [3, 5]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 + (x2 - x1) * p, y1 + (y2 - y1) * p); g.stroke(); g.setLineDash([]); }
+    pos.forEach(([x, y, j], i) => { const last = i === pos.length - 1; if (last && k < 1) return; const a = Math.min(1, Math.max(0, (ft - 1.8 - i * .05) / .5)); const c = MOOD[(j.rating || 3) - 1][0], r = 2.2 + (j.score || .3) * 4 + (last ? 2 + Math.sin(t * 4) : 0);
+      g.globalAlpha = a; g.fillStyle = c; g.shadowColor = c; g.shadowBlur = last ? 30 : 14; g.beginPath(); for (let q = 0; q < 8; q++) { const rr = q % 2 ? r * .45 : r * 1.6, an = q * Math.PI / 4 + t * .3 * (last ? 1 : 0); q ? g.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr) : g.moveTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } g.closePath(); g.fill(); g.shadowBlur = 0;
+      if (last && a > 0 && ft < 4) { g.globalAlpha = Math.max(0, 1 - (ft - 2.3) / 1.2); g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); g.arc(x, y, (ft - 2.3) * 120, 0, 6.3); g.stroke(); } });
+    g.globalAlpha = 1;
+    // aufsteigender Kern
+    if (k < 1 && pos.length) { const [tx, ty2] = pos[pos.length - 1], c = MOOD[(ctx.rating || 3) - 1][0], x = cx + (tx - cx) * e, y = cy + (ty2 - cy) * e, r = 10 + 14 * Math.sin(Math.min(1, ft / .9) * Math.PI / 2) * (1 - k * .6);
+      const rg = g.createRadialGradient(x, y, 0, x, y, r * 4); rg.addColorStop(0, '#fff'); rg.addColorStop(.25, c); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(x, y, r * 4, 0, 6.3); g.fill();
+      if (Math.random() < .8) parts.push({ x, y, vx: (Math.random() - .5) * 1.2, vy: 1 + Math.random(), l: .7, c, r: 1.2 }); }
+  }
+  /* ---- Akte ---- */
+  const $r = s => root.querySelector(s);
+  function show(n) {
+    step = n; root.dataset.step = n; const st = $r('.nx-st'); st.classList.remove('in'); void st.offsetWidth;
+    st.innerHTML = [act1, act2, act3, act4, act5][n](); st.classList.add('in');
+    root.querySelectorAll('.nx-dots i').forEach((d, i) => d.classList.toggle('on', i <= n));
+    if (n === 0) { $$('.nx-num').forEach(el => { const to = +el.dataset.to, t0 = performance.now(); const f = now => { const p = Math.min(1, (now - t0) / 1200); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+      setTimeout(() => $$('.nx-done span').forEach((el, i) => setTimeout(() => { if (!root.classList.contains('on')) return; const r = el.getBoundingClientRect(); el.classList.add('up'); rise(r.left + r.width / 2, r.top, i % 2 ? '#3dffa8' : '#28e0ff'); }, i * 140)), 1400); }
+    if (n === 1) cardsInit();
+  }
+  function act1() {
+    const s = ctx.st, pct = Math.round(s.score * 100);
+    return `<p class="nx-k">${DOWL[dowN(ctx.d)]}, ${pd(ctx.d).getDate()}.${pd(ctx.d).getMonth() + 1}.</p><h2 class="nx-h">Das hast du heute geschafft</h2>
+    <div class="nx-stats">${[[s.done.length, 'erledigt', '#3dffa8'], [s.focus, 'Min. Fokus', '#a98bff'], [s.cards, 'Karten', '#28e0ff'], [s.hDone, `von ${s.hs} Gewohnh.`, '#ffb547']].map(([v, l, c], i) => `<div style="--c:${c};--i:${i}"><b class="nx-num" data-to="${v}">0</b><span>${l}</span></div>`).join('')}</div>
+    ${s.done.length ? `<div class="nx-done">${s.done.slice(0, 10).map((x, i) => `<span style="--i:${i}">${ic('check')}${esc(x.title)}</span>`).join('')}${s.done.length > 10 ? `<span>+${s.done.length - 10}</span>` : ''}</div>` : `<p class="nx-sub">Heute nichts abgehakt – passiert. Morgen ist ein neuer Stern.</p>`}
+    <div class="nx-meter"><i style="--p:${pct}%"></i><span>Tageswert ${pct}</span></div>
+    <button class="btn pri nx-next" data-nx="next">Weiter</button>`;
+  }
+  function act2() {
+    const n = ctx.open.length;
+    return `<h2 class="nx-h">${n ? `Noch ${n} offen` : 'Nichts offen'}</h2><p class="nx-sub">${n ? 'Wisch nach rechts für <b>Morgen</b>, nach links für <b>Später</b>, nach oben für <b>Erledigt</b>.' : 'Alles, was heute fällig war, ist erledigt. Stark.'}</p>
+    <div class="nx-stack"><div class="nx-empty">${ic('check')}<b>Stapel leer</b></div>${ctx.open.map((x, i) => { const s = x.sid && byId('subjects', x.sid); return `<div class="nx-card" data-id="${x.id}" style="--i:${i};--sc:${s ? s.color : '#ff8a3d'}"><span class="nx-cs">${s ? esc(s.name) : x.kind === 'study' ? 'Lernen' : 'Aufgabe'} · ${relDay(x.due)}</span><b>${esc(x.title)}</b><em class="nx-lab l">Später</em><em class="nx-lab r">Morgen</em><em class="nx-lab u">Erledigt</em></div>`; }).reverse().join('')}</div>
+    ${n ? `<div class="nx-cbtn"><button class="btn" data-nx="later">${ic('left')}Später</button><button class="btn" data-nx="done">${ic('check')}Erledigt</button><button class="btn" data-nx="tmr">Morgen${ic('right')}</button></div>` : ''}
+    <button class="btn pri nx-next" data-nx="next">${n ? 'Rest so lassen · Weiter' : 'Weiter'}</button>`;
+  }
+  function act3() {
+    return `<h2 class="nx-h">Wie war dein Tag?</h2><div class="nx-moons">${MOOD.map(([c, l], i) => `<button data-nx="rate" data-v="${i + 1}" class="${ctx.rating === i + 1 ? 'on' : ''}" style="--c:${c};--i:${i};--ph:${(4 - i) * 22}%"><i></i><span>${l}</span></button>`).join('')}</div>
+    <input class="nx-in" id="nxnote" maxlength="140" placeholder="Ein Satz zum Tag (optional)" value="${esc(ctx.note || '')}">
+    <button class="btn pri nx-next" data-nx="next" ${ctx.rating ? '' : 'disabled'}>Weiter</button>`;
+  }
+  function act4() {
+    const tm = addD(ctx.d, 1), sel = ctx.top;
+    const sug = [...new Map([...S.tasks.filter(x => !x.done && (x.due === tm || ctx.moved.includes(x.id))), ...S.tasks.filter(x => !x.done && x.due && x.due > tm && x.due <= addD(tm, 4)).sort((a, b) => (+a.pri || 2) - (+b.pri || 2))].map(x => [x.id, x])).values()].slice(0, 9);
+    return `<h2 class="nx-h">Deine Top 3 für morgen</h2><p class="nx-sub">${DOWL[dowN(tm)]} · ${lessonsOn(tm).length ? lessonsOn(tm).length + ' Stunden Unterricht' : 'kein Unterricht'}${S.exams.some(e => e.date === tm) ? ' · <b style="color:#ff5a76">Klausur!</b>' : ''}</p>
+    <div class="nx-top">${range(3, i => { const x = sel[i] && (byId('tasks', sel[i]) || { title: sel[i] }); return `<div class="nx-slot ${x ? 'on' : ''}" style="--i:${i}"><b>${i + 1}</b><span>${x ? esc(x.title) : 'frei'}</span>${x ? `<button data-nx="untop" data-i="${i}" aria-label="Entfernen">${ic('x')}</button>` : ''}</div>`; }).join('')}</div>
+    <div class="nx-sug">${sug.map(x => `<button class="chip ${sel.includes(x.id) ? 'on' : ''}" data-nx="top" data-id="${x.id}">${esc(x.title)}<em>${relDay(x.due)}</em></button>`).join('')}</div>
+    <div class="nx-add"><input class="nx-in" id="nxnew" placeholder="Oder neu: z. B. Bewerbung abschicken"><button class="btn" data-nx="addtop">${ic('plus')}</button></div>
+    <button class="btn pri nx-next" data-nx="save">${ic('moon')}Tag abschließen</button>`;
+  }
+  function act5() {
+    const sk = nightStreak();
+    return `<div class="nx-fin"><h2 class="nx-h">Gespeichert.</h2><p class="nx-sub">${sk > 1 ? `${sk} Tage in Folge – dein Sternbild wächst.` : 'Dein erster Stern in dieser Serie.'}${ctx.top.length ? ` Morgen zählen ${ctx.top.length} Dinge.` : ''}</p><p class="nx-gn">Gute Nacht${S.meta.name ? ', ' + esc(S.meta.name) : ''}.</p><button class="btn nx-next" data-nx="close">Schließen</button><button class="btn nx-next ghostl" data-nx="sky">Ganzen Himmel ansehen</button></div>`;
+  }
+  /* ---- Kartenstapel ---- */
+  let drag = null;
+  function topCard() { const cs = root.querySelectorAll('.nx-card:not(.gone)'); return cs[cs.length - 1]; }
+  function cardsInit() {
+    const st = $r('.nx-stack'); if (!st) return;
+    st.onpointerdown = e => { const c = e.target.closest('.nx-card'); if (!c || c !== topCard()) return; drag = { c, x0: e.clientX, y0: e.clientY, id: e.pointerId }; c.setPointerCapture(e.pointerId); c.style.transition = 'none'; };
+    st.onpointermove = e => { if (!drag) return; const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0; drag.dx = dx; drag.dy = dy; drag.c.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / 14}deg)`; drag.c.classList.toggle('sr', dx > 60 && Math.abs(dx) > -dy); drag.c.classList.toggle('sl', dx < -60 && Math.abs(dx) > -dy); drag.c.classList.toggle('su', dy < -60 && -dy > Math.abs(dx)); };
+    st.onpointerup = st.onpointercancel = () => { if (!drag) return; const { c, dx = 0, dy = 0 } = drag; drag = null; c.style.transition = '';
+      if (dy < -90 && -dy > Math.abs(dx)) fling(c, 'done'); else if (dx > 90) fling(c, 'tmr'); else if (dx < -90) fling(c, 'later'); else { c.style.transform = ''; c.classList.remove('sr', 'sl', 'su'); } };
+  }
+  function fling(c, how) {
+    if (!c) return; const x = byId('tasks', c.dataset.id), r = c.getBoundingClientRect(), t = ctx.d;
+    if (x) { if (how === 'done') { x.done = true; x.doneAt = t; } else { x.due = addD(t, how === 'tmr' ? 1 : 3); if (x.plan) delete x.plan; ctx.moved.push(x.id); } x._at = Date.now(); save('tasks'); }
+    const tr = how === 'done' ? 'translate(0,-120vh) rotate(-8deg) scale(.6)' : how === 'tmr' ? 'translate(120vw,-20px) rotate(24deg)' : 'translate(-120vw,-20px) rotate(-24deg)';
+    c.style.transition = 'transform .5s cubic-bezier(.5,0,.75,0),opacity .5s'; c.style.transform = tr; c.style.opacity = 0; c.classList.add('gone');
+    burst(r.left + r.width / 2, r.top + r.height / 2, how === 'done' ? '#3dffa8' : how === 'tmr' ? '#28e0ff' : '#ffb547', how === 'done' ? 36 : 16, how === 'done');
+    if (how === 'done') { ctx.st = dayStats(t); navigator.vibrate && navigator.vibrate(15); }
+    const left = root.querySelectorAll('.nx-card:not(.gone)').length; const h = $r('.nx-h'); if (h) h.textContent = left ? `Noch ${left} offen` : 'Stapel leer';
+    if (!left) { const cb = $r('.nx-cbtn'); cb && cb.remove(); const nb = $r('.nx-next'); if (nb) nb.textContent = 'Weiter'; }
+  }
+  function saveDay() {
+    const d = ctx.d, tm = addD(d, 1), note = ($r('#nxnote') || {}).value ?? ctx.note;
+    const tops = ctx.top.map(v => { let x = byId('tasks', v); if (!x) { x = { id: uid(), title: v, due: tm, pri: 1, area: 'life', done: false }; S.tasks.push(x); } x.top = tm; x.pri = 1; if (!x.due || x.due > tm) x.due = tm; x._at = Date.now(); return x.id; });
+    S.tasks.forEach(x => { if (x.top === tm && !tops.includes(x.id)) delete x.top; });
+    const st = dayStats(d), prev = jOf(d), j = Object.assign(prev || { id: uid() }, { date: d, rating: ctx.rating, note: (ctx.note || '').trim(), top: tops, score: +st.score.toFixed(2), done: st.done.length, focus: st.focus, cards: st.cards, _at: Date.now() });
+    if (!prev) S.journal.push(j); save('journal'); save('tasks');
+  }
+  function onClick(e) {
+    const b = e.target.closest('[data-nx]'); if (!b) return; const a = b.dataset.nx;
+    if (a === 'next') { if (step === 2) ctx.note = $r('#nxnote').value; show(step + 1); }
+    if (a === 'done' || a === 'tmr' || a === 'later') fling(topCard(), a);
+    if (a === 'rate') { ctx.rating = +b.dataset.v; root.querySelectorAll('.nx-moons button').forEach(x => x.classList.toggle('on', x === b)); const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, MOOD[ctx.rating - 1][0], 22); $r('.nx-next').disabled = false; }
+    if (a === 'top') { const id = b.dataset.id, i = ctx.top.indexOf(id); if (i >= 0) ctx.top.splice(i, 1); else if (ctx.top.length < 3) ctx.top.push(id); else { toast('Maximal 3 – nimm eins raus'); return; } const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, '#ffb547', 12); show(3); }
+    if (a === 'untop') { ctx.top.splice(+b.dataset.i, 1); show(3); }
+    if (a === 'addtop') { const v = $r('#nxnew').value.trim(); if (!v) return; if (ctx.top.length >= 3) { toast('Maximal 3'); return; } const ex = S.tasks.find(x => !x.done && x.title.trim().toLowerCase() === v.toLowerCase()); const k = ex ? ex.id : v; if (!ctx.top.includes(k)) ctx.top.push(k); show(3); }
+    if (a === 'save') { saveDay(); finaleT = (performance.now() - T0) / 1000; root.classList.add('fin'); setTimeout(() => { root.classList.remove('fin'); show(4); }, 2900); }
+    if (a === 'close') close();
+    if (a === 'sky') { close(); location.hash = '#daily/stars'; }
+  }
+  function open(d = today()) {
+    if (!root) { root = document.createElement('div'); root.className = 'nx'; root.innerHTML = `<canvas></canvas><div class="nx-top-bar"><div class="nx-dots">${range(5, () => '<i></i>').join('')}</div><button class="nx-x" aria-label="Schließen">${ic('x')}</button></div><div class="nx-st"></div>`; document.body.appendChild(root);
+      cv = root.querySelector('canvas'); g = cv.getContext('2d'); root.addEventListener('click', onClick); root.querySelector('.nx-x').onclick = close;
+      root.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nxnew') root.querySelector('[data-nx=addtop]').click(); });
+      root.addEventListener('pointermove', e => { ctx.mx = e.clientX / innerWidth - .5; ctx.my = e.clientY / innerHeight - .5; }); addEventListener('resize', () => root.classList.contains('on') && size()); }
+    const prev = jOf(d);
+    ctx = { d, st: dayStats(d), open: S.tasks.filter(x => !x.done && x.due && x.due <= d).sort((a, b) => (+a.pri || 2) - (+b.pri || 2)).slice(0, 15), rating: prev ? prev.rating : 0, note: prev ? prev.note : '', top: S.tasks.filter(x => x.top === addD(d, 1)).map(x => x.id), moved: [] };
+    finaleT = -1; parts = []; root.classList.remove('fin'); root.classList.add('on'); document.documentElement.classList.add('focusing');
+    size(); T0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); show(0);
+  }
+  function close() { if (!root) return; root.classList.add('out'); setTimeout(() => { root.classList.remove('on', 'out', 'fin'); cancelAnimationFrame(raf); document.documentElement.classList.remove('focusing'); if (location.hash === '#nacht') history.replaceState(null, '', '#dashboard'); render(); }, 450); }
+  return { open, close };
+})();
+ACT.nightOpen = () => NX.open();
+addEventListener('hashchange', () => { if (location.hash === '#nacht') NX.open(); });
+setTimeout(() => { if (location.hash === '#nacht') NX.open(); }, 2600);
+
+/* ---------------- Sternenhimmel (Archiv) ---------------- */
+function starSky() {
+  const js = S.journal.slice().sort((a, b) => a.date.localeCompare(b.date)), n = js.length, sk = nightStreak();
+  const avg = n ? sum(js.map(j => j.rating || 3)) / n : 0, best = js.reduce((m, j) => !m || (j.score || 0) > (m.score || 0) ? j : m, null);
+  return `<div class="grid"><section class="panel s12 skyp"><div class="ph"><h3>Sternenhimmel</h3><span class="sub">Jeder abgeschlossene Tag ist ein Stern · Farbe = wie der Tag war · Größe = Tageswert</span><button class="btn pri sm" data-act="nightOpen" style="margin-left:auto">${ic('moon')}${jOf(today()) ? 'Heute bearbeiten' : 'Tag abschließen'}</button></div>
+    <div class="plkpi skykpi"><div><b>${n}</b><span>Sterne</span></div><div><b>${sk}</b><span>Tage in Folge</span></div><div><b>${n ? avg.toFixed(1) : '–'}</b><span>Ø Tag (1–5)</span></div><div><b>${best ? `${pd(best.date).getDate()}.${pd(best.date).getMonth() + 1}.` : '–'}</b><span>stärkster Tag</span></div></div>
+    <div class="skywrap"><canvas id="skycv"></canvas><div class="skytip" id="skytip"></div>${n ? '' : `<div class="skyempty">${ic('moon')}<b>Noch keine Sterne</b><span>Schließ heute Abend deinen ersten Tag ab.</span></div>`}</div></section></div>`;
+}
+const SKY = { raf: 0, pts: [], hover: null };
+function skyStart() {
+  const cv = $('#skycv'); cancelAnimationFrame(SKY.raf); if (!cv) return;
+  const g = cv.getContext('2d'), DPR = Math.min(2, devicePixelRatio || 1), r = cv.parentElement.getBoundingClientRect(), W = r.width, H = r.height; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const js = S.journal.slice().sort((a, b) => a.date.localeCompare(b.date)), cx = W / 2, cy = H / 2, n = js.length;
+  // Spiralgalaxie: ältester Tag innen, neuester außen
+  SKY.pts = js.map((j, i) => { const a = i * .62 + 1, rr = 18 + Math.sqrt(i + 1) * Math.min(W, H) * .052; return { j, x: cx + Math.cos(a) * rr * (W > H ? 1.35 : 1), y: cy + Math.sin(a) * rr * .82, c: MOOD[(j.rating || 3) - 1][0], s: 2 + (j.score || .3) * 5 }; });
+  const bg = range(Math.round(W * H / 1800), () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.1, p: Math.random() * 6.3 }));
+  const T0 = performance.now(), lvl = motionLevel();
+  const frame = now => {
+    if (!cv.isConnected) return; const t = (now - T0) / 1000; g.clearRect(0, 0, W, H);
+    for (const s of bg) { g.globalAlpha = .25 + .5 * (.5 + .5 * Math.sin(t * 1.3 + s.p)); g.fillStyle = '#fff'; g.fillRect(s.x, s.y, s.r, s.r); }
+    g.globalAlpha = 1;
+    const core = g.createRadialGradient(cx, cy, 0, cx, cy, Math.min(W, H) * .45); core.addColorStop(0, 'rgba(140,120,255,.16)'); core.addColorStop(1, 'rgba(140,120,255,0)'); g.fillStyle = core; g.fillRect(0, 0, W, H);
+    const rot = lvl === 'off' ? 0 : t * .012, P = SKY.pts.map(p => { const dx = p.x - cx, dy = p.y - cy, c = Math.cos(rot), s = Math.sin(rot); return Object.assign(p, { X: cx + dx * c - dy * s, Y: cy + dx * s + dy * c }); });
+    const intro = Math.min(1, t / 1.6);
+    for (let i = 1; i < P.length; i++) { if (i / P.length > intro) break; const a = P[i - 1], b = P[i]; if (diffD(a.j.date, b.j.date) !== 1) continue; g.strokeStyle = 'rgba(160,220,255,.28)'; g.lineWidth = 1; g.beginPath(); g.moveTo(a.X, a.Y); g.lineTo(b.X, b.Y); g.stroke(); }
+    P.forEach((p, i) => { if (i / Math.max(1, P.length) > intro) return; const tw = 1 + .15 * Math.sin(t * 2 + i), last = i === P.length - 1, rr = p.s * tw * (SKY.hover === p ? 1.6 : 1) + (last ? 1.5 : 0);
+      g.fillStyle = p.c; g.shadowColor = p.c; g.shadowBlur = SKY.hover === p || last ? 26 : 12; g.beginPath(); for (let q = 0; q < 8; q++) { const r2 = q % 2 ? rr * .42 : rr * 1.5, an = q * Math.PI / 4 + (last ? t : 0); q ? g.lineTo(p.X + Math.cos(an) * r2, p.Y + Math.sin(an) * r2) : g.moveTo(p.X + Math.cos(an) * r2, p.Y + Math.sin(an) * r2); } g.closePath(); g.fill(); g.shadowBlur = 0; });
+    SKY.raf = requestAnimationFrame(frame);
+  };
+  SKY.raf = requestAnimationFrame(frame);
+  const tip = $('#skytip');
+  const pick = e => { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = null, bd = 26; SKY.pts.forEach(p => { const d = Math.hypot(p.X - x, p.Y - y); if (d < bd) { bd = d; best = p; } }); return best; };
+  cv.onpointermove = cv.onclick = e => { const p = pick(e); SKY.hover = p; if (!p) { tip.classList.remove('on'); return; } const j = p.j; tip.innerHTML = `<b style="color:${p.c}">${DOWL[dowN(j.date)]}, ${pd(j.date).getDate()}.${pd(j.date).getMonth() + 1}.</b><span>${MOOD[(j.rating || 3) - 1][1]} · Tageswert ${Math.round((j.score || 0) * 100)}</span><span>${j.done || 0} erledigt · ${j.focus || 0} Min. Fokus</span>${j.note ? `<i>„${esc(j.note)}“</i>` : ''}`;
+    tip.style.left = Math.min(p.X + 14, cv.clientWidth - 220) + 'px'; tip.style.top = Math.max(6, p.Y - 20) + 'px'; tip.classList.add('on'); };
+  cv.onpointerleave = () => { SKY.hover = null; tip.classList.remove('on'); };
+}
+/* =====================================================================
    DASHBOARD
    ===================================================================== */
 function greet() { const h = new Date().getHours(); return h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 14 ? 'Hallo' : h < 18 ? 'Guten Nachmittag' : 'Guten Abend'; }
@@ -4288,7 +4590,7 @@ V.dashboard = () => {
     <div class="s6"><div class="sub" style="margin-bottom:6px">Gewohnheits-Quote %</div>${chart((w, h) => lineChart(w, h, { series: [{ v: d14.map(d => { const x = A.habitDay(d); return x == null ? null : Math.round(x * 100); }), c: '#3dffa8', fill: true }], labels: d14.map(d => pd(d).getDate()), min: 0, max: 100 }), 150)}</div></div>
     <div class="kpis" style="margin-top:12px"><div class="kpi"><span>Erledigt diese Woche</span><b>${S.tasks.filter(x => x.done && x.doneAt >= weekStart(t)).length}</b></div><div class="kpi"><span>Offene Aufgaben</span><b>${A.openTasks().length}</b></div><div class="kpi"><span>Lernen · 7 T.</span><b>${sum(range(7, i => A.studyMin(addD(t, -i))))}<em> Min.</em></b></div><div class="kpi"><span>Gewohnh. · 7 T.</span><b>${A.habitPct(7) == null ? '—' : pct(A.habitPct(7)) + ' %'}</b></div></div>`, { span: 's7', acc: 'var(--c)' });
 
-  return `<div class="grid">${installHint()}${quickBar()}${nowCard()}${hero}${readyPanel('s12', 2)}${missionPanel()}${recapPanel()}${kinetPanel()}${liveCockpitPanel()}${linksPanel()}${agenda}${tasks}${habits}${insights}${deadlines}${goals}${fit}${fin}${proj}${prod}${schoolMini()}</div>`;
+  return `<div class="grid">${installHint()}${quickBar()}${nowCard()}${topStrip()}${nightCard()}${hero}${readyPanel('s12', 2)}${missionPanel()}${recapPanel()}${kinetPanel()}${liveCockpitPanel()}${linksPanel()}${agenda}${tasks}${habits}${insights}${deadlines}${goals}${fit}${fin}${proj}${prod}${schoolMini()}</div>`;
 };
 function schoolMini() {
   const t = today(), ex = S.exams.filter(e => e.date >= t).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
@@ -4302,7 +4604,7 @@ ACT.goTasks = () => { SUB.daily = 'tasks'; ACT.go({ v: 'daily' }); };
 /* =====================================================================
    DAILY LIFE & PRODUCTIVITY
    ===================================================================== */
-V.daily = () => seg('daily', [['today', 'Heute'], ['week', 'Smart-Woche'], ['calendar', 'Kalender'], ['tasks', 'To-dos'], ['notes', 'Notizen'], ['routines', 'Routinen']]) + (({ today: dailyToday, week: smartWeek, calendar: dailyCal, tasks: dailyTasks, notes: dailyNotes, routines: dailyRoutines })[SUB.daily] || dailyToday)();
+V.daily = () => seg('daily', [['today', 'Heute'], ['week', 'Smart-Woche'], ['stars', 'Sternenhimmel'], ['calendar', 'Kalender'], ['tasks', 'To-dos'], ['notes', 'Notizen'], ['routines', 'Routinen']]) + (({ today: dailyToday, week: smartWeek, stars: starSky, calendar: dailyCal, tasks: dailyTasks, notes: dailyNotes, routines: dailyRoutines })[SUB.daily] || dailyToday)();
 
 function dailyToday() {
   const t = today(), od = A.overdue(), dt = A.dueToday(), done = S.tasks.filter(x => x.doneAt === t);
