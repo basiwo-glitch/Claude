@@ -97,3 +97,12 @@ def test_notes_tools_only_with_token(monkeypatch):
     monkeypatch.setenv("LIFEOS_INTERNAL_TOKEN", "x" * 48)
     names = {t.name for t in mcp_live._tools()}
     assert {"lifeos_notes", "lifeos_note_pages"} <= names
+
+
+def test_write_tools_registered_and_marked(monkeypatch):
+    from app.api import mcp_live
+    monkeypatch.setenv("LIFEOS_INTERNAL_TOKEN", "x" * 48)
+    tools = {t.name: t for t in mcp_live._tools()}
+    for n in ("lifeos_add_exam", "lifeos_add_homework", "lifeos_add_grade", "lifeos_add_flashcards", "lifeos_complete_task"):
+        assert n in tools and tools[n].spec()["annotations"]["readOnlyHint"] is False
+    assert tools["lifeos_notes"].spec()["annotations"]["readOnlyHint"] is True
