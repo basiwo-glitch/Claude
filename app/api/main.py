@@ -661,3 +661,9 @@ def run_selftest_ep(user=Depends(require_auth)):
 async def _unhandled(request: Request, exc: Exception):
     log.exception("unhandled API error on %s", request.url.path)
     return JSONResponse({"detail": f"interner Fehler: {type(exc).__name__}"}, status_code=500)
+
+
+# ---------------------------------------------------------------------------- LIFE//OS live connector
+from app.api.mcp_live import router as _lifeos_router  # noqa: E402
+
+app.include_router(_lifeos_router)

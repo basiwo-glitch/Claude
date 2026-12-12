@@ -1,0 +1,53 @@
+"""LIFE//OS live connector: protocol handling and the trader_live_status tool."""
+import json
+
+from app.lifeos_mcp import Tool, handle, handle_body
+
+
+def _tools():
+    return [Tool("t", "T", "test", lambda a: {"ok": True, "n": 1})]
+
+
+def test_initialize_and_list():
+    r = handle({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}, _tools())
+    assert r["result"]["protocolVersion"] == "2025-06-18"
+    assert "tools" in r["result"]["capabilities"]
+    r = handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, _tools())
+    assert r["result"]["tools"][0]["annotations"]["readOnlyHint"] is True
+
+
+def test_notification_gets_202():
+    assert handle_body({"jsonrpc": "2.0", "method": "notifications/initialized"}, _tools()) == (202, None)
+
+
+def test_call_and_errors():
+    r = handle({"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "t"}}, _tools())
+    assert r["result"]["structuredContent"] == {"ok": True, "n": 1}
+    assert json.loads(r["result"]["content"][0]["text"])["n"] == 1
+    r = handle({"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "nope"}}, _tools())
+    assert r["error"]["code"] == -32602
+    bad = [Tool("b", "B", "boom", lambda a: 1 / 0)]
+    r = handle({"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "b"}}, bad)
+    assert r["result"]["isError"] is True
+    assert handle({"jsonrpc": "2.0", "id": 6, "method": "foo"}, _tools())["error"]["code"] == -32601
+
+
+def test_endpoint_requires_token(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app.api.main import app
+    c = TestClient(app)
+    init = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}}
+    assert c.post("/mcp/whatever", json=init).status_code == 404          # disabled without token
+    monkeypatch.setenv("LIFEOS_MCP_TOKEN", "x" * 30)
+    assert c.post("/mcp/wrong-token-wrong-token-xx", json=init).status_code == 404
+    r = c.post("/mcp/" + "x" * 30, json=init)
+    assert r.status_code == 200 and r.json()["result"]["serverInfo"]["name"] == "lifeos-live"
+    r = c.post("/mcp/" + "x" * 30, json={"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                                          "params": {"name": "trader_live_status", "arguments": {}}})
+    res = r.json()["result"]
+    assert res["isError"] is False, res
+    data = res["structuredContent"]
+    assert data["paper_only"] is True and data["live_trading"] is False
+    assert data["accounts"][0]["main"] is True
+    assert "equity" in data["accounts"][0] and isinstance(data["equity_curve"], list)
