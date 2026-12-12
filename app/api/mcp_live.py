@@ -96,19 +96,101 @@ def trader_live(_args: dict | None = None) -> dict:
     })
 
 
-def quoten_live(_args: dict | None = None) -> dict:
-    """Optional: pass through the JSON status of another local service (e.g. Quotenradar).
+_QR_COOKIE: dict = {"v": None}
 
-    QUOTEN_STATUS_URL=http://127.0.0.1:PORT/... (+ optional QUOTEN_STATUS_USER / QUOTEN_STATUS_PASSWORD)."""
+
+def _qr_password() -> str:
+    import base64
+
+    b64 = os.getenv("QUOTEN_PASSWORD_B64", "")
+    try:
+        return base64.b64decode(b64).decode() if b64 else ""
+    except Exception:
+        return ""
+
+
+def _qr_get(path: str):
+    """GET a Quotenradar API path on localhost, logging in with the site password when needed."""
     import requests
 
-    url = os.getenv("QUOTEN_STATUS_URL")
-    auth = (os.getenv("QUOTEN_STATUS_USER", ""), os.getenv("QUOTEN_STATUS_PASSWORD", "")) \
-        if os.getenv("QUOTEN_STATUS_PASSWORD") else None
-    r = requests.get(url, auth=auth, timeout=8)
-    r.raise_for_status()
-    data = r.json()
-    return {"source": "Quotenradar", "data": data}
+    base = (os.getenv("QUOTEN_URL") or "http://127.0.0.1:8095").rstrip("/")
+    for attempt in range(2):
+        headers = {"Cookie": f"qr={_QR_COOKIE['v']}"} if _QR_COOKIE["v"] else {}
+        r = requests.get(base + path, headers=headers, timeout=10)
+        if r.status_code == 401 and attempt == 0:
+            pw = _qr_password()
+            if not pw:
+                raise RuntimeError("Quotenradar verlangt ein Passwort, QUOTEN_PASSWORD_B64 fehlt")
+            lr = requests.post(base + "/login", data={"pw": pw}, allow_redirects=False, timeout=10)
+            m = None
+            for c in lr.headers.get("Set-Cookie", "").split(","):
+                c = c.strip()
+                if c.startswith("qr="):
+                    m = c[3:].split(";", 1)[0]
+            if lr.status_code != 303 or not m:
+                raise RuntimeError("Anmeldung bei Quotenradar fehlgeschlagen (Passwort geändert?)")
+            _QR_COOKIE["v"] = m
+            continue
+        r.raise_for_status()
+        return r.json()
+    raise RuntimeError("Quotenradar nicht erreichbar")
+
+
+def _pct(a, b):
+    return round(a / b * 100, 1) if b else None
+
+
+def quoten_live(_args: dict | None = None) -> dict:
+    """Live status of Quotenradar (read-only): balance sheet, tips of the day, best upcoming tips."""
+    import time as _t
+
+    st = _qr_get("/api/stats")
+    d = _qr_get("/api/data")
+    now = _t.time()
+    tot = st.get("total") or {}
+    picks = st.get("picks") or {}
+    book = {k: {"name": v.get("name"), "n": v.get("n"), "won": v.get("won"), "hit_pct": _pct(v.get("won", 0), v.get("n", 0)),
+                "expected_pct": _pct(v.get("expected", 0), v.get("n", 0)), "profit_eur": v.get("profit"), "open": v.get("open")}
+            for k, v in picks.items() if isinstance(v, dict) and k in ("safe", "value", "kombi")}
+    games = d.get("games") or []
+    up = [g for g in games if (g.get("t") or 0) > now]
+    flat = [(t, g) for g in up for t in g.get("tips", [])]
+    value = [(t, g) for t, g in flat if t.get("ev") is not None and not t.get("chk") and t["ev"] >= 0.02]
+    top = sorted(flat, key=lambda x: -x[0].get("p", 0))[:8]
+
+    def tipv(t, g):
+        return {"label": t.get("label"), "game": f'{g.get("home")} – {g.get("away")}', "league": g.get("league"),
+                "sport": g.get("sportName"), "t": g.get("t"), "p": t.get("p"), "price": t.get("price"), "book": t.get("book"),
+                "ev": t.get("ev")}
+
+    today = d.get("today") or {}
+    tp = []
+    for p in today.get("picks") or []:
+        if p.get("pf") == "kombi":
+            tp.append({"pf": "kombi", "label": "Kombi aus den Top 3", "p": p.get("p"), "price": p.get("price"),
+                       "status": p.get("status"), "legs": len(p.get("legs") or [])})
+        else:
+            tp.append({"pf": p.get("pf"), "label": p.get("label"), "game": f'{p.get("home")} – {p.get("away")}',
+                       "league": p.get("league"), "t": p.get("t"), "p": p.get("p"), "price": p.get("price"),
+                       "book": p.get("book"), "status": p.get("status"), "result": p.get("result")})
+    return {
+        "source": "Quotenradar", "generated": d.get("generated"), "next_update": d.get("next"),
+        "loading": bool(d.get("loading")), "notes": d.get("notes") or [],
+        "games_upcoming": len(up), "sports": sorted({g.get("sportName") for g in up if g.get("sportName")}),
+        "balance": {"n": tot.get("n", 0), "won": tot.get("won", 0), "hit_pct": _pct(tot.get("won", 0), tot.get("n", 0)),
+                    "expected_pct": _pct(tot.get("expected", 0), tot.get("n", 0)), "open": st.get("open", 0),
+                    "profit_1eur_units": tot.get("profit"), "priced": tot.get("priced")},
+        "virtual_book": book,
+        "virtual_book_total_eur": round(sum((v.get("profit_eur") or 0) for v in book.values()), 2),
+        "versus": st.get("versus"),
+        "sports_balance": [{"name": x.get("name"), "n": x.get("n"), "hit_pct": _pct(x.get("won", 0), x.get("n", 0))}
+                           for x in st.get("sports") or [] if x.get("n")],
+        "today": {"day": today.get("day"), "picks": tp},
+        "value_tips_now": len(value),
+        "top_tips": [tipv(t, g) for t, g in top],
+        "best_value": [tipv(t, g) for t, g in sorted(value, key=lambda x: -x[0]["ev"])[:5]],
+        "recent": [{k: x.get(k) for k in ("label", "home", "away", "status", "result", "p")} for x in (st.get("recent") or [])[:8]],
+    }
 
 
 def _tools() -> list[Tool]:
@@ -116,10 +198,11 @@ def _tools() -> list[Tool]:
                   "Live-Stand des Paper-Trading-Systems (nur virtuelles Geld): Kontostände aller Paper-Konten, "
                   "Tages- und Gesamtergebnis, Drawdown, offene Positionen, letzte Trades, Equity-Verlauf der "
                   "letzten 30 Tage und Systemzustand. Nur lesend.", trader_live)]
-    if os.getenv("QUOTEN_STATUS_URL"):
+    if os.getenv("QUOTEN_URL"):
         tools.append(Tool("quoten_live_status", "Quotenradar – Live-Stand",
-                          "Aktueller Stand der Sportwetten-Seite Quotenradar (Bilanz, offene Tipps). Nur lesend.",
-                          quoten_live))
+                          "Live-Stand der eigenen Sport-Prognose-Seite Quotenradar: Bilanz und Trefferquote aller "
+                          "ausgewerteten Tipps, virtuelles Buch der Tipps des Tages, heutige Tipps mit Status, "
+                          "wahrscheinlichste und lohnende kommende Tipps. Nur lesend.", quoten_live))
     return tools
 
 
