@@ -268,7 +268,8 @@ main{padding:calc(10px + var(--st)) 14px calc(96px + var(--sb))}
 .ttcol.on>b{color:var(--g)}
 .ttl{display:grid;gap:2px;text-align:left;padding:8px 10px;border-radius:4px;border:1px solid var(--line);border-left:3px solid var(--acc);background:rgba(4,9,13,.6);cursor:pointer;transition:.15s}
 .ttl:hover{border-color:var(--line2)}
-.ttl span{font-size:11px;color:var(--mute)}.ttl strong{font-weight:500;font-size:14px}.ttl em{font-style:normal;font-size:11.5px;color:var(--mute)}
+.ttl span{font-size:11px;color:var(--mute)}.ttl strong{font-weight:500;font-size:14px;overflow-wrap:anywhere;hyphens:auto}.ttl em{font-style:normal;font-size:11.5px;color:var(--mute)}
+.wkb{font-style:normal;font-size:10px;padding:0 5px;border-radius:3px;border:1px solid var(--line2);color:var(--c);margin-left:4px}
 .ttl.now{box-shadow:0 0 16px color-mix(in srgb,var(--acc) 40%,transparent);background:color-mix(in srgb,var(--acc) 10%,rgba(4,9,13,.6))}
 .setrow{display:grid;grid-template-columns:18px minmax(0,2.2fr) minmax(0,1fr) minmax(0,1fr) 36px;gap:6px;align-items:center;margin-bottom:6px}
 .setrow input,.setrow select{padding:8px;font-size:16px}
@@ -334,6 +335,8 @@ details summary::before{content:"▸ ";color:var(--c)}details[open] summary::bef
 @media (max-width:700px){.heroin{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:900px){.aipanel{min-height:calc(100vh - 220px)}.chat{max-height:none}}
 @media (max-width:700px){.cal button span{font-size:12.5px}.setrow{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 34px}.setrow>span{display:none}.kpi b{font-size:19px}}
+.wkseg button{flex:1 1 0;padding:8px 4px}
+@media (max-width:700px){.ttph{flex-wrap:wrap}.ttph h3{flex:1 0 100%;margin-bottom:2px}}
 </style>
 <style>
 /* =================== FANCY LAYER =================== */
@@ -481,10 +484,10 @@ a.si{text-decoration:none}
 .livedot.on{background:var(--g);box-shadow:0 0 10px var(--g);animation:lpulse 1.8s ease-in-out infinite}
 .livedot.stale{background:var(--o)}
 @keyframes lpulse{50%{box-shadow:0 0 2px var(--g);opacity:.6}}
-.livekpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.livekpis>div{display:grid;gap:2px}
+.livekpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px 14px}
+.livekpis>div{display:grid;gap:2px;min-width:0}
 .livekpis span{font-size:12px;color:var(--dim);display:flex;gap:6px;align-items:center}
-.livekpis b{font:500 clamp(17px,2.4vw,24px) var(--fm);white-space:nowrap}
+.livekpis b{font:500 clamp(18px,2vw,23px) var(--fm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .livekpis em{font:normal 11.5px var(--fm)}
 .livekpis .tag{font-size:9.5px;padding:0 4px}
 .livebox{border:1px dashed var(--line2);border-radius:10px;padding:14px;background:rgba(4,9,13,.5)}
@@ -495,7 +498,7 @@ a.si{text-decoration:none}
 .cmd code{flex:1;min-width:0;font:12px var(--fm);color:var(--g);overflow-wrap:anywhere}
 .livewarn{padding:8px 12px;border:1px solid rgba(255,181,71,.45);border-radius:6px;color:var(--o);font-size:13px;margin-bottom:8px}
 .spinning{display:inline-grid;animation:rot 1s linear infinite}
-@media (max-width:700px){.livekpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 <script>
 {
@@ -557,6 +560,21 @@ function blank() {
 }
 let S = blank();
 function normalize(o) { const b = blank(); KEYS.forEach(k => { if (o && o[k] != null) b[k] = o[k]; }); b.meta = Object.assign(blank().meta, o && o.meta || {}); return b; }
+
+/* ---------- Schulwochen (A/B/C/D), Stundenraster, Ferien ---------- */
+const rotLetters = () => (S.meta.rot && S.meta.rot.anchor && S.meta.rot.letters) || '';
+function weekLetter(d) {
+  const L = rotLetters(); if (!L) return '';
+  const n = Math.floor(diffD(weekStart(S.meta.rot.anchor), weekStart(d)) / 7);
+  return L[((n % L.length) + L.length) % L.length];
+}
+const holidayOn = d => (S.meta.holidays || []).find(h => d >= h.from && d <= (h.to || h.from));
+const periodTimes = p => { const r = (S.meta.periods || {})[p]; return r && r[0] && r[1] ? r : null; };
+function lessonsOn(d, opts = {}) {
+  const dn = dowN(d); if (dn > 5 || (!opts.ignoreHoliday && holidayOn(d))) return [];
+  const w = opts.week != null ? opts.week : weekLetter(d);
+  return S.timetable.filter(l => +l.day === dn && (!l.wk || !w || l.wk === w)).sort((a, b) => (a.start || '').localeCompare(b.start || '') || (+a.p || 0) - (+b.p || 0));
+}
 
 /* ---------- storage: localStorage cache + cloud db (per-user, private) ---------- */
 const LS = 'lifeos.v1';
@@ -711,7 +729,7 @@ function fieldHTML(f, v) {
   else inp = `<input id="${id}" name="${f.k}" type="${f.t || 'text'}" value="${esc(val)}" placeholder="${esc(f.ph || '')}" ${f.step ? `step="${f.step}"` : ''} ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''} ${f.t === 'number' ? 'inputmode="decimal"' : ''} autocomplete="off">`;
   return `<label class="f ${f.w ? 'w' : ''}" for="${id}">${esc(f.l)}${f.req ? ' *' : ''}${inp}</label>`;
 }
-function form({ title, fields, data = {}, onSave, onDelete, saveLabel = 'Speichern', note = '' }) {
+function form({ title, fields, data = {}, onSave, onDelete, validate, saveLabel = 'Speichern', note = '' }) {
   openSheet(`<form id="frm" novalidate><h2><span>${esc(title)}</span><button type="button" class="xbtn" data-act="closeSheet" aria-label="Schließen">${ic('x')}</button></h2>
     ${note ? `<p class="sub" style="margin:-8px 0 14px">${note}</p>` : ''}
     <div class="fgrid">${fields.map(f => fieldHTML(f, data[f.k])).join('')}</div>
@@ -727,6 +745,7 @@ function form({ title, fields, data = {}, onSave, onDelete, saveLabel = 'Speiche
           if (f.req && (v === '' || v == null || (f.t === 'number' && isNaN(v)))) { el.focus(); el.style.borderColor = 'var(--r)'; return; }
           out[f.k] = v;
         }
+        const bad = validate && validate(out); if (bad) { toast(bad); return; }
         closeSheet();
         onSave(out);
         render();
@@ -928,7 +947,7 @@ const A = {
   agenda(d = today()) {
     const items = [];
     S.events.filter(e => e.date === d).forEach(e => items.push({ time: e.time || '', end: e.end, t: e.title, m: e.loc || 'Termin', c: AREAS[e.area]?.[1] || '#28e0ff', act: 'editEvent', id: e.id }));
-    if (dowN(d) < 5) S.timetable.filter(l => +l.day === dowN(d)).forEach(l => { const s = byId('subjects', l.sid); items.push({ time: l.start, end: l.end, t: s ? s.name : 'Unterricht', m: [l.room, s && s.teacher].filter(Boolean).join(' · ') || 'Unterricht', c: s?.color || '#5b8cff', act: 'editLesson', id: l.id }); });
+    lessonsOn(d).forEach(l => { const s = byId('subjects', l.sid); items.push({ time: l.start, end: l.end, t: s ? s.name : 'Unterricht', m: [l.room, s && s.teacher].filter(Boolean).join(' · ') || 'Unterricht', c: s?.color || '#5b8cff', act: 'editLesson', id: l.id }); });
     S.tasks.filter(x => x.due === d && x.time && !x.done).forEach(x => items.push({ time: x.time, t: x.title, m: 'Aufgabe · ' + PRI[x.pri || 2], c: AREAS[x.area]?.[1] || '#28e0ff', act: 'editTask', id: x.id }));
     return items.sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
   },
@@ -942,7 +961,9 @@ const A = {
     const ac = A.acwr(); if (ac && ac > 1.5) out.push(['r', 'Belastungsspitze im Training', `Akut-chronisch-Verhältnis liegt bei ${de(ac, 2)}. Über 1,5 steigt das Verletzungsrisiko – plane einen leichteren Tag.`, 'fitness']);
     const bt = A.budgetTotal(), sp = A.spent(); if (bt && sp > bt * .9) out.push(['r', 'Budget fast aufgebraucht', `${money(sp, 0)} von ${money(bt, 0)} diesen Monat ausgegeben.`, 'finance']);
     Object.entries(S.budget).forEach(([c, lim]) => { const s = sum(A.monthTx().filter(x => x.type === 'out' && x.cat === c).map(x => +x.amt)); if (lim && s > lim) out.push(['o', `${catL(c)} über Budget`, `${money(s, 0)} ausgegeben statt ${money(lim, 0)} geplant.`, 'finance']); });
-    S.projects.filter(p => p.status === 'active').forEach(p => { const st = S.tasks.filter(x => x.pid === p.id && x.done && x.doneAt > addD(t, -14)).length; const ms = (p.ms || []).filter(m => m.done && m.doneAt > addD(t, -14)).length; if (!st && !ms) out.push(['p', `${p.name} stockt`, 'Seit 14 Tagen keine Aufgabe oder kein Meilenstein erledigt. Definiere einen nächsten Schritt.', 'projects']); });
+    { const stale = S.projects.filter(p => p.status === 'active' && diffD(p.created || p.start || S.meta.created || t, t) >= 14 && !S.tasks.some(x => x.pid === p.id && x.done && x.doneAt > addD(t, -14)) && !(p.ms || []).some(m => m.done && m.doneAt > addD(t, -14)));
+      if (stale.length === 1) out.push(['p', `${stale[0].name} stockt`, 'Seit 14 Tagen keine Aufgabe oder kein Meilenstein erledigt. Definiere einen nächsten Schritt.', 'projects']);
+      else if (stale.length > 1) out.push(['p', `${stale.length} Projekte ohne Fortschritt`, `${stale.map(p => p.name).join(', ')}: seit 14 Tagen nichts erledigt. Leg für jedes einen nächsten Schritt fest.`, 'projects']); }
     const sl = S.habits.find(h => h.kind === 'num' && /sleep|schlaf/i.test(h.name)); if (sl) { const v = range(7, i => (S.hlog[addD(t, -i)] || {})[sl.id]).filter(x => x != null && x !== ''); if (v.length >= 3 && avg(v.map(Number)) < (+sl.goal || 8) - .5) out.push(['c', 'Schlaf unter Ziel', `7-Tage-Schnitt ${de(avg(v.map(Number)))} h statt ${de(sl.goal)} h. Regeneration und Fokus leiden.`, 'habits']); }
     if (!out.length) out.push(['g', 'Alle Systeme im grünen Bereich', 'Nichts überfällig, nichts aus der Spur. Nimm dir die wichtigste Aufgabe vor und geh tief rein.', 'daily']);
     return out.slice(0, 6);
@@ -1660,7 +1681,7 @@ function schOverview() {
   const t = today(), ex = S.exams.filter(e => e.date >= t).sort((a, b) => a.date.localeCompare(b.date));
   const hw = S.tasks.filter(x => !x.done && x.area === 'school').sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
   const d14 = range(14, i => addD(t, i - 13)), ga = A.gradeAvg();
-  const lessons = dowN(t) < 5 ? S.timetable.filter(l => +l.day === dowN(t)).sort((a, b) => a.start.localeCompare(b.start)) : [];
+  const lessons = lessonsOn(t), wl = weekLetter(t), hol = holidayOn(t);
   return `<div class="grid">
   <section class="panel s12" style="--acc:var(--b)"><div class="kpis">
     <div class="kpi"><span>Notenschnitt</span><b style="color:${ga == null ? 'var(--mute)' : gradeCol(ga)}">${fmtGrade(ga)}<em> ${S.meta.scale === 'grades' ? '(1–6)' : 'Pkt. (0–15)'}</em></b></div>
@@ -1668,7 +1689,7 @@ function schOverview() {
     <div class="kpi"><span>Offene Hausaufgaben</span><b>${hw.length}</b></div>
     <div class="kpi"><span>Lernzeit · 7 Tage</span><b>${sum(range(7, i => A.studyMin(addD(t, -i))))}<em> Min.</em></b></div>
     <div class="kpi"><span>Ø Prüfungsvorbereitung</span><b>${ex.length ? pct(avg(ex.map(A.examPrep))) + ' %' : '—'}</b></div></div></section>
-  ${panel('Unterricht heute', lessons.length ? timeline(lessons.map(l => ({ time: l.start, end: l.end, t: subj(l.sid).name, m: l.room || '', c: subj(l.sid).color, act: 'editLesson', id: l.id }))) : '<div class="empty">Heute kein Unterricht.</div>', { span: 's4', acc: 'var(--b)', more: ['Woche', 'timetable'], moreAct: 'schTab' })}
+  ${panel('Unterricht heute' + (wl ? ' · Woche ' + wl : ''), lessons.length ? timeline(lessons.map(l => ({ time: l.start, end: l.end, t: subj(l.sid).name, m: [l.p ? l.p + '. Std.' : '', l.room || ''].filter(Boolean).join(' · '), c: subj(l.sid).color, act: 'editLesson', id: l.id }))) : `<div class="empty">${hol ? esc(hol.name || 'Ferien') + ' – kein Unterricht.' : 'Heute kein Unterricht.'}</div>`, { span: 's4', acc: 'var(--b)', more: ['Woche', 'timetable'], moreAct: 'schTab' })}
   ${panel('Anstehende Prüfungen', ex.length ? ex.slice(0, 5).map(e => examRow(e)).join('') : '<div class="empty">Keine Prüfungen geplant.</div>', { span: 's4', acc: 'var(--o)', more: ['Lernpläne', 'exams'], moreAct: 'schTab' })}
   ${panel('Hausaufgaben', hw.length ? `<div class="list">${hw.slice(0, 6).map(x => taskRow(x)).join('')}</div>` : '<div class="empty">Alle Hausaufgaben erledigt.</div>', { span: 's4', acc: 'var(--r)', more: ['Alle', 'homework'], moreAct: 'schTab' })}
   ${panel('Schnitt pro Fach', subjectBars(), { span: 's6', acc: 'var(--g)', more: ['Noten', 'grades'], moreAct: 'schTab' })}
@@ -1686,22 +1707,55 @@ function examRow(e) {
 }
 
 function schTimetable() {
-  const t = today(), td = dowN(t), n = nowHM();
-  const hasSat = S.timetable.some(l => +l.day === 5);
-  const days = hasSat ? 6 : 5;
-  return `<section class="panel" style="--acc:var(--b)"><div class="ph"><h3>Wochenplan</h3><button class="btn sm" data-act="newSubject">${ic('plus')}Fach</button><button class="btn sm pri" data-act="newLesson">${ic('plus')}Stunde</button></div>
-  <div class="scroll"><div class="tt" style="grid-template-columns:repeat(${days},minmax(130px,1fr))">${range(days, d => `<div class="ttcol ${d === td ? 'on' : ''}"><b>${DOW[d]}</b>${S.timetable.filter(l => +l.day === d).sort((a, b) => a.start.localeCompare(b.start)).map(l => { const s = subj(l.sid), now = d === td && l.start <= n && l.end > n; return `<button class="ttl ${now ? 'now' : ''}" style="--acc:${s.color}" data-act="editLesson" data-id="${l.id}"><span class="mono">${esc(l.start)}–${esc(l.end)}</span><strong>${esc(s.name)}</strong><em>${esc(l.room || '')}</em></button>`; }).join('') || '<div class="empty" style="padding:10px 0">Frei</div>'}</div>`).join('')}</div></div>
+  const t = today(), td = dowN(t), n = nowHM(), L = rotLetters(), cur = weekLetter(t);
+  const sel = L ? (SUB.ttw && L.includes(SUB.ttw) ? SUB.ttw : cur) : '';
+  const off = L ? (L.indexOf(sel) - L.indexOf(cur) + L.length) % L.length : 0;
+  const ws = addD(weekStart(t), 7 * off), isCur = off === 0;
+  const hasSat = S.timetable.some(l => +l.day === 5), days = hasSat ? 6 : 5;
+  const cell = d => { const dd = addD(ws, d), hol = holidayOn(dd), ls = lessonsOn(dd, { week: sel, ignoreHoliday: true });
+    return `<div class="ttcol ${isCur && d === td ? 'on' : ''}"><b>${DOW[d]} <span class="muted" style="letter-spacing:0">${pd(dd).getDate()}.${pd(dd).getMonth() + 1}.</span></b>${hol ? `<div class="tag" style="margin:0 4px 4px;color:var(--o);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(hol.name || 'Ferien')}</div>` : ''}${ls.map(l => { const s = subj(l.sid), now = isCur && d === td && !hol && l.start <= n && l.end > n;
+      return `<button class="ttl ${now ? 'now' : ''}" style="--acc:${s.color};${hol ? 'opacity:.45' : ''}" data-act="editLesson" data-id="${l.id}"><span class="mono">${l.p ? l.p + '. · ' : ''}${esc(l.start)}–${esc(l.end)}${l.wk ? ` <i class="wkb">${esc(l.wk)}</i>` : ''}</span><strong>${esc(s.name)}</strong><em>${esc([l.room, s.teacher].filter(Boolean).join(' · '))}</em></button>`; }).join('') || '<div class="empty" style="padding:10px 0">Frei</div>'}</div>`; };
+  return `<section class="panel" style="--acc:var(--b)"><div class="ph ttph"><h3>${L ? `Woche ${esc(sel)} <span class="muted" style="font-weight:400;letter-spacing:0;text-transform:none">${isCur ? '· diese Woche' : '· ab ' + fmtD(ws)}</span>` : 'Wochenplan'}</h3><button class="btn sm" data-act="ttSettings">${ic('clock')}Zeiten &amp; Wochen</button><button class="btn sm" data-act="newSubject">${ic('plus')}Fach</button><button class="btn sm pri" data-act="newLesson">${ic('plus')}Stunde</button></div>
+  ${L ? `<div class="seg wkseg" role="tablist" style="margin:0 0 12px">${[...L].map(x => `<button role="tab" class="${x === sel ? 'on' : ''}" data-act="ttWeek" data-v="${x}">Woche ${x}${x === cur ? ' •' : ''}</button>`).join('')}</div>` : ''}
+  <div class="scroll"><div class="tt" style="grid-template-columns:repeat(${days},minmax(130px,1fr))">${range(days, cell).join('')}</div></div>
   <div class="sub" style="margin-top:12px">Fächer: ${S.subjects.map(s => `<button class="tag" style="color:${s.color};background:none;cursor:pointer;margin:2px" data-act="editSubject" data-id="${s.id}">${esc(s.name)}</button>`).join(' ') || 'noch keine'}</div></section>`;
 }
+const parsePer = raw => { const m = String(raw || '').trim().match(/^(\d{1,2})[:.](\d{2})\s*(?:-|–|—|bis)\s*(\d{1,2})[:.](\d{2})$/); return m && +m[1] < 24 && +m[3] < 24 ? [`${pad(m[1])}:${m[2]}`, `${pad(m[3])}:${m[4]}`] : null; };
+const fmtPer = p => { const r = periodTimes(p); return r ? `${p}. Stunde · ${r[0]}–${r[1]}` : `${p}. Stunde`; };
 function lessonForm(l = {}) {
   if (!S.subjects.length) { subjectForm(); toast('Lege zuerst ein Fach an'); return; }
+  const L = rotLetters(), per = Object.keys(S.meta.periods || {}).map(Number).filter(periodTimes).sort((a, b) => a - b);
   form({
-    title: l.id ? 'Stunde bearbeiten' : 'Neue Stunde', data: Object.assign({ day: dowN(today()) < 5 ? dowN(today()) : 0, start: '08:00', end: '08:45' }, l),
-    fields: [{ k: 'sid', l: 'Fach', t: 'select', o: subjOpts(false), w: 1 }, { k: 'day', l: 'Tag', t: 'select', o: DOWL.slice(0, 6).map((d, i) => [i, d]) }, { k: 'room', l: 'Raum' }, { k: 'start', l: 'Beginn', t: 'time', req: 1 }, { k: 'end', l: 'Ende', t: 'time', req: 1 }],
-    onSave: v => { v.day = +v.day; upsert('timetable', Object.assign(l.id ? { id: l.id } : {}, v)); },
+    title: l.id ? 'Stunde bearbeiten' : 'Neue Stunde', data: Object.assign({ day: dowN(today()) < 5 ? dowN(today()) : 0, start: '08:00', end: '08:45', p: '', wk: '' }, l),
+    fields: [{ k: 'sid', l: 'Fach', t: 'select', o: subjOpts(false), w: 1 }, { k: 'day', l: 'Tag', t: 'select', o: DOWL.slice(0, 6).map((d, i) => [i, d]) },
+      ...(per.length ? [{ k: 'p', l: 'Stunde', t: 'select', o: [['', 'Eigene Uhrzeit'], ...per.map(p => [p, fmtPer(p)])] }] : []),
+      ...(L ? [{ k: 'wk', l: 'Woche', t: 'select', o: [['', 'Jede Woche'], ...[...L].map(x => [x, 'Nur Woche ' + x])] }] : []),
+      { k: 'room', l: 'Raum' }, { k: 'start', l: 'Beginn (bei eigener Uhrzeit)', t: 'time', req: 1 }, { k: 'end', l: 'Ende', t: 'time', req: 1 }],
+    onSave: v => { v.day = +v.day; v.p = v.p ? +v.p : ''; const r = v.p && periodTimes(v.p); if (r) { v.start = r[0]; v.end = r[1]; } upsert('timetable', Object.assign(l.id ? { id: l.id } : {}, v)); },
     onDelete: l.id ? () => remove('timetable', l.id, 'Stunde') : null,
   });
 }
+function ttSettings() {
+  const P = S.meta.periods || {}, L = rotLetters(), cur = weekLetter(today());
+  const pv = p => { const r = P[p]; return r && r[0] ? `${r[0]}–${r[1]}` : ''; };
+  form({
+    title: 'Stundenzeiten & Wochen', data: Object.assign({ letters: L, cur: cur || 'A' }, ...range(10, i => ({ ['p' + (i + 1)]: pv(i + 1) }))),
+    fields: [{ k: 'letters', l: 'Wochenwechsel', t: 'select', o: [['', 'Kein Wechsel'], ['AB', 'A/B-Wochen'], ['ABC', 'A/B/C-Wochen'], ['ABCD', 'A/B/C/D-Wochen']] },
+      { k: 'cur', l: 'Diese Woche ist', t: 'select', o: [...'ABCD'].map(x => [x, 'Woche ' + x]) },
+      ...range(10, i => ({ k: 'p' + (i + 1), l: `${i + 1}. Stunde (z. B. 07:45–08:45)`, ph: 'leer = keine' }))],
+    validate: v => { const bad = range(10, i => i + 1).filter(p => String(v['p' + p] || '').trim() && !parsePer(v['p' + p])); return bad.length ? `Format bei Stunde ${bad.join(', ')} nicht erkannt – z. B. 07:45–08:45` : ''; },
+    onSave: v => {
+      const per = {};
+      range(10, i => { const r = parsePer(v['p' + (i + 1)]); if (r) per[i + 1] = r; });
+      S.meta.periods = per;
+      if (v.letters) { const idx = Math.max(0, v.letters.indexOf(v.cur)); S.meta.rot = { letters: v.letters, anchor: addD(weekStart(today()), -7 * idx) }; } else S.meta.rot = null;
+      S.timetable.forEach(l => { const r = l.p && per[l.p]; if (r) { l.start = r[0]; l.end = r[1]; } });
+      save('meta', 'timetable'); render(); toast('Stundenzeiten gespeichert');
+    },
+  });
+}
+ACT.ttWeek = d => { SUB.ttw = d.v; render(); };
+ACT.ttSettings = () => ttSettings();
 function subjectForm(s = {}) {
   const pal = ['#5b8cff', '#3dffa8', '#28e0ff', '#a98bff', '#ffb547', '#ff5a76', '#1fd1b2', '#f17bd0'];
   form({
@@ -2635,13 +2689,31 @@ V.settings = () => {
 Object.assign(ACT, {
   setMeta: (d, el) => { let v = el.value; if (['wkTarget', 'startBal'].includes(d.k)) v = parseFloat(String(v).replace(',', '.')) || 0; S.meta[d.k] = v; save('meta'); toast('Gespeichert'); },
   exportData: async () => { const j = JSON.stringify(Object.assign({ _app: 'lifeos', _v: 1, _at: new Date().toISOString() }, S)); try { await navigator.clipboard.writeText(j); toast(`Backup kopiert (${Math.round(j.length / 1024)} KB) – füge es in Notizen oder Dateien ein`); } catch (e) { openSheet(`<h2><span>Backup</span><button class="xbtn" data-act="closeSheet" aria-label="Schließen">${ic('x')}</button></h2><p class="sub">Kopiere diesen Text und bewahre ihn sicher auf.</p><textarea rows="10" readonly>${esc(j)}</textarea>`); } },
-  importData: () => openSheet(`<h2><span>Backup importieren</span><button class="xbtn" data-act="closeSheet" aria-label="Schließen">${ic('x')}</button></h2><p class="sub">Füge ein Backup ein oder wähle eine .json/.txt-Datei. Das ersetzt alle aktuellen Daten.</p><textarea id="impt" rows="8" placeholder="{ … }"></textarea><input type="file" id="impf" accept=".json,.txt,application/json,text/plain" style="margin-top:10px"><div class="btns"><button class="btn" data-act="closeSheet">Abbrechen</button><button class="btn pri" id="impgo">Importieren</button></div>`, sh => {
+  importData: () => openSheet(`<h2><span>Backup importieren</span><button class="xbtn" data-act="closeSheet" aria-label="Schließen">${ic('x')}</button></h2><p class="sub">Füge ein Backup oder eine Import-Datei (z. B. deinen Stundenplan) ein oder wähle eine .json/.txt-Datei. Ein komplettes Backup ersetzt alle Daten; eine Import-Datei ergänzt nur ihren Teil.</p><textarea id="impt" rows="8" placeholder="{ … }"></textarea><input type="file" id="impf" accept=".json,.txt,application/json,text/plain" style="margin-top:10px"><div class="btns"><button class="btn" data-act="closeSheet">Abbrechen</button><button class="btn pri" id="impgo">Importieren</button></div>`, sh => {
     sh.querySelector('#impf').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => sh.querySelector('#impt').value = t); };
-    sh.querySelector('#impgo').onclick = () => { try { const o = JSON.parse(sh.querySelector('#impt').value); if (!o || typeof o !== 'object' || !o.meta) throw 0; S = normalize(o); S.meta.init = true; KEYS.forEach(k => store.dirty.add(k)); save(); closeSheet(); render(); toast('Backup importiert'); } catch (e) { toast('Das sieht nicht nach einem LIFE//OS-Backup aus'); } };
+    sh.querySelector('#impgo').onclick = () => { try { const o = JSON.parse(sh.querySelector('#impt').value); if (o && o._merge) { const msg = mergeImport(o); closeSheet(); render(); toast(msg); return; } if (!o || typeof o !== 'object' || !o.meta) throw 0; S = normalize(o); S.meta.init = true; KEYS.forEach(k => store.dirty.add(k)); save(); closeSheet(); render(); toast('Backup importiert'); } catch (e) { toast('Das sieht nicht nach einem LIFE//OS-Backup aus'); } };
   }),
   loadDemo: () => confirmSheet('Demo-Daten laden?', 'Das ersetzt alles Gespeicherte durch gekennzeichnete Beispieldaten. Kopiere vorher ein Backup, wenn du deine Daten behalten willst.', 'Durch Demo ersetzen', () => { const name = S.meta.name, lk = S.links; S = normalize(demoData()); S.links = lk || []; S.meta.name = name; S.meta.init = true; KEYS.forEach(k => store.dirty.add(k)); save(); render(); toast('Demo-Daten geladen'); }),
   resetAll: () => confirmSheet('Alles zurücksetzen?', 'Alle Daten in allen Modulen werden dauerhaft von diesem Gerät und aus deinem Konto gelöscht.', 'Alle Daten löschen', () => { S = blank(); KEYS.forEach(k => store.dirty.add(k)); save(); render(); onboarding(); }),
 });
+
+/* Teil-Import: ergänzt nur die mitgelieferten Bereiche (z. B. Stundenplan), alles andere bleibt. */
+function mergeImport(o) {
+  const idMap = {}, cnt = {};
+  if (Array.isArray(o.subjects)) o.subjects.forEach(x => { const ex = S.subjects.find(s => s.id === x.id || (s.name || '').toLowerCase() === (x.name || '').toLowerCase()); if (ex) { idMap[x.id] = ex.id; Object.assign(ex, x, { id: ex.id }); } else S.subjects.push(Object.assign({}, x)); });
+  const fix = it => (it.sid && idMap[it.sid] ? Object.assign({}, it, { sid: idMap[it.sid] }) : Object.assign({}, it));
+  const repl = o._replace || [];
+  KEYS.filter(k => k !== 'meta' && k !== 'subjects' && Array.isArray(o[k])).forEach(k => {
+    const items = o[k].map(fix);
+    if (repl.includes(k)) S[k] = items; else items.forEach(it => { const i = S[k].findIndex(x => x.id === it.id); if (i > -1) S[k][i] = Object.assign({}, S[k][i], it); else S[k].push(it); });
+    cnt[k] = items.length; store.dirty.add(k);
+  });
+  if (o.meta && typeof o.meta === 'object') { Object.assign(S.meta, o.meta); store.dirty.add('meta'); }
+  if (o.subjects) { cnt.subjects = o.subjects.length; store.dirty.add('subjects'); }
+  S.meta.init = true; save();
+  const L = { subjects: 'Fächer', timetable: 'Stunden', exams: 'Prüfungen', grades: 'Noten', events: 'Termine', tasks: 'Aufgaben' };
+  return (o._title || 'Import') + ': ' + (Object.entries(cnt).map(([k, n]) => `${n} ${L[k] || k}`).join(', ') || 'Einstellungen') + ' übernommen';
+}
 /* =====================================================================
    DEMO-DATEN — klar gekennzeichnete Beispieldaten, generated relative to today
    ===================================================================== */
@@ -2812,7 +2884,7 @@ function demoData() {
 /* =====================================================================
    BOOT
    ===================================================================== */
-window.__lifeos = { get S() { return S; }, ACT, SUB, A, render, today, save, flush, store, SV }; // debug handle for the console
+window.__lifeos = { get S() { return S; }, ACT, SUB, weekLetter, holidayOn, lessonsOn, A, render, today, save, flush, store, SV }; // debug handle for the console
 (() => {
   const cached = lsLoad();
   if (cached) S = normalize(cached);

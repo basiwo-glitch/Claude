@@ -167,6 +167,32 @@ def notify_settings():
             "hour": int(n.get("hour", 7) or 7), "evening": n.get("evening", True), "ehour": int(n.get("ehour", 20) or 20)}
 
 
+def week_letter(d):
+    """Schulwoche (A/B/C/D) für Datum d – läuft durchgehend ab dem Anker-Montag weiter."""
+    r = (K("meta", {}) or {}).get("rot") or {}
+    L, a = r.get("letters") or "", pdate(r.get("anchor"))
+    if not L or not a:
+        return ""
+    n = ((d - timedelta(days=d.weekday())) - (a - timedelta(days=a.weekday()))).days // 7
+    return L[n % len(L)]
+
+
+def holiday_on(d):
+    ds = d.isoformat()
+    for h in (K("meta", {}) or {}).get("holidays") or []:
+        if h.get("from") and h["from"] <= ds <= (h.get("to") or h["from"]):
+            return h
+    return None
+
+
+def lessons_on(d):
+    if d.weekday() > 5 or holiday_on(d):
+        return []
+    w = week_letter(d)
+    ls = [l for l in K("timetable", []) if int(l.get("day", -1)) == d.weekday() and (not l.get("wk") or not w or l.get("wk") == w)]
+    return sorted(ls, key=lambda l: l.get("start") or "")
+
+
 def day_items(d):
     """Was an Tag d ansteht (für Briefings und Kalender)."""
     ds = d.isoformat()
@@ -253,6 +279,17 @@ def reminders_tick(now=None):
 def briefing(d, morning=True):
     ev, tasks, exams, plans = day_items(d)
     lines = []
+    ls = lessons_on(d)
+    if ls:
+        w = week_letter(d)
+        names = []
+        for l in ls:
+            n = subj_name(l.get("sid"))
+            if n and (not names or names[-1] != n):
+                names.append(n)
+        lines.append(f'Schule{" (Woche " + w + ")" if w else ""}: {ls[0].get("start")}–{ls[-1].get("end")} · ' + ", ".join(names))
+    elif holiday_on(d) and d.weekday() < 5:
+        lines.append(f'{holiday_on(d).get("name") or "Ferien"} – kein Unterricht')
     for e in sorted(ev, key=lambda x: x.get("time") or "00:00"):
         lines.append(f'{e.get("time") or "ganztägig"} · {e.get("title")}' + (f' ({e["loc"]})' if e.get("loc") else ""))
     for x in exams:
@@ -415,8 +452,12 @@ def overview():
                   for x in K("exams", []) if pdate(x.get("date")) and pdate(x["date"]) >= today],
         "grades": {"scale": "Punkte 0-15" if scale == "points" else "Noten 1-6",
                    "by_subject": [{"subject": s.get("name"), "avg": avg(s.get("id")), "target": s.get("target")} for s in K("subjects", [])]},
-        "timetable": [{"day": ["Mo", "Di", "Mi", "Do", "Fr", "Sa"][int(l.get("day", 0))], "start": l.get("start"), "end": l.get("end"),
-                       "subject": subs.get(l.get("sid"), {}).get("name"), "room": l.get("room")} for l in K("timetable", [])],
+        "school_week_now": week_letter(today) or None,
+        "holiday_now": (holiday_on(today) or {}).get("name"),
+        "timetable_today": [{"start": l.get("start"), "end": l.get("end"), "subject": subs.get(l.get("sid"), {}).get("name"), "room": l.get("room")}
+                            for l in lessons_on(today)],
+        "timetable": [{"day": ["Mo", "Di", "Mi", "Do", "Fr", "Sa"][int(l.get("day", 0))], "period": l.get("p") or None, "start": l.get("start"), "end": l.get("end"),
+                       "week": l.get("wk") or "jede", "subject": subs.get(l.get("sid"), {}).get("name"), "room": l.get("room")} for l in K("timetable", [])],
         "training_plans": [{"name": p.get("name"), "day": p.get("day"), "type": p.get("type"), "min": p.get("dur")} for p in K("plans", [])],
         "workouts_14d": [{"date": w.get("date"), "name": w.get("name"), "type": w.get("type"), "min": w.get("dur"), "rpe": w.get("rpe")}
                          for w in K("workouts", []) if pdate(w.get("date")) and (today - pdate(w["date"])).days <= 14],
