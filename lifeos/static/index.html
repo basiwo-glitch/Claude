@@ -1061,6 +1061,61 @@ html.redalert #app{animation:rshake .45s cubic-bezier(.36,.07,.19,.97) 2}
 .dots{display:inline-flex;gap:4px}.dots i{width:7px;height:7px;border-radius:50%;background:#a98bff;animation:blink .9s ease-in-out infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 .siri-how{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.siri-how summary{cursor:pointer;color:var(--dim);font-weight:600}
 .siri-how ol{margin:10px 0;padding-left:20px;display:grid;gap:6px;color:var(--dim);font-size:14px}.siri-how b{color:var(--ink)}
+
+/* ---- Fokus-Sounds ---- */
+.feq .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px;margin-right:6px}.feq .eq i{width:3px;height:14px;border-radius:2px;background:var(--g);transform-origin:bottom;transform:scaleY(.15);transition:transform .08s linear;box-shadow:0 0 6px var(--g)}
+.fsnd{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,16px) scale(.96);opacity:0;pointer-events:none;transition:.35s cubic-bezier(.2,.9,.3,1.2);background:rgba(8,14,24,.88);border:1px solid rgba(61,255,168,.35);border-radius:18px;padding:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 40px rgba(61,255,168,.15);z-index:6;width:min(420px,92vw)}
+.fsnd.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.fsnd-k{display:flex;flex-wrap:wrap;gap:6px}.fsnd-k button{flex:1 1 auto;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--dim);border-radius:12px;padding:9px 10px;font:600 13px var(--fb);cursor:pointer;transition:.2s}
+.fsnd-k button.on{color:#04110a;background:var(--g);border-color:var(--g);box-shadow:0 0 18px rgba(61,255,168,.5)}
+.fsnd label{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--dim);font-size:12px}.fsnd input[type=range]{flex:1;accent-color:var(--g)}
+/* ---- Smart-Woche ---- */
+.swlegend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:2px 0 10px;font-size:12px;color:var(--dim)}.swlegend span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:5px;box-shadow:0 0 8px var(--c)}
+.swscroll{overflow-x:auto;margin:0 -4px;padding:0 4px 4px;-webkit-overflow-scrolling:touch}
+.swgrid{display:grid;grid-template-columns:34px repeat(7,minmax(92px,1fr));gap:6px;min-width:700px;position:relative}
+.swhours{position:relative;margin-top:30px;height:780px}.swhours span{position:absolute;right:4px;transform:translateY(-50%);font:500 10px var(--fm);color:var(--mute)}
+.swcol{min-width:0}.swday{display:flex;align-items:baseline;gap:5px;height:24px;margin-bottom:6px;font-size:13px}.swday em{font-style:normal;color:var(--mute);font-size:11px}.swday i{margin-left:auto;font:700 10px var(--fm);color:var(--c);border:1px solid currentColor;border-radius:6px;padding:0 4px;font-style:normal}
+.swcol.today .swday{color:var(--c)}.swcol.today .swbody{border-color:rgba(40,224,255,.45);box-shadow:inset 0 0 30px rgba(40,224,255,.06)}
+.swbody{position:relative;height:780px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01));overflow:hidden}
+.swline{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.05)}
+.swb{position:absolute;left:3px;right:3px;border-radius:7px;padding:2px 5px;overflow:hidden;background:color-mix(in srgb,var(--c) 18%,transparent);border-left:3px solid var(--c);font-size:10.5px;line-height:1.25;min-height:13px;cursor:default}
+.swb span{font:600 9.5px var(--fm);color:var(--c);display:block}.swb b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swb.k-school{opacity:.75}.swb[data-act]{cursor:pointer}
+.swb.k-plan{background:linear-gradient(135deg,rgba(255,138,61,.32),rgba(255,138,61,.12));box-shadow:0 0 14px rgba(255,138,61,.25),inset 0 0 0 1px rgba(255,138,61,.4);padding-right:22px}
+.swck{position:absolute;right:2px;top:2px;width:18px;height:18px;border-radius:6px;border:1px solid rgba(255,138,61,.6);background:rgba(0,0,0,.25);color:var(--o);display:grid;place-items:center;padding:0;cursor:pointer}.swck svg{width:12px;height:12px}
+.swnow{position:absolute;left:0;right:0;height:2px;background:var(--c);box-shadow:0 0 10px var(--c);z-index:2}.swnow::before{content:'';position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.swover{margin-top:12px;padding:10px 12px;border:1px dashed rgba(255,138,61,.45);border-radius:12px;font-size:13px}.swover .chip{margin:3px 2px}
+.swtag{color:var(--o)!important;display:inline-flex;align-items:center;gap:3px}.swtag svg{width:12px;height:12px}
+.linkbtn{background:none;border:0;padding:0;color:var(--c);font:inherit;text-decoration:underline dotted;cursor:pointer}
+.swgo{position:relative;overflow:hidden}.swgo::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-100%);animation:swsh 3.2s ease-in-out infinite}
+@keyframes swsh{60%,100%{transform:translateX(100%)}}
+/* Einplan-Animation: Scanner fährt über die Woche, Blöcke fallen wie Tetris und rasten mit Blitz ein */
+html:not(.mo-off) .swgrid.fresh::after{content:'';position:absolute;top:30px;bottom:0;left:40px;width:60px;background:linear-gradient(90deg,transparent,rgba(255,138,61,.35),transparent);filter:blur(4px);animation:swscan .9s cubic-bezier(.6,0,.4,1) both;pointer-events:none}
+@keyframes swscan{from{transform:translateX(-60px);opacity:1}to{transform:translateX(660px);opacity:0}}
+html:not(.mo-off) .swgrid.fresh .swb.k-plan{animation:swdrop .62s cubic-bezier(.3,1.5,.5,1) both,swlock .7s ease-out both;animation-delay:calc(.25s + var(--n) * .09s),calc(.82s + var(--n) * .09s)}
+@keyframes swdrop{0%{transform:translateY(-420px) scaleY(1.6);opacity:0;filter:brightness(2.5)}55%{opacity:1}80%{transform:translateY(4px) scaleY(.85)}100%{transform:none;opacity:1}}
+@keyframes swlock{0%{box-shadow:0 0 0 0 rgba(255,138,61,.9),0 0 40px rgba(255,200,120,.9);filter:brightness(2)}100%{box-shadow:0 0 14px rgba(255,138,61,.25),inset 0 0 0 1px rgba(255,138,61,.4);filter:none}}
+html:not(.mo-off) .swgrid.fresh .swcol{animation:swcol .5s ease-out both;animation-delay:calc(var(--di) * .05s)}
+@keyframes swcol{from{opacity:.3;transform:translateY(8px)}}
+/* ---- Schnelleingabe ---- */
+.qkp{padding:12px 14px!important}.qk{display:flex;align-items:center;gap:10px;position:relative;border:1px solid var(--line);border-radius:14px;padding:4px 4px 4px 12px;background:rgba(0,0,0,.25);transition:border-color .25s,box-shadow .25s}
+.qk:focus-within{border-color:rgba(40,224,255,.6);box-shadow:0 0 0 3px rgba(40,224,255,.12),0 0 30px rgba(40,224,255,.15)}
+.qk::before{content:'';position:absolute;inset:-1px;border-radius:15px;padding:1px;background:conic-gradient(from var(--qa,0deg),transparent 0 70%,var(--c) 85%,var(--p) 95%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s;pointer-events:none}
+html:not(.mo-off) .qk:focus-within::before{opacity:1;animation:qkspin 2.4s linear infinite}
+@property --qa{syntax:'<angle>';inherits:false;initial-value:0deg}@keyframes qkspin{to{--qa:360deg}}
+.qk-ic{color:var(--c);display:grid}.qk-ic svg{width:18px;height:18px}
+.qk input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:500 16px var(--fb);padding:9px 0}
+.qk .btn{padding:9px 12px}.qk .btn[disabled]{opacity:.35}
+.qk.shake{animation:qksh .4s}@keyframes qksh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.qk-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:28px;margin-top:9px}
+.qk-hint{font-size:12px;color:var(--mute)}.qk-warn{font-size:12.5px;color:var(--o)}
+.qkc{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:rgba(255,255,255,.05);animation:qkin .35s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i) * .05s)}
+.qkc.k{color:#03101a;background:var(--c);border-color:var(--c);box-shadow:0 0 14px rgba(40,224,255,.45)}.qkc.k i{display:grid}.qkc.k svg{width:13px;height:13px}
+.qkc.sub{border-color:var(--sc);color:var(--sc);box-shadow:inset 0 0 12px color-mix(in srgb,var(--sc) 25%,transparent)}
+.qkc.d,.qkc.tm{font-family:var(--fm);font-size:11.5px;color:var(--c)}.qkc.ti{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qk-ent{margin-left:auto;font:600 11px var(--fm);color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+@keyframes qkin{from{opacity:0;transform:translateY(6px) scale(.7);filter:blur(3px)}}
+html.mo-off .qkc{animation:none}
 </style>
 <script>
 {
@@ -1669,7 +1724,7 @@ Object.assign(ACT, {
 function taskRow(t, { showDue = true } = {}) {
   const p = t.pid && byId('projects', t.pid), s = t.sid && byId('subjects', t.sid);
   const od = !t.done && t.due && t.due < today();
-  return `<div class="row ${t.done ? 'done' : ''} pri${t.pri || 2}" style="padding-left:10px">${ckBtn(t.done, 'task', t.id)}<div class="main" data-act="editTask" data-id="${t.id}"><div class="t">${esc(t.title)}</div><div class="m">${showDue && t.due ? `<span class="${od ? 'dn' : ''}">${relDay(t.due)}${t.time ? ' · ' + esc(t.time) : ''}</span>` : ''}${p ? `<span style="color:${p.color || 'var(--p)'}">${esc(p.name)}</span>` : ''}${s ? `<span style="color:${s.color}">${esc(s.name)}</span>` : ''}${!p && !s ? `<span style="color:${AREAS[t.area]?.[1]}">${AREAS[t.area]?.[0] || ''}</span>` : ''}${t.rep ? '<span>↻</span>' : ''}${t.est ? `<span>${t.est} Min.</span>` : ''}</div></div>${t.kind === 'study' && !t.done ? `<button class="ibtn fplay" data-act="focusTask" data-id="${t.id}" aria-label="Fokus-Modus starten">${ic('play')}</button>` : ''}</div>`;
+  return `<div class="row ${t.done ? 'done' : ''} pri${t.pri || 2}" style="padding-left:10px">${ckBtn(t.done, 'task', t.id)}<div class="main" data-act="editTask" data-id="${t.id}"><div class="t">${esc(t.title)}</div><div class="m">${showDue && t.due ? `<span class="${od ? 'dn' : ''}">${relDay(t.due)}${t.time ? ' · ' + esc(t.time) : ''}</span>` : ''}${!t.done && !t.time && t.plan && t.plan.d ? `<span class="swtag">${ic('spark')}${t.plan.d === today() ? 'heute' : DOW[dowN(t.plan.d)]} ${esc(t.plan.t)}</span>` : ''}${p ? `<span style="color:${p.color || 'var(--p)'}">${esc(p.name)}</span>` : ''}${s ? `<span style="color:${s.color}">${esc(s.name)}</span>` : ''}${!p && !s ? `<span style="color:${AREAS[t.area]?.[1]}">${AREAS[t.area]?.[0] || ''}</span>` : ''}${t.rep ? '<span>↻</span>' : ''}${t.est ? `<span>${t.est} Min.</span>` : ''}</div></div>${t.kind === 'study' && !t.done ? `<button class="ibtn fplay" data-act="focusTask" data-id="${t.id}" aria-label="Fokus-Modus starten">${ic('play')}</button>` : ''}</div>`;
 }
 function timeline(items, empty = 'Nichts geplant') {
   if (!items.length) return `<div class="empty">${empty}</div>`;
@@ -2629,7 +2684,8 @@ const FX = (() => {
     root = document.createElement('div'); root.id = 'focus'; root.className = 'focus';
     root.innerHTML = `<canvas id="fweb"></canvas>
       <div class="fhead"><div class="fsub" id="fsub"></div><div class="ftime num" id="fclock">00:00</div><div class="fmeta" id="fmeta"></div></div>
-      <div class="fbar"><button class="btn" id="fnotes" hidden>${ic('note')}Mitschriften</button><button class="btn" id="fpause">${ic('pause')}Pause</button><button class="btn danger" id="fstop">Beenden</button></div>
+      <div class="fsnd" id="fsnd"><div class="fsnd-k">${SND.KINDS.map(([k, n]) => `<button data-snd="${k}">${n}</button>`).join('')}</div><label>Lautstärke<input type="range" min="0" max="1" step="0.05" id="fvol"></label></div>
+      <div class="fbar"><button class="btn feq" id="fsound"><span class="eq">${range(5, () => '<i></i>').join('')}</span><b id="fsndn">Sound</b></button><button class="btn" id="fnotes" hidden>${ic('note')}Mitschriften</button><button class="btn" id="fpause">${ic('pause')}Pause</button><button class="btn danger" id="fstop">Beenden</button></div>
       <div class="fdrawer" id="fdrawer"><div class="fdh"><b>Mitschriften</b><button class="xbtn" id="fdx" aria-label="Schließen">${ic('x')}</button></div><div class="fdl" id="fdl"></div></div>
       <div class="fcard" id="fcard" hidden></div>`;
     document.body.appendChild(root);
@@ -2637,6 +2693,11 @@ const FX = (() => {
     root.querySelector('#fpause').onclick = togglePause;
     root.querySelector('#fstop').onclick = askStop;
     root.querySelector('#fnotes').onclick = () => root.querySelector('#fdrawer').classList.toggle('on');
+    const sndUI = () => { root.querySelectorAll('[data-snd]').forEach(b => b.classList.toggle('on', b.dataset.snd === SND.cur)); root.querySelector('#fsndn').textContent = SND.cur === 'off' ? 'Sound' : (SND.KINDS.find(k => k[0] === SND.cur) || [])[1]; root.querySelector('#fvol').value = SND.vol; };
+    root.querySelector('#fsound').onclick = () => { const p = root.querySelector('#fsnd'), fb = root.querySelector('.fbar').getBoundingClientRect(); p.style.bottom = (innerHeight - fb.top + 12) + 'px'; p.classList.toggle('on'); sndUI(); };
+    root.querySelectorAll('[data-snd]').forEach(b => b.onclick = () => { SND.set(b.dataset.snd); sndUI(); clearTimeout(root._sndT); root._sndT = setTimeout(() => root.querySelector('#fsnd').classList.remove('on'), 1400); });
+    root.querySelector('#fvol').oninput = e => SND.setVol(+e.target.value);
+    root._sndUI = sndUI;
     root.querySelector('#fdx').onclick = () => root.querySelector('#fdrawer').classList.remove('on');
     document.addEventListener('visibilitychange', () => { if (!document.hidden && root && root.classList.contains('on')) lock(); });
   }
@@ -2654,9 +2715,10 @@ const FX = (() => {
     nd.sort((a, b) => ((b.topic || '').toLowerCase().includes(tq) && tq ? 1 : 0) - ((a.topic || '').toLowerCase().includes(tq) && tq ? 1 : 0));
     root.querySelector('#fnotes').hidden = !nd.length; root.querySelector('#fdrawer').classList.remove('on');
     root.querySelector('#fdl').innerHTML = nd.slice(0, 24).map(docCard).join('');
+    root._sndUI && root._sndUI(); root.querySelector('#fsnd').classList.remove('on'); if (SND.cur !== 'off') SND.resume();
     syncPause(); lock(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
-  function close() { cancelAnimationFrame(raf); unlock(); if (root) root.classList.remove('on'); document.documentElement.classList.remove('focusing'); f = null; }
+  function close() { SND.stop(); cancelAnimationFrame(raf); unlock(); if (root) root.classList.remove('on'); document.documentElement.classList.remove('focusing'); f = null; }
   function syncPause() { root.classList.toggle('paused', !!f.paused); root.querySelector('#fpause').innerHTML = f.paused ? `${ic('play')}Weiter` : `${ic('pause')}Pause`; }
   function togglePause() { if (!f || phase !== 'run') return; if (f.paused) { f.pausedTotal += Date.now() - f.paused; f.paused = null; } else f.paused = Date.now(); fSet(f); focusPush(f); syncPause(); }
   function askStop() {
@@ -2728,11 +2790,13 @@ const FX = (() => {
       }
       g.stroke(); g.shadowBlur = 0;
     };
-    const glowA = phase === 'win' ? Math.max(0, 1 - Math.abs(wave - .5) * 1.4) : 0;
+    const sl = SND.level(); const eq = root.querySelectorAll('.feq .eq i'); if (eq.length) { const bd = SND.bands(5); eq.forEach((e2, k) => e2.style.transform = `scaleY(${(.15 + bd[k] * 1.1).toFixed(2)})`); }
+    const glowA = phase === 'win' ? Math.max(0, 1 - Math.abs(wave - .5) * 1.4) : sl * .55;
+    if (sl > .05 && lvl === 'full') { g.strokeStyle = `rgba(61,255,168,${sl * .35})`; g.lineWidth = 1; g.beginPath(); g.arc(G.cx, G.cy, G.R * (.18 + sl * .25), 0, 6.3); g.stroke(); }
     strokeKind(['rad', 'frame'], `rgba(150,240,230,${.42 + glowA * .5})`, 1.2, lvl === 'full' ? 4 : 0);
     strokeKind(['sp'], `rgba(61,255,168,${.62 + glowA * .38})`, 1, lvl === 'full' ? 5 + glowA * 12 : 0);
     // Tautropfen
-    if (lvl !== 'off') { for (const s of web.seg) { if (!s.dew || s.c0 + s.w > w) continue; const a = pt(s.a, G), b = pt(s.b, G), x = a[0] + (b[0] - a[0]) * s.dew[0], y = a[1] + (b[1] - a[1]) * s.dew[0], al = .25 + .55 * (.5 + .5 * Math.sin(T * 1.7 + s.dew[1])); g.fillStyle = `rgba(200,255,250,${al})`; g.fillRect(x - .9, y - .9, 1.8, 1.8); } }
+    if (lvl !== 'off') { for (const s of web.seg) { if (!s.dew || s.c0 + s.w > w) continue; const a = pt(s.a, G), b = pt(s.b, G), x = a[0] + (b[0] - a[0]) * s.dew[0], y = a[1] + (b[1] - a[1]) * s.dew[0], al = Math.min(1, .25 + .55 * (.5 + .5 * Math.sin(T * 1.7 + s.dew[1])) + sl * .6); g.fillStyle = `rgba(200,255,250,${al})`; g.fillRect(x - .9, y - .9, 1.8, 1.8); } }
     // Lichtimpulse an fertigen Speichen
     if (lvl === 'full' && phase === 'run') { const doneR = web.seg.filter(s => s.kind === 'rad' && s.c0 + s.w <= w); if (doneR.length) { const k = Math.floor(T / 1.6) % doneR.length, s = doneR[(k * 7) % doneR.length], q = (T / 1.6) % 1, a = pt(s.a, G), b = pt(s.b, G); g.fillStyle = `rgba(61,255,168,${Math.sin(q * Math.PI)})`; g.shadowColor = '#3dffa8'; g.shadowBlur = 12; g.beginPath(); g.arc(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, 2.4, 0, 6.3); g.fill(); g.shadowBlur = 0; } }
     // Siegeswelle
@@ -3810,6 +3874,186 @@ ACT.siriTry = async d => {
 };
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'siriin') { e.preventDefault(); ACT.siriTry({}); } });
 /* =====================================================================
+   FOKUS-SOUNDS: alles live per WebAudio erzeugt (keine Dateien):
+   Regen · Brown Noise · Ozean · Lo-Fi · Aus.
+   Ein Analyser liefert die Lautstärke ans Netz im Fokus-Modus
+   (Fäden leuchten im Takt, Tautropfen funkeln stärker).
+   ===================================================================== */
+const SND = (() => {
+  let ctx = null, master = null, an = null, nodes = [], cur = 'off', timers = [], data = null, vol = .55;
+  const KINDS = [['off', 'Aus'], ['rain', 'Regen'], ['brown', 'Brown Noise'], ['ocean', 'Ozean'], ['lofi', 'Lo-Fi']];
+  try { cur = localStorage.getItem('lifeos.sound') || 'off'; vol = +(localStorage.getItem('lifeos.vol') || .55); } catch (e) { }
+  function ensure() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = 0; an = ctx.createAnalyser(); an.fftSize = 256; data = new Uint8Array(an.frequencyBinCount);
+    master.connect(an); an.connect(ctx.destination);
+  }
+  function noiseBuf(type, sec = 4) {
+    const n = ctx.sampleRate * sec, b = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let last = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1;
+        if (type === 'brown') { last = (last + .02 * w) / 1.02; d[i] = last * 3.5; }
+        else if (type === 'pink') { b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759; b2 = .969 * b2 + w * .153852; b3 = .8665 * b3 + w * .3104856; b4 = .55 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .016898; d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362) * .11; b6 = w * .115926; }
+        else d[i] = w; } }
+    return b;
+  }
+  function src(buf) { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); nodes.push(s); return s; }
+  function stopAll() { timers.forEach(clearInterval); timers = []; nodes.forEach(n => { try { n.stop ? n.stop() : null; } catch (e) { } try { n.disconnect(); } catch (e) { } }); nodes = []; }
+  function build(kind) {
+    stopAll(); if (kind === 'off') return;
+    const out = ctx.createGain(); out.connect(master); nodes.push(out);
+    if (kind === 'brown') { const s = src(noiseBuf('brown')), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; s.connect(lp); lp.connect(out); out.gain.value = .9; nodes.push(lp); }
+    if (kind === 'rain') {
+      const s = src(noiseBuf('pink')), bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = .5; const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 400;
+      s.connect(hp); hp.connect(bp); bp.connect(out); out.gain.value = .75; nodes.push(bp, hp);
+      const drops = ctx.createGain(); drops.gain.value = .5; drops.connect(master); nodes.push(drops); const wb = noiseBuf('white', 1);
+      timers.push(setInterval(() => { if (!ctx) return; for (let k = 0; k < 3; k++) { const t = ctx.currentTime + Math.random() * .2, b = ctx.createBufferSource(); b.buffer = wb; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3000 + Math.random() * 4000; f.Q.value = 8; const e = ctx.createGain(); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.25 * Math.random(), t + .002); e.gain.exponentialRampToValueAtTime(.0001, t + .05); b.connect(f); f.connect(e); e.connect(drops); b.start(t, Math.random() * .9, .06); } }, 120));
+    }
+    if (kind === 'ocean') {
+      const s = src(noiseBuf('brown', 6)), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600; const sw = ctx.createGain(); sw.gain.value = .5;
+      const lfo = ctx.createOscillator(); lfo.frequency.value = .085; const lg = ctx.createGain(); lg.gain.value = .45; lfo.connect(lg); lg.connect(sw.gain); lfo.start();
+      const lfo2 = ctx.createOscillator(); lfo2.frequency.value = .085; const lg2 = ctx.createGain(); lg2.gain.value = 500; lfo2.connect(lg2); lg2.connect(lp.frequency); lfo2.start();
+      s.connect(lp); lp.connect(sw); sw.connect(out); out.gain.value = 1.1; nodes.push(lp, sw, lfo, lg, lfo2, lg2);
+    }
+    if (kind === 'lofi') {
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.Q.value = .7; lp.connect(out); out.gain.value = .55; nodes.push(lp);
+      const vib = ctx.createOscillator(); vib.frequency.value = .3; const vg = ctx.createGain(); vg.gain.value = 3; vib.connect(vg); vib.start(); nodes.push(vib, vg);
+      const chords = [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [55, 59, 62, 65]], mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+      let ci = 0; const play = () => {
+        if (!ctx) return; const t = ctx.currentTime + .05, ch = chords[ci++ % chords.length];
+        ch.forEach((m, k) => { const o = ctx.createOscillator(); o.type = k % 2 ? 'triangle' : 'sine'; o.frequency.value = mtof(m); vg.connect(o.detune); const e = ctx.createGain(); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(.11, t + .9); e.gain.linearRampToValueAtTime(.08, t + 3.2); e.gain.linearRampToValueAtTime(0, t + 4.3); o.connect(e); e.connect(lp); o.start(t); o.stop(t + 4.4); });
+        const b = ctx.createOscillator(); b.type = 'sine'; b.frequency.value = mtof(ch[0] - 12); const be = ctx.createGain(); be.gain.setValueAtTime(0, t); be.gain.linearRampToValueAtTime(.16, t + .1); be.gain.exponentialRampToValueAtTime(.001, t + 2); b.connect(be); be.connect(lp); b.start(t); b.stop(t + 2.1);
+      };
+      play(); timers.push(setInterval(play, 4000));
+      const crack = ctx.createGain(); crack.gain.value = .18; crack.connect(master); nodes.push(crack); const wb = noiseBuf('white', 1), hum = src(noiseBuf('pink', 2)), hf = ctx.createBiquadFilter(); hf.type = 'lowpass'; hf.frequency.value = 300; const hg = ctx.createGain(); hg.gain.value = .08; hum.connect(hf); hf.connect(hg); hg.connect(master); nodes.push(hf, hg);
+      timers.push(setInterval(() => { if (!ctx || Math.random() > .55) return; const t = ctx.currentTime, b = ctx.createBufferSource(); b.buffer = wb; const e = ctx.createGain(); e.gain.setValueAtTime(.6 * Math.random(), t); e.gain.exponentialRampToValueAtTime(.001, t + .015); b.connect(e); e.connect(crack); b.start(t, Math.random() * .9, .02); }, 90));
+    }
+  }
+  function set(kind) {
+    cur = kind; try { localStorage.setItem('lifeos.sound', kind); } catch (e) { }
+    if (kind === 'off') { if (ctx) { master.gain.setTargetAtTime(0, ctx.currentTime, .3); setTimeout(() => cur === 'off' && stopAll(), 1200); } return; }
+    ensure(); if (!ctx) return; build(kind); master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(0, ctx.currentTime); master.gain.linearRampToValueAtTime(vol, ctx.currentTime + 1.5);
+  }
+  function setVol(v) { vol = v; try { localStorage.setItem('lifeos.vol', v); } catch (e) { } if (ctx && cur !== 'off') master.gain.setTargetAtTime(v, ctx.currentTime, .1); }
+  function level() { if (!an || cur === 'off') return 0; an.getByteFrequencyData(data); let s = 0; for (let i = 2; i < 40; i++) s += data[i]; return Math.min(1, s / (38 * 160)); }
+  function bands(n = 12) { if (!an || cur === 'off') return range(n, () => 0); an.getByteFrequencyData(data); return range(n, i => data[2 + i * 4] / 255); }
+  function stop() { if (ctx && cur !== 'off') { master.gain.setTargetAtTime(0, ctx.currentTime, .25); setTimeout(stopAll, 1000); } }
+  return { KINDS, set, setVol, level, bands, stop, get cur() { return cur; }, get vol() { return vol; }, resume: () => { if (cur !== 'off') set(cur); } };
+})();
+/* =====================================================================
+   (1) SMART-WOCHE: plant offene Aufgaben automatisch in freie Lücken
+       (um Unterricht, Termine, Lernplan, Training). Blöcke fallen wie
+       Tetris in die Tage und rasten mit Lichtblitz ein. Push zur Zeit.
+   (2) SCHNELLEINGABE: Satz tippen → Fach/Datum/Uhrzeit werden live als
+       Chips erkannt → Enter → Eintrag fliegt als Lichtstrahl ins Modul.
+   ===================================================================== */
+const SWK = { from: '07:00', to: '21:30', gap: 10, cap: () => +(S.meta.swCap || 120) };
+function weekBusy(d, skipId) {
+  const out = [], push = (s, e, k, title, c, id) => { if (s != null && e > s) out.push({ s, e, k, title, c, id }); };
+  lessonsOn(d).forEach(l => push(hm2m(l.start), hm2m(l.end), 'school', subj(l.sid).name, subj(l.sid).color, l.id));
+  S.events.filter(e => e.date === d && e.time).forEach(e => push(hm2m(e.time), e.end ? hm2m(e.end) : hm2m(e.time) + 60, 'event', e.title, '#28e0ff', e.id));
+  S.tasks.filter(t => !t.done && t.due === d && t.time && t.id !== skipId).forEach(t => push(hm2m(t.time), hm2m(t.time) + (+t.est || 30), t.kind === 'study' ? 'study' : 'timed', t.title, t.kind === 'study' ? '#a98bff' : '#ffb547', t.id));
+  S.tasks.filter(t => !t.done && t.plan && t.plan.d === d && t.id !== skipId).forEach(t => push(hm2m(t.plan.t), hm2m(t.plan.t) + (+t.est || 30), 'plan', t.title, '#ff8a3d', t.id));
+  S.plans.filter(p => p.day === DOW[dowN(d)]).forEach(p => { const st = hm2m(S.meta.trainAt || '18:00'); push(st, st + (+p.dur || 75), 'train', p.name, '#3dffa8', p.id); });
+  return out.sort((a, b) => a.s - b.s);
+}
+function freeSlot(d, dur, from) {
+  const busy = weekBusy(d), ls = lessonsOn(d), schoolEnd = ls.length ? hm2m(ls[ls.length - 1].end) + 30 : dowN(d) >= 5 ? 10 * 60 : 9 * 60;
+  let start = Math.max(hm2m(SWK.from), schoolEnd, from || 0); start = Math.ceil(start / 5) * 5;
+  for (const b of busy) { if (b.e + SWK.gap <= start) continue; if (b.s - SWK.gap >= start + dur) break; start = Math.ceil((b.e + SWK.gap) / 5) * 5; }
+  return start + dur <= hm2m(SWK.to) ? start : null;
+}
+function autoPlanWeek() {
+  const t = today(), now = hm2m(nowHM()), lim = addD(t, 6);
+  S.tasks.forEach(x => { if (x.plan && x.plan.auto) delete x.plan; });
+  const cand = S.tasks.filter(x => !x.done && x.kind !== 'study' && !x.time && x.due && x.due <= lim && !(x.plan && !x.plan.auto))
+    .sort((a, b) => a.due.localeCompare(b.due) || (+a.pri || 2) - (+b.pri || 2));
+  let placed = 0; const over = [], load = {};
+  S.tasks.forEach(x => { if (!x.done && x.plan && !x.plan.auto) load[x.plan.d] = (load[x.plan.d] || 0) + (+x.est || 30); });
+  for (const x of cand) {
+    const dur = Math.max(10, +x.est || 30), last = x.due < t ? lim : x.due; let ok = false;
+    // 1. Durchgang: Tageslimit einhalten (verteilt die Last), 2. Durchgang: Hauptsache vor der Fälligkeit
+    for (const cap of [SWK.cap(), 1e9]) {
+      for (let d = t; d <= last && !ok; d = addD(d, 1)) {
+        if ((load[d] || 0) + dur > cap) continue;
+        const st = freeSlot(d, dur, d === t ? now + 10 : 0);
+        if (st != null) { x.plan = { d, t: m2hm(st), auto: true }; load[d] = (load[d] || 0) + dur; placed++; ok = true; }
+      }
+      if (ok) break;
+    }
+    if (!ok) over.push(x);
+  }
+  save('tasks');
+  return { placed, over };
+}
+function smartWeek() {
+  const t = today(), days = range(7, i => addD(t, i)), H0 = 7 * 60, H1 = 22 * 60, span = H1 - H0, now = hm2m(nowHM());
+  const open = S.tasks.filter(x => !x.done && x.kind !== 'study' && !x.time && x.due && x.due <= addD(t, 6)), planned = open.filter(x => x.plan), unp = open.filter(x => !x.plan);
+  const pos = (s, e) => `top:${((s - H0) / span * 100).toFixed(2)}%;height:${Math.max(1.6, (e - s) / span * 100).toFixed(2)}%`;
+  const fresh = SUB.swFresh; SUB.swFresh = 0;
+  let n = 0;
+  return `<div class="grid"><section class="panel s12 swp" style="--acc:var(--o)"><div class="ph"><h3>Smart-Woche</h3><span class="sub" style="margin-right:auto">${planned.length} eingeplant${unp.length ? ` · <b style="color:var(--o)">${unp.length} offen</b>` : ''}</span><button class="btn sm" data-act="swClear">Leeren</button><button class="btn pri swgo" data-act="swPlan">${ic('spark')}Auto-Planen</button></div>
+  <div class="swlegend"><span style="--c:#5b8cff">Unterricht</span><span style="--c:#28e0ff">Termin</span><span style="--c:#a98bff">Lernplan</span><span style="--c:#3dffa8">Training</span><span style="--c:#ffb547">Aufgabe mit Uhrzeit</span><span style="--c:#ff8a3d">automatisch geplant</span></div>
+  <div class="swscroll"><div class="swgrid ${fresh ? 'fresh' : ''}"><div class="swhours">${range(16, i => `<span style="top:${(i * 60 / span * 100).toFixed(2)}%">${pad(7 + i)}</span>`).join('')}</div>
+  ${days.map((d, di) => { const bl = weekBusy(d); return `<div class="swcol ${d === t ? 'today' : ''}" style="--di:${di}"><b class="swday">${DOW[dowN(d)]} <em>${pd(d).getDate()}.${pd(d).getMonth() + 1}.</em>${weekLetter(d) && dowN(d) < 5 ? `<i>${weekLetter(d)}</i>` : ''}</b><div class="swbody">${range(15, i => `<i class="swline" style="top:${((i + 1) * 60 / span * 100).toFixed(2)}%"></i>`).join('')}
+    ${bl.filter(b => b.e > H0 && b.s < H1).map(b => { const T = b.k === 'plan' || b.k === 'timed' || b.k === 'study' ? S.tasks.find(x => x.id === b.id) : null; return `<div class="swb k-${b.k}" style="${pos(Math.max(H0, b.s), Math.min(H1, b.e))};--c:${b.c};--n:${b.k === 'plan' ? n++ : 0}" ${T ? `data-act="editTask" data-id="${T.id}"` : ''}><span>${m2hm(b.s)}</span><b>${esc(b.title)}</b>${b.k === 'plan' ? `<button class="swck" data-act="swDone" data-id="${b.id}" aria-label="Erledigt">${ic('check')}</button>` : ''}</div>`; }).join('')}
+    ${d === t && now > H0 && now < H1 ? `<i class="swnow" style="top:${((now - H0) / span * 100).toFixed(2)}%"></i>` : ''}</div></div>`; }).join('')}</div></div>
+  ${unp.length ? `<div class="swover"><b>Noch kein Platz gefunden:</b> ${unp.map(x => `<button class="chip" data-act="editTask" data-id="${x.id}">${esc(x.title)} · ${relDay(x.due)}</button>`).join(' ')}<span class="sub"> – Dauer kürzen, Fälligkeit verschieben oder Uhrzeit von Hand setzen.</span></div>` : ''}
+  <p class="sub" style="margin:10px 0 0">Plant Aufgaben ohne Uhrzeit, die in den nächsten 7 Tagen fällig sind, vor ihre Fälligkeit (Dauer = „Dauer (Min.)“ der Aufgabe, sonst 30 Min.), zwischen ${SWK.from} und ${SWK.to}, frühestens 30 Min. nach Schulschluss. Zur geplanten Zeit kommt ein Push. Pro Tag höchstens <button class="linkbtn" data-act="swTrain">${SWK.cap()} Min.</button> (nur wenn sonst etwas zu spät wäre, mehr). Trainingstage aus deinen Plänen gelten ab <button class="linkbtn" data-act="swTrain">${S.meta.trainAt || '18:00'} Uhr</button> als belegt.</p></section></div>`;
+}
+Object.assign(ACT, {
+  swPlan: () => { const r = autoPlanWeek(); SUB.swFresh = 1; render(); const g = $('.swgrid'); g && g.scrollIntoView({ block: 'nearest' }); setTimeout(() => toast(r.placed ? `${r.placed} Aufgaben eingeplant${r.over.length ? ` · ${r.over.length} ohne Platz` : ''}` : r.over.length ? 'Kein freier Platz gefunden' : 'Keine offenen Aufgaben mit Fälligkeit'), 900); },
+  swTrain: () => form({ title: 'Smart-Woche einstellen', fields: [{ k: 'swCap', l: 'Max. Minuten pro Tag', t: 'number', min: 15 }, { k: 'trainAt', l: 'Training beginnt um', t: 'time' }], data: { swCap: SWK.cap(), trainAt: S.meta.trainAt || '18:00' }, onSave: v => { S.meta.trainAt = v.trainAt || '18:00'; S.meta.swCap = Math.max(15, +v.swCap || 120); save('meta'); render(); } }),
+  swClear: () => { S.tasks.forEach(x => { if (x.plan && x.plan.auto) delete x.plan; }); save('tasks'); render(); },
+  swDone: (d, el, e) => { e && e.stopPropagation && e.stopPropagation(); const r = el && el.getBoundingClientRect(); if (r) document.dispatchEvent(new CustomEvent('lifeos:poi', { detail: { x: r.left + 10, y: r.top + 10 } })); toggleTask(d.id); },
+});
+
+/* ---------------- Schnelleingabe ---------------- */
+const QK = { t: null, last: '', res: null, busy: false };
+const QK_ICON = { homework: 'book', task: 'check', event: 'cal', grade: 'trend', exam: 'flag' }, QK_LBL = { homework: 'Hausaufgabe', task: 'Aufgabe', event: 'Termin', grade: 'Note', exam: 'Klausur' }, QK_MOD = { homework: 'school', task: 'daily', event: 'daily', grade: 'school', exam: 'school' };
+function quickBar(span = 's12') {
+  if (!SV.on) return '';
+  return `<section class="panel ${span} qkp"><div class="qk"><span class="qk-ic">${ic('spark')}</span><input id="qkin" autocomplete="off" enterkeyhint="send" placeholder="Schnell eintragen … z. B. „Hausaufgabe Mathe AB 3 bis Donnerstag“"><button class="btn pri" id="qkgo" data-act="qkAdd" disabled>${ic('plus')}</button></div><div class="qk-chips" id="qkchips"><span class="qk-hint">Hausaufgabe · Aufgabe · Termin · Note · Klausur – mit Fach, Datum und Uhrzeit im Satz.</span></div></section>`;
+}
+function qkChips(r) {
+  const el = $('#qkchips'), go = $('#qkgo'); if (!el) return;
+  if (!r) { el.innerHTML = '<span class="qk-hint">Hausaufgabe · Aufgabe · Termin · Note · Klausur – mit Fach, Datum und Uhrzeit im Satz.</span>'; go && (go.disabled = true); return; }
+  if (!r.ok) { el.innerHTML = `<span class="qk-warn">${esc(r.error || 'Nicht verstanden')}</span>`; go && (go.disabled = true); return; }
+  const it = r.item, s = it.subject ? S.subjects.find(x => x.name === it.subject) : null, d = it.due || it.date;
+  const chips = [[`<i>${ic(QK_ICON[r.kind] || 'check')}</i>${QK_LBL[r.kind]}`, 'k'], s ? [esc(s.name), 'sub', s.color] : null, it.title && r.kind !== 'exam' ? [esc(it.title), 'ti'] : r.kind === 'exam' && it.topics && it.topics.length ? [esc(it.topics.join(', ')), 'ti'] : null,
+    d ? [`${DOW[dowN(d)]}, ${pd(d).getDate()}.${pd(d).getMonth() + 1}.${d === today() ? ' · heute' : d === addD(today(), 1) ? ' · morgen' : ''}`, 'd'] : null, it.time ? [it.time + ' Uhr', 'tm'] : null, r.kind === 'grade' ? [`${it.value} Punkte`, 'tm'] : null].filter(Boolean);
+  el.innerHTML = chips.map(([h, k, c], i) => `<span class="qkc ${k}" style="--i:${i};${c ? '--sc:' + c : ''}">${h}</span>`).join('') + '<span class="qk-ent">↵ Enter</span>';
+  go && (go.disabled = false);
+}
+async function qkParse(commit) {
+  const inp = $('#qkin'); if (!inp) return; const text = inp.value.trim();
+  if (!text) { QK.res = null; qkChips(null); return; }
+  try { const r = await svFetch('api/parse', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, commit: !!commit }) }); const j = await r.json(); if (!commit) { if ($('#qkin') && $('#qkin').value.trim() === text) { QK.res = j; qkChips(j); } } return j; } catch (e) { qkChips({ ok: false, error: 'Keine Verbindung zum Server' }); }
+}
+document.addEventListener('input', e => { if (e.target && e.target.id === 'qkin') { clearTimeout(QK.t); QK.t = setTimeout(() => qkParse(false), 220); } });
+document.addEventListener('keydown', e => {
+  if (e.target && e.target.id === 'qkin' && e.key === 'Enter') { e.preventDefault(); ACT.qkAdd(); }
+  if (e.key === 'n' && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '') && $('#qkin') && !document.documentElement.classList.contains('focusing')) { e.preventDefault(); $('#qkin').focus(); }
+});
+ACT.qkAdd = async () => {
+  if (QK.busy) return; const inp = $('#qkin'); if (!inp || !inp.value.trim()) return;
+  QK.busy = true; const chips = $('#qkchips'), r0 = chips.getBoundingClientRect();
+  const j = await qkParse(true); QK.busy = false;
+  if (!j || !j.ok) { qkChips(j); const q = $('.qk'); q && (q.classList.remove('shake'), void q.offsetWidth, q.classList.add('shake')); return; }
+  // Chips sammeln sich zu einem Lichtball und fliegen ins Modul
+  const cs = [...chips.querySelectorAll('.qkc')], cx = r0.left + 40, cy = r0.top + r0.height / 2;
+  cs.forEach((c, i) => { const r = c.getBoundingClientRect(); c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${cx - r.left - r.width / 2}px,${cy - r.top - r.height / 2}px) scale(.2)`, opacity: 0, filter: 'brightness(3)' }], { duration: 420, delay: i * 40, easing: 'cubic-bezier(.6,0,.4,1)', fill: 'forwards' }); });
+  const tg = navTarget(QK_MOD[j.kind] || 'daily');
+  setTimeout(() => {
+    if (tg && motionLevel() !== 'off') { const tr = tg.getBoundingClientRect(), b = document.createElement('div'); b.className = 'txbeam'; document.body.appendChild(b);
+      b.animate([{ transform: `translate(${cx}px,${cy}px) scale(1.4)` }, { transform: `translate(${tr.left + tr.width / 2}px,${tr.top + tr.height / 2}px) scale(.35)` }], { duration: 560, easing: 'cubic-bezier(.6,0,.3,1)' }).onfinish = () => { b.remove(); tg.classList.add('txhit'); setTimeout(() => tg.classList.remove('txhit'), 1100); document.dispatchEvent(new CustomEvent('lifeos:poi', { detail: { x: tr.left + tr.width / 2, y: tr.top + tr.height / 2 } })); }; }
+    inp.value = ''; QK.res = null; qkChips(null);
+    S.meta.claudeSeen = Math.max(S.meta.claudeSeen || 0, (j.saved && j.saved._at) || 0);
+    svPoll(); toast(`${QK_LBL[j.kind]} eingetragen${j.item.subject ? ' · ' + j.item.subject : ''}`);
+  }, 380);
+};
+/* =====================================================================
    DASHBOARD
    ===================================================================== */
 function greet() { const h = new Date().getHours(); return h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 14 ? 'Hallo' : h < 18 ? 'Guten Nachmittag' : 'Guten Abend'; }
@@ -3904,7 +4148,7 @@ V.dashboard = () => {
     <div class="s6"><div class="sub" style="margin-bottom:6px">Gewohnheits-Quote %</div>${chart((w, h) => lineChart(w, h, { series: [{ v: d14.map(d => { const x = A.habitDay(d); return x == null ? null : Math.round(x * 100); }), c: '#3dffa8', fill: true }], labels: d14.map(d => pd(d).getDate()), min: 0, max: 100 }), 150)}</div></div>
     <div class="kpis" style="margin-top:12px"><div class="kpi"><span>Erledigt diese Woche</span><b>${S.tasks.filter(x => x.done && x.doneAt >= weekStart(t)).length}</b></div><div class="kpi"><span>Offene Aufgaben</span><b>${A.openTasks().length}</b></div><div class="kpi"><span>Lernen · 7 T.</span><b>${sum(range(7, i => A.studyMin(addD(t, -i))))}<em> Min.</em></b></div><div class="kpi"><span>Gewohnh. · 7 T.</span><b>${A.habitPct(7) == null ? '—' : pct(A.habitPct(7)) + ' %'}</b></div></div>`, { span: 's7', acc: 'var(--c)' });
 
-  return `<div class="grid">${installHint()}${hero}${missionPanel()}${recapPanel()}${kinetPanel()}${liveCockpitPanel()}${linksPanel()}${agenda}${tasks}${habits}${insights}${deadlines}${goals}${fit}${fin}${proj}${prod}${schoolMini()}</div>`;
+  return `<div class="grid">${installHint()}${quickBar()}${hero}${missionPanel()}${recapPanel()}${kinetPanel()}${liveCockpitPanel()}${linksPanel()}${agenda}${tasks}${habits}${insights}${deadlines}${goals}${fit}${fin}${proj}${prod}${schoolMini()}</div>`;
 };
 function schoolMini() {
   const t = today(), ex = S.exams.filter(e => e.date >= t).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
@@ -3918,7 +4162,7 @@ ACT.goTasks = () => { SUB.daily = 'tasks'; ACT.go({ v: 'daily' }); };
 /* =====================================================================
    DAILY LIFE & PRODUCTIVITY
    ===================================================================== */
-V.daily = () => seg('daily', [['today', 'Heute'], ['calendar', 'Kalender'], ['tasks', 'To-dos'], ['notes', 'Notizen'], ['routines', 'Routinen']]) + (({ today: dailyToday, calendar: dailyCal, tasks: dailyTasks, notes: dailyNotes, routines: dailyRoutines })[SUB.daily] || dailyToday)();
+V.daily = () => seg('daily', [['today', 'Heute'], ['week', 'Smart-Woche'], ['calendar', 'Kalender'], ['tasks', 'To-dos'], ['notes', 'Notizen'], ['routines', 'Routinen']]) + (({ today: dailyToday, week: smartWeek, calendar: dailyCal, tasks: dailyTasks, notes: dailyNotes, routines: dailyRoutines })[SUB.daily] || dailyToday)();
 
 function dailyToday() {
   const t = today(), od = A.overdue(), dt = A.dueToday(), done = S.tasks.filter(x => x.doneAt === t);
