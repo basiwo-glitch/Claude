@@ -24,6 +24,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
+date_cls = date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 try:
@@ -690,9 +691,12 @@ def _time(v):
     return f"{int(m.group(1)):02d}:{m.group(2)}"
 
 
+ADD_BY = {"by": "claude"}
+
+
 def _push_item(key, item):
     now = time.time()
-    item.update({"id": item.get("id") or secrets.token_hex(5), "by": "claude", "_at": now})
+    item.update({"id": item.get("id") or secrets.token_hex(5), "by": ADD_BY["by"], "_at": now})
     arr = DATA["keys"].get(key)
     if not isinstance(arr, list):
         arr = []
@@ -783,6 +787,151 @@ def claude_add(kind, a):
         _touch("tasks")
         return {"kind": kind, "item": t}
     raise ValueError("Unbekannte Art: " + str(kind))
+
+
+# ---------------------------------------------------------------- Siri & Kurzbefehle
+WD = {"montag": 0, "dienstag": 1, "mittwoch": 2, "donnerstag": 3, "freitag": 4, "samstag": 5, "sonntag": 6}
+NUMS = {"einem": 1, "einen": 1, "eins": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10}
+WD_NAMES = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+
+
+def shortcut_token():
+    t = os.environ.get("SHORTCUT_TOKEN") or DATA.get("shortcut_token")
+    if not t:
+        t = DATA["shortcut_token"] = secrets.token_urlsafe(18)
+        save()
+    return t
+
+
+def find_subject_in(text):
+    low = " " + re.sub(r"[^\wäöüß]+", " ", text.lower()) + " "
+    best = None
+    for sub in K("subjects", []) or []:
+        nm = (sub.get("name") or "").lower()
+        keys = {nm, nm.split(" ")[0], re.sub(r"[^a-zäöüß]", "", nm.split(" (")[0])}
+        code = (sub.get("code") or "").lower().split("-")[0]
+        if len(code) >= 2 and code not in ("if", "sp", "ku"):
+            keys.add(code)
+        keys |= {k for k, v in SUB_ALIAS.items() if len(k) >= 3 and nm.startswith(v)}
+        if nm.startswith("mathe"):
+            keys.add("mathematik")
+        for k in sorted(keys, key=len, reverse=True):
+            if len(k) >= 2 and f" {k} " in low:
+                if not best or len(k) > len(best[1]):
+                    best = (sub, k)
+                break
+    return best
+
+
+def parse_when(text, today):
+    t, date, tm = " " + text + " ", None, ""
+    def cut(m):
+        nonlocal t
+        t = t[:m.start()] + " " + t[m.end():]
+    m = re.search(r"\b(?:um\s+)?(\d{1,2})[:.](\d{2})\s*(?:uhr)?\b", t, re.I) or re.search(r"\bum\s+(\d{1,2})\s*(?:uhr)?\b", t, re.I) or re.search(r"\b(\d{1,2})\s*uhr\b", t, re.I)
+    if m and int(m.group(1)) < 24:
+        mm = m.group(2) if m.lastindex and m.lastindex >= 2 and m.group(2) else "00"
+        tm = f"{int(m.group(1)):02d}:{mm}"
+        cut(m)
+    m = re.search(r"\b(?:am|bis|zum|bis zum)?\s*(\d{1,2})\.\s*(\d{1,2})\.?\s*(\d{2,4})?\b", t, re.I)
+    if m:
+        y = int(m.group(3)) if m.group(3) else today.year
+        y = y + 2000 if y < 100 else y
+        try:
+            date = date_cls(y, int(m.group(2)), int(m.group(1)))
+            if not m.group(3) and date < today:
+                date = date_cls(y + 1, date.month, date.day)
+        except ValueError:
+            date = None
+        cut(m)
+    if not date:
+        for pat, fn in ((r"\bübermorgen\b", lambda m: today + timedelta(days=2)), (r"\bmorgen\b", lambda m: today + timedelta(days=1)),
+                        (r"\bheute\b", lambda m: today),
+                        (r"\bin\s+(\d+|einem|einen|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\s+(tag|tagen|woche|wochen)\b",
+                         lambda m: today + timedelta(days=(int(m.group(1)) if m.group(1).isdigit() else NUMS[m.group(1).lower()]) * (7 if m.group(2).lower().startswith("woche") else 1))),
+                        (r"\bnächste[nrs]?\s+woche\b", lambda m: today + timedelta(days=7)),
+                        (r"\b(?:am|bis|zum|bis zum|für)?\s*(nächsten\s+)?(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b",
+                         lambda m: today + timedelta(days=((WD[m.group(2).lower()] - today.weekday()) % 7 or 7) + (7 if m.group(1) and (WD[m.group(2).lower()] - today.weekday()) % 7 else 0)))):
+            m = re.search(pat, t, re.I)
+            if m:
+                date = fn(m)
+                cut(m)
+                break
+    rest = re.sub(r"\s+", " ", t).strip(" ,.:;-")
+    for _ in range(3):
+        rest = re.sub(r"(?i)^(bis|am|um|zum|für|und zwar)\b\s*|\s*\b(bis|am|um|zum|für)$", "", rest).strip(" ,.:;-")
+    return date, tm, rest
+
+
+def parse_cmd(text):
+    today = now_local().date()
+    raw = (text or "").strip()
+    low = raw.lower()
+    if not raw:
+        raise ValueError("Ich habe nichts verstanden.")
+    if re.match(r"^(was steht|briefing|tagesbriefing|was ist heute|was habe ich|wie sieht.*(tag|heute))", low):
+        return "brief", {}
+    m = re.match(r"^\s*(hausaufgaben?|hausi|ha|aufgabe|to ?do|erinnere mich( an| daran)?|termin|event|note|punkte|klausur|prüfung|test|klassenarbeit)\b[:,]?\s*", low)
+    kw = m.group(1) if m else ""
+    body = raw[m.end():] if m else raw
+    sub = find_subject_in(body)
+    if kw.startswith("note") or kw == "punkte":
+        if not sub:
+            raise ValueError("Für welches Fach ist die Note?")
+        nm = re.search(r"\b(\d{1,2}(?:[.,]\d)?)\b", body)
+        if not nm:
+            raise ValueError("Welche Punktzahl?")
+        typ = next((x for x in ("Klausur", "Test", "Mündlich", "Referat") if x.lower() in low), "Klausur")
+        return "grade", {"subject": sub[0]["name"], "value": float(nm.group(1).replace(",", ".")), "type": typ, "date": today.isoformat()}
+    date, tm, rest = parse_when(body, today)
+    if sub:
+        rest = re.sub(r"(?i)\b" + re.escape(sub[1]) + r"\b", " ", rest).strip(" ,.:;-")
+        rest = re.sub(r"\s+", " ", rest)
+    if kw in ("klausur", "prüfung", "test", "klassenarbeit"):
+        if not sub or not date:
+            raise ValueError("Sag mir Fach und Datum, zum Beispiel: Klausur Mathe am 20.1.")
+        topics = []
+        tm2 = re.search(r"(?i)\bthemen?\s*:?\s*(.+)$", rest)
+        if tm2:
+            topics = [x.strip() for x in re.split(r",|\bund\b", tm2.group(1)) if x.strip()]
+        return "exam", {"subject": sub[0]["name"], "date": date.isoformat(), "time": tm, "title": f"{sub[0]['name']}-{'Klausur' if kw != 'test' else 'Test'}", "topics": topics, "autoplan": True}
+    if kw in ("termin", "event"):
+        if not date:
+            raise ValueError("Wann ist der Termin?")
+        return "event", {"title": rest or "Termin", "date": date.isoformat(), "time": tm}
+    if kw.startswith("haus") or kw == "ha" or (not kw and sub):
+        if not sub:
+            raise ValueError("Für welches Fach ist die Hausaufgabe?")
+        due = date or (today + timedelta(days=1))
+        return "homework", {"subject": sub[0]["name"], "title": rest or "Hausaufgabe", "due": due.isoformat(), "time": tm}
+    return "task", {"title": rest or raw, "due": (date or today).isoformat(), "time": tm}
+
+
+def shortcut_run(text):
+    kind, item = parse_cmd(text)
+    if kind == "brief":
+        b = briefing(now_local().date(), True)
+        return b or "Heute steht nichts Besonderes an."
+    ADD_BY["by"] = "siri"
+    try:
+        res = claude_add(kind, item)
+    finally:
+        ADD_BY["by"] = "claude"
+    save()
+    it = res.get("item") or {}
+    d = pdate(it.get("due") or it.get("date") or "")
+    when = (f"{WD_NAMES[d.weekday()]}, {d.day}.{d.month}." if d else "") + (f" um {it.get('time')}" if it.get("time") else "")
+    if kind == "homework":
+        return f"Hausaufgabe {item['subject']} eingetragen: {it.get('title')} – bis {when}."
+    if kind == "task":
+        return f"Aufgabe eingetragen: {it.get('title')}" + (f" – {when}." if d and d != now_local().date() else " – für heute.")
+    if kind == "event":
+        return f"Termin eingetragen: {it.get('title')} am {when}."
+    if kind == "grade":
+        return f"Note eingetragen: {item['subject']}, {int(it.get('v')) if float(it.get('v')) == int(it.get('v')) else it.get('v')} Punkte."
+    if kind == "exam":
+        return f"{it.get('title')} am {when} eingetragen" + (f" mit {len(it.get('topics') or [])} Themen" if it.get("topics") else "") + ". Der Lernplan wird beim Öffnen der App erstellt."
+    return "Eingetragen."
 
 
 # ---------------------------------------------------------------- Mitschriften (Dateien)
@@ -926,6 +1075,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, f.read(), ct, cache="no-cache" if fn == "sw.js" else "public, max-age=86400")
             except FileNotFoundError:
                 return self._send(404, "Nicht gefunden", "text/plain; charset=utf-8")
+        ms = re.match(r"^/s/([A-Za-z0-9_-]{16,})$", path)
+        if ms:
+            return self._shortcut(ms.group(1), (q.get("t") or q.get("text") or [""])[0])
         m = re.match(r"^/cal/([A-Za-z0-9]+)\.ics$", path)
         if m:
             if not CAL_TOKEN or not hmac.compare_digest(m.group(1), CAL_TOKEN):
@@ -971,7 +1123,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/config":
             return self._json({"server": True, "ntfy_topic": NTFY_TOPIC, "ntfy_server": NTFY_SERVER,
                                "cal_url": (SITE_URL.rstrip("/") + f"/cal/{CAL_TOKEN}.ics") if CAL_TOKEN and SITE_URL else None,
-                               "live": bool(TRADER_MCP_URL), "site": SITE_URL, "files": True, "files_mb": files_mb()})
+                               "live": bool(TRADER_MCP_URL), "site": SITE_URL, "files": True, "files_mb": files_mb(),
+                               "shortcut_url": (SITE_URL.rstrip("/") if SITE_URL else "") + "/s/" + shortcut_token()})
         m = re.match(r"^/api/live/(trader|quoten)$", path)
         if m:
             try:
@@ -995,6 +1148,9 @@ class Handler(BaseHTTPRequestHandler):
                     "Set-Cookie", f"los={token()}; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax")])
             time.sleep(1.5)
             return self._send(401, LOGIN.replace("{msg}", "<p>Falsches Passwort</p>"), "text/html; charset=utf-8")
+        ms = re.match(r"^/s/([A-Za-z0-9_-]{16,})$", path)
+        if ms:
+            return self._shortcut(ms.group(1), None)
         if path == "/api/internal/add":
             if not INTERNAL_TOKEN or not hmac.compare_digest(self.headers.get("X-Internal-Token", ""), INTERNAL_TOKEN):
                 return self._send(404, "Nicht gefunden", "text/plain; charset=utf-8")
@@ -1058,6 +1214,30 @@ class Handler(BaseHTTPRequestHandler):
             DATA["at"][k] = at
             save()
         return self._json({"ok": True, "at": at, "merged": merged, **({"v": v} if merged else {})})
+
+    def _shortcut(self, tok, text):
+        if not hmac.compare_digest(tok, shortcut_token()):
+            return self._send(404, "Nicht gefunden", "text/plain; charset=utf-8")
+        if text is None:
+            raw = self._body()[:4000]
+            ct = (self.headers.get("Content-Type") or "").lower()
+            try:
+                if "json" in ct:
+                    j = json.loads(raw or b"{}")
+                    text = j.get("text") or j.get("t") or ""
+                elif "form" in ct:
+                    text = urllib.parse.parse_qs(raw.decode(errors="ignore")).get("text", [""])[0]
+                else:
+                    text = raw.decode(errors="ignore")
+            except ValueError:
+                text = ""
+        try:
+            with lock:
+                msg = shortcut_run(text)
+        except ValueError as e:
+            msg = str(e)
+        msg = re.sub(r"\.\.(?=\s|$)", ".", msg)
+        return self._send(200, msg, "text/plain; charset=utf-8")
 
     def _delete(self):
         path = self.path.partition("?")[0]
