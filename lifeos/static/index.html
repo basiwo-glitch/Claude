@@ -955,32 +955,112 @@ html.redalert #app{animation:rshake .45s cubic-bezier(.36,.07,.19,.97) 2}
 @keyframes jvb{50%{transform:scale(1.3);box-shadow:0 0 24px #28e0ff}}
 .jvbtn.fresh{border-color:#28e0ff;box-shadow:0 0 22px rgba(40,224,255,.35)}
 .jvbtn.fresh::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(40,224,255,.25) 50%,transparent 70%);background-size:250% 100%;animation:sheen 2.4s linear infinite}
-.jv{position:fixed;inset:0;z-index:115;display:none;background:radial-gradient(ellipse at 50% 34%,#062027,#010407 62%);overflow:hidden;color:var(--ink)}
-.jv.on{display:block;animation:jvon .6s ease-out}
-@keyframes jvon{0%{clip-path:inset(50% 0 50% 0);filter:brightness(4)}40%{clip-path:inset(49.5% 0 49.5% 0)}100%{clip-path:inset(0);filter:none}}
-.jv canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.jv-boot{position:absolute;left:24px;bottom:calc(90px + env(safe-area-inset-bottom));font:500 12px var(--fm);color:#7ff;letter-spacing:.08em;display:grid;gap:3px;opacity:0;transition:opacity .4s}
-.jv.booting .jv-boot{opacity:1}
-.jv-boot div{opacity:0;animation:jvl .3s steps(3) var(--d) forwards}
+
+/* ---------- Tagesstart 2.0 ---------- */
+.jx{position:fixed;inset:0;z-index:115;display:none;background:radial-gradient(ellipse at 30% 48%,#06252b,#010407 60%);overflow:hidden;color:var(--ink)}
+@media (max-aspect-ratio:1/1){.jx{background:radial-gradient(ellipse at 50% 24%,#06252b,#010407 60%)}}
+.jx.on{display:block;animation:jvon .7s ease-out}
+@keyframes jvon{0%{clip-path:inset(50% 0 50% 0);filter:brightness(4)}45%{clip-path:inset(49.6% 0 49.6% 0)}100%{clip-path:inset(0);filter:none}}
+.jx canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.jx-log{position:absolute;left:22px;bottom:calc(84px + env(safe-area-inset-bottom));font:500 11.5px var(--fm);color:#7ff;letter-spacing:.1em;display:grid;gap:3px;transition:opacity .6s}
+.jx-log div{opacity:0;animation:jvl .25s steps(3) var(--d) forwards}
 @keyframes jvl{to{opacity:1}}
-.jv-online{font:700 34px var(--fd);letter-spacing:.3em;color:#3dffa8;text-shadow:0 0 20px #3dffa8;margin-top:8px;opacity:0;animation:jvl .2s 1.2s forwards,glitch .5s steps(3) 1.3s 2}
-.jv-hud{position:absolute;left:50%;top:60%;transform:translateX(-50%);width:min(980px,94vw);display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;max-height:34vh;overflow:hidden;align-content:start}
-@media (max-width:700px){.jv-hud{top:58%;grid-template-columns:1fr 1fr;max-height:30vh}}
-.jv-card{position:relative;padding:10px 12px 11px;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 12%,rgba(4,10,14,.9)),rgba(3,8,11,.92));display:grid;gap:2px;transform-origin:50% 0;animation:jvc .7s cubic-bezier(.2,1.3,.4,1);overflow:hidden}
-.jv-card.wide{grid-column:1/-1}
-.jv-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c);box-shadow:0 0 12px var(--c)}
-.jv-card::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--c) 30%,transparent) 50%,transparent 70%);background-size:250% 100%;animation:sheen 1.2s linear 1}
-.jv-card.cur{box-shadow:0 0 26px color-mix(in srgb,var(--c) 40%,transparent);border-color:var(--c)}
-@keyframes jvc{0%{transform:perspective(600px) rotateX(-80deg) translateY(-30px);opacity:0;filter:brightness(3)}100%{transform:none;opacity:1;filter:none}}
-.jv-k{font:600 10px var(--fm);letter-spacing:.18em;text-transform:uppercase;color:var(--c)}
-.jv-card>b{font:600 15px var(--fb)}.jv-card em{font:normal 12.5px var(--fb);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.jv-big{position:absolute;right:10px;top:6px;font:200 30px var(--fm)!important;color:var(--c);text-shadow:0 0 14px var(--c)}
-.jv-sub{position:absolute;left:50%;top:calc(36% + min(36vw,23vh));transform:translateX(-50%);width:min(760px,90vw);text-align:center;font:500 clamp(15px,2.2vw,20px)/1.45 var(--fb);color:#e6fffb;text-shadow:0 0 18px rgba(40,224,255,.45);min-height:2.9em}
-@media (min-width:701px){.jv-sub{top:calc(36% + 16vh)}}
-.jv-bar{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;gap:8px;z-index:3}
-.jv.end .jv-hud .jv-card{animation:jvsuck .9s cubic-bezier(.6,0,.4,1) forwards;animation-delay:calc(var(--k) * .06s)}
-@keyframes jvsuck{to{transform:translate(0,-26vh) scale(.05);opacity:0;filter:brightness(4)}}
-.jv.end .jv-sub{animation:fade .8s reverse forwards}
+.jx.fin .jx-log,.jx.run .jx-log{opacity:0}
+.jx-stage{position:absolute;right:4vw;top:50%;width:min(560px,52vw);transform:translateY(-50%);pointer-events:none}
+@media (max-aspect-ratio:1/1),(max-width:760px){.jx-stage{left:50%;right:auto;top:auto;bottom:calc(150px + env(safe-area-inset-bottom));width:min(560px,92vw);transform:translateX(-50%)}}
+.jx-panel{position:relative;padding:20px 22px 22px;border-radius:16px;opacity:0;border:1px solid color-mix(in srgb,var(--c,#3dffa8) 55%,transparent);
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c,#3dffa8) 16%,rgba(3,10,14,.88)),rgba(2,7,10,.92) 70%);box-shadow:0 0 60px color-mix(in srgb,var(--c,#3dffa8) 22%,transparent),inset 0 0 30px color-mix(in srgb,var(--c,#3dffa8) 8%,transparent);backdrop-filter:blur(10px);overflow:hidden}
+.jx-panel::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px);pointer-events:none}
+.jx-panel::after{content:"";position:absolute;left:0;right:0;height:60px;top:-60px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--c,#3dffa8) 35%,transparent),transparent);animation:jxscan 1.1s ease-out .1s}
+@keyframes jxscan{to{top:110%}}
+.jx-panel.in{animation:jxin .75s cubic-bezier(.2,1.2,.3,1) forwards}
+@keyframes jxin{0%{opacity:0;transform:perspective(900px) rotateY(-35deg) translateX(60px) scale(.85);filter:brightness(3) blur(6px);clip-path:inset(0 100% 0 0)}50%{clip-path:inset(0 0 0 0)}100%{opacity:1;transform:none;filter:none;clip-path:inset(0)}}
+@media (max-aspect-ratio:1/1),(max-width:760px){@keyframes jxin{0%{opacity:0;transform:perspective(900px) rotateX(40deg) translateY(40px) scale(.9);filter:brightness(3) blur(6px);clip-path:inset(100% 0 0 0)}50%{clip-path:inset(0)}100%{opacity:1;transform:none;filter:none;clip-path:inset(0)}}}
+.jx.fin .jx-panel{animation:jxout .9s cubic-bezier(.6,0,.4,1) forwards}
+@keyframes jxout{to{opacity:0;transform:translateX(-30vw) scale(.1);filter:brightness(4)}}
+.jx-k{font:600 11px var(--fm);letter-spacing:.24em;text-transform:uppercase;color:var(--c)}
+.jx-panel h2{position:relative;margin:6px 0 2px;font:700 clamp(24px,3.4vw,36px)/1.1 var(--fd);letter-spacing:.01em}
+.jx-panel h2::before,.jx-panel h2::after{content:attr(data-g);position:absolute;inset:0;opacity:0;animation:jxg .6s steps(3) .2s 1}
+.jx-panel h2::before{color:#ff2d6f;transform:translateX(-3px)}.jx-panel h2::after{color:#2de2ff;transform:translateX(3px)}
+@keyframes jxg{0%,100%{opacity:0}30%,70%{opacity:.8}}
+.jx-panel>p,.jx-ex>p{margin:0 0 12px;color:var(--dim);font-size:15px}
+.jx-tl{position:relative;height:66px;margin-top:6px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.jx-ls{position:absolute;top:6px;bottom:6px;margin-left:2px;border-radius:6px;padding:4px 6px;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 55%,transparent),color-mix(in srgb,var(--c) 20%,transparent));border:1px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 40%,transparent);transform-origin:bottom;animation:jxdrop .55s cubic-bezier(.2,1.6,.4,1) var(--d) backwards;display:grid;align-content:start}
+.jx-ls b{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jx-ls em{font:normal 10px var(--fm);color:rgba(255,255,255,.75)}
+@keyframes jxdrop{from{transform:translateY(-60px) scaleY(.2);opacity:0}}
+.jx-now{position:absolute;top:-6px;bottom:-6px;width:2px;background:#fff;box-shadow:0 0 10px #fff;animation:blink 1s steps(2) infinite}
+.jx-tlx{display:flex;justify-content:space-between;font:11px var(--fm);color:var(--mute);margin-top:4px}
+.jx-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.jx-list li{display:flex;align-items:center;gap:10px;font-size:15px;animation:rowin .45s cubic-bezier(.2,.8,.2,1) var(--d) backwards}
+.jx-list li i{width:16px;height:16px;border-radius:4px;border:2px solid var(--c);flex:none;box-shadow:0 0 8px var(--c)}
+.jx-list li.od i{border-color:#ff5a76;box-shadow:0 0 10px #ff5a76;animation:blink 1s steps(2) infinite}
+.jx-list em{margin-left:auto;font:normal 11px var(--fm);color:var(--mute)}
+.jx-panel.k-exam,.jx-panel.k-cards{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.jx-cd{display:grid;justify-items:center;gap:2px}
+.jx-cd b{font:200 clamp(64px,9vw,104px)/1 var(--fm);color:var(--c);text-shadow:0 0 30px var(--c)}
+.jx-cd>span{font:600 12px var(--fm);letter-spacing:.3em;color:var(--dim)}
+.jx-prep{width:120px;margin-top:8px}.jx-prep i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--c) calc(var(--p) * 1%),rgba(255,255,255,.1) 0);box-shadow:0 0 10px color-mix(in srgb,var(--c) 50%,transparent);animation:jxbar 1.2s cubic-bezier(.2,.8,.2,1) .5s backwards}
+@keyframes jxbar{from{background:linear-gradient(90deg,var(--c) 0%,rgba(255,255,255,.1) 0)}}
+.jx-prep em{font:normal 11px var(--fm);color:var(--mute)}
+.jx-more{display:grid;gap:3px;font-size:12.5px;color:var(--dim)}
+.jx-deck{position:relative;width:60px;height:40px;margin-top:6px}.jx-deck i{position:absolute;inset:0;border-radius:6px;border:1px solid var(--c);background:rgba(20,10,40,.8);animation:jxdk 2s ease-in-out infinite}
+.jx-deck i:nth-child(1){transform:rotate(-10deg)}.jx-deck i:nth-child(2){transform:rotate(6deg);animation-delay:.3s}.jx-deck i:nth-child(3){animation-delay:.6s}
+@keyframes jxdk{50%{transform:translateY(-6px) rotate(-3deg)}}
+.jx-chips{display:grid;gap:8px}
+.jx-chips>div{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 35%,transparent);background:rgba(0,0,0,.25);animation:rowin .45s cubic-bezier(.2,.8,.2,1) var(--d) backwards}
+.jx-chips b{font:500 16px var(--fm);color:var(--c)}.jx-chips span{font-size:14.5px}.jx-chips em{font:normal 11px var(--fm);color:var(--mute)}
+.jx-sys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.jx-sys>div{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:rgba(0,0,0,.3);border:1px solid var(--line);font-size:13px;animation:rowin .4s ease-out var(--d) backwards}
+.jx-sys>div i{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g)}.jx-sys>div.dn{border-color:#ff5a76}.jx-sys>div.dn i{background:#ff5a76;box-shadow:0 0 10px #ff5a76;animation:blink .6s steps(2) infinite}
+.jx-sys em{margin-left:auto;font:normal 11px var(--fm);color:var(--mute)}
+.jx-sys .kpi2{display:grid}.jx-sys .kpi2 span{font-size:11px;color:var(--mute)}.jx-sys .kpi2 b{font:400 20px var(--fm)}.jx-sys .kpi2 b.g{color:var(--g)}.jx-sys .kpi2 b.r{color:var(--r)}
+.jx-dock{position:absolute;left:16px;right:16px;top:calc(56px + env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.jx-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:14px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:rgba(3,10,14,.75);font-size:12px;color:var(--dim);animation:jxchip .6s cubic-bezier(.2,1.3,.4,1)}
+.jx-chip i{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
+@keyframes jxchip{from{transform:translateY(40vh) scale(2.2);opacity:0;filter:brightness(3)}}
+.jx.fin .jx-chip{animation:jxout .8s cubic-bezier(.6,0,.4,1) forwards}
+.jx-sub{position:absolute;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(820px,92vw);text-align:center;font:500 clamp(16px,2.1vw,21px)/1.45 var(--fb);color:#effffb;text-shadow:0 0 18px rgba(40,224,255,.5),0 2px 8px #000;min-height:3em}
+.jx-sub span{opacity:0;display:inline-block;animation:jxw .35s ease-out forwards}
+@keyframes jxw{from{opacity:0;filter:blur(6px);transform:translateY(6px)}to{opacity:1;filter:none;transform:none}}
+.jx.fin .jx-sub{opacity:0;transition:opacity .5s}
+.jx-bar{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;gap:8px;z-index:3;align-items:center}
+.jx-bar select{max-width:170px;padding:6px 8px;border-radius:8px;background:rgba(3,10,14,.8);border:1px solid var(--line2);color:var(--ink);font-size:12px}
+.jx-bar select[hidden]{display:none}
+.jx-tap{position:absolute;inset:0;margin:auto;width:220px;height:220px;border-radius:50%;border:1px solid rgba(40,224,255,.5);background:radial-gradient(circle,rgba(40,224,255,.15),rgba(2,8,10,.8) 70%);color:var(--ink);display:grid;place-content:center;gap:6px;cursor:pointer;z-index:4;animation:jxtap 2s ease-in-out infinite}
+.jx-tap[hidden]{display:none}.jx-tap i{width:40px;height:40px;margin:0 auto;border-radius:50%;background:radial-gradient(circle,#fff,#28e0ff 40%,transparent 70%);box-shadow:0 0 30px #28e0ff}
+.jx-tap b{font:700 18px var(--fd);letter-spacing:.2em;text-transform:uppercase}.jx-tap span{font-size:12px;color:var(--dim)}
+@keyframes jxtap{50%{box-shadow:0 0 60px rgba(40,224,255,.45)}}
+.jx-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.jx.gone .jx-flash{animation:jxflash 1s ease-out forwards}
+@keyframes jxflash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+.jx.gone{animation:jxgone 1s ease-in .35s forwards}
+@keyframes jxgone{to{clip-path:circle(0% at 50% 50%)}}
+
+/* ---------- Siri ---------- */
+.tx.siri{border-color:transparent;background:linear-gradient(160deg,rgba(14,8,30,.95),rgba(4,8,16,.96)) padding-box,conic-gradient(from var(--sa,0deg),#ff3d9a,#a98bff,#28e0ff,#3dffa8,#ffb547,#ff3d9a) border-box;border:2px solid transparent;animation:txin .75s cubic-bezier(.2,.8,.2,1) both,sirispin 2.4s linear infinite}
+.tx.siri .txh{color:#e0b8ff}.tx.siri .txh i{background:#ff3d9a;box-shadow:0 0 10px #ff3d9a}
+@property --sa{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes sirispin{to{--sa:360deg}}
+.siri-wrap{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+@media (max-width:640px){.siri-wrap{grid-template-columns:1fr;justify-items:center}}
+.siri-orb{position:relative;width:120px;height:120px;filter:drop-shadow(0 0 24px rgba(169,139,255,.55))}
+.siri-orb i{position:absolute;inset:14px;border-radius:50%;mix-blend-mode:screen;filter:blur(6px);animation:sorb 6s ease-in-out infinite}
+.siri-orb i:nth-child(1){background:radial-gradient(circle at 35% 35%,#ff3d9a,transparent 65%)}
+.siri-orb i:nth-child(2){background:radial-gradient(circle at 65% 40%,#28e0ff,transparent 65%);animation-duration:7s;animation-direction:reverse}
+.siri-orb i:nth-child(3){background:radial-gradient(circle at 50% 70%,#3dffa8,transparent 65%);animation-duration:5s}
+.siri-orb b{position:absolute;inset:8px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:radial-gradient(circle at 40% 30%,rgba(255,255,255,.35),transparent 45%)}
+@keyframes sorb{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(1.12)}}
+.siri-orb.talk i{animation-duration:1.1s}.siri-orb.talk{animation:stalk .35s ease-in-out infinite alternate}
+@keyframes stalk{to{transform:scale(1.08)}}
+.siri-ex{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.sxe{border:1px solid rgba(169,139,255,.35);background:rgba(30,16,60,.45);color:#e6dcff;border-radius:16px;padding:6px 11px;font-size:12.5px;cursor:pointer;text-align:left;transition:.2s}
+.sxe:hover{border-color:#a98bff;box-shadow:0 0 14px rgba(169,139,255,.35)}
+.siri-test{display:flex;gap:8px}.siri-test input{flex:1;min-width:0}
+.siri-ans{margin-top:10px;min-height:22px;font-size:14px;color:var(--ink)}.siri-ans b{color:#d4b8ff}
+.siri-ans.pop{animation:rowin .45s cubic-bezier(.2,.8,.2,1)}
+.dots{display:inline-flex;gap:4px}.dots i{width:7px;height:7px;border-radius:50%;background:#a98bff;animation:blink .9s ease-in-out infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.siri-how{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.siri-how summary{cursor:pointer;color:var(--dim);font-weight:600}
+.siri-how ol{margin:10px 0;padding-left:20px;display:grid;gap:6px;color:var(--dim);font-size:14px}.siri-how b{color:var(--ink)}
 </style>
 <script>
 {
@@ -1721,7 +1801,7 @@ async function svFlush() {
   else setSync('ok', 'Server-Sync · aktuell');
 }
 async function svPoll() {
-  if (!SV.on || document.hidden || store.dirty.size || SV.busy || $('#ov').classList.contains('on')) return;
+  if (!SV.on || document.hidden || store.dirty.size || SV.busy || ($('#ov').classList.contains('on') && !$('#siriout'))) return;
   try {
     const j = await (await svFetch('api/state?since=' + SV.last)).json();
     if (svApply(j)) render();
@@ -2898,7 +2978,7 @@ let txQ = Promise.resolve();
 function transmit(title, lines, { from = 'Claude', mod = null } = {}) {
   txQ = txQ.then(() => new Promise(res => {
     if (motionLevel() === 'off') { toast(`${title}: ${lines.map(l => l.replace(/<[^>]+>/g, '')).join(' · ')}`); return res(); }
-    const el = document.createElement('div'); el.className = 'tx';
+    const el = document.createElement('div'); el.className = 'tx' + (from === 'Siri' ? ' siri' : '');
     el.innerHTML = `<div class="txh"><i></i><span>Übertragung · ${esc(from)}</span><em>${nowHM()}</em></div><b class="txt" data-t="${esc(title)}">${esc(title)}</b><ul>${lines.map((l, i) => `<li style="--i:${i}">${l}</li>`).join('')}</ul><div class="txscan"></div>`;
     document.body.appendChild(el);
     const hold = 2200 + lines.length * 380;
@@ -2928,7 +3008,7 @@ const CL_LBL = {
 function claudeArrivals(before) {
   const seen = S.meta.claudeSeen || 0, items = [];
   let max = seen;
-  Object.keys(CL_LBL).forEach(k => (S[k] || []).forEach(x => { if (x.by === 'claude' && (x._at || 0) > seen) { max = Math.max(max, x._at || 0); if (!before || !(before[k] || new Set()).has(x.id + ':' + (x._at || 0))) items.push([k, x]); } }));
+  Object.keys(CL_LBL).forEach(k => (S[k] || []).forEach(x => { if ((x.by === 'claude' || x.by === 'siri') && (x._at || 0) > seen) { max = Math.max(max, x._at || 0); if (!before || !(before[k] || new Set()).has(x.id + ':' + (x._at || 0))) items.push([k, x]); } }));
   if (max <= seen) return;
   S.meta.claudeSeen = max; save('meta');
   if (!seen) return; // erstes Gerät/erste Synchronisation: nichts nachspielen
@@ -2938,9 +3018,10 @@ function claudeArrivals(before) {
   Object.entries(byDeck).forEach(([key, n]) => { const [sid, deck] = key.split('|'); lines.push([`+${n} Karteikarten <b>${esc(subj(sid).name)}</b> · ${esc(deck)}`, 'school']); });
   if (!lines.length) return;
   render();
-  transmit(lines.length === 1 ? 'Neuer Eintrag' : `${lines.length} neue Einträge`, lines.slice(0, 6).map(l => l[0]).concat(lines.length > 6 ? [`+ ${lines.length - 6} weitere`] : []), { mod: lines[0][1] });
+  const fromSiri = items.length && items.every(([, x]) => x.by === 'siri');
+  transmit(lines.length === 1 ? 'Neuer Eintrag' : `${lines.length} neue Einträge`, lines.slice(0, 6).map(l => l[0]).concat(lines.length > 6 ? [`+ ${lines.length - 6} weitere`] : []), { mod: lines[0][1], from: fromSiri ? 'Siri' : 'Claude' });
 }
-function claudeSnapshot() { const o = {}; Object.keys(CL_LBL).forEach(k => o[k] = new Set((S[k] || []).filter(x => x.by === 'claude').map(x => x.id + ':' + (x._at || 0)))); return o; }
+function claudeSnapshot() { const o = {}; Object.keys(CL_LBL).forEach(k => o[k] = new Set((S[k] || []).filter(x => x.by === 'claude' || x.by === 'siri').map(x => x.id + ':' + (x._at || 0)))); return o; }
 /* Klausuren, die Claude mit autoplan eingetragen hat: Lernplan bauen + Missionsbahn zeigen */
 let apBusy = false;
 async function autoPlans() {
@@ -3477,117 +3558,257 @@ const MCR = (() => {
   return Object.assign(st, { start });
 })();
 
-/* ---------------- (2) Tagesstart ---------------- */
-function dayScript() {
-  const t = today(), name = S.meta.name || '', h = new Date().getHours(), segs = [];
-  const gr = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend', wl = weekLetter(t), hol = holidayOn(t);
-  const dateTxt = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
-  segs.push({ k: 'hi', title: `${gr}${name ? ', ' + name : ''}`, lines: [dateTxt + (wl ? ` · Woche ${wl}` : '')], say: `${gr}${name ? ' ' + name : ''}. Heute ist ${dateTxt}${wl ? `, Woche ${wl}` : ''}.`, c: '#3dffa8' });
+/* =====================================================================
+   TAGESSTART 2.0 – „J.A.R.V.I.S.“
+   Kino-Sequenz: Lichtlinie → 3D-Reaktor setzt sich zusammen → Logo aus
+   Partikeln → pro Thema ein großes Hologramm-Panel mit Lichtstrahl aus
+   dem Kern → Finale: alles wird eingesaugt, Kern implodiert, Lichtblitz.
+   Stimme: beste deutsche Systemstimme (Premium/Erweitert bevorzugt),
+   frei wählbar, natürliche Sätze mit Pausen.
+   ===================================================================== */
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const NUMW = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
+function sayTime(s) {
+  const [H, M] = String(s).split(':').map(Number), h12 = h => NUMW[(h % 12) || 12];
+  if (!M) return `${H} Uhr`;
+  if (M === 15) return `Viertel nach ${h12(H)}`;
+  if (M === 30) return `halb ${h12(H + 1)}`;
+  if (M === 45) return `Viertel vor ${h12(H + 1)}`;
+  return `${H} Uhr ${M}`;
+}
+const sayRoom = r => String(r).split('').map(c => /\d/.test(c) ? NUMW[+c] : c.toUpperCase()).join(' ');
+const sayNum = n => n <= 12 ? NUMW[n] : String(n);
+function dayScript2() {
+  const t = today(), nm = S.meta.name || '', h = new Date().getHours(), segs = [];
+  const gr = h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 18 ? 'Guten Tag' : 'Guten Abend';
+  const wl = weekLetter(t), hol = holidayOn(t), dateTxt = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+  segs.push({ k: 'hi', c: '#3dffa8', title: `${gr}${nm ? ', ' + nm : ''}`, sub: dateTxt + (wl ? ` · Woche ${wl}` : ''),
+    say: [pick(['Alle Systeme hochgefahren.', 'Systeme online.', 'Kern stabil. Alle Systeme bereit.']), `${gr}${nm ? ', ' + nm : ''}.`, `Heute ist ${dateTxt}${wl ? `, Woche ${wl}` : ''}.`] });
   const ls = lessonsOn(t);
-  if (hol) segs.push({ k: 'sch', title: hol.name || 'Ferien', lines: ['Kein Unterricht'], say: `${hol.name || 'Ferien'}. Kein Unterricht heute.`, c: '#5b8cff' });
-  else if (ls.length) { const f = ls[0], subs = []; ls.forEach(l => { const n = subj(l.sid).name; if (subs[subs.length - 1] !== n) subs.push(n); }); segs.push({ k: 'sch', title: `Unterricht · ${ls.length} Stunden`, lines: [`${ls[0].start} – ${ls[ls.length - 1].end}`, subs.join(' · ')], say: `Du hast ${ls.length} ${ls.length === 1 ? 'Stunde' : 'Stunden'}, von ${spokenTime(ls[0].start)} bis ${spokenTime(ls[ls.length - 1].end)}. Los geht's mit ${subj(f.sid).name}${f.room ? ` in Raum ${spokenRoom(f.room)}` : ''}.`, c: '#5b8cff' }); }
-  const due = S.tasks.filter(x => !x.done && x.due && x.due <= t && x.kind !== 'study'), od = due.filter(x => x.due < t);
-  if (due.length) segs.push({ k: 'tasks', title: `${due.length} ${due.length === 1 ? 'Aufgabe' : 'Aufgaben'} fällig`, lines: due.slice(0, 4).map(x => (x.due < t ? '⚠ ' : '') + x.title), say: `${due.length === 1 ? 'Eine Aufgabe ist' : due.length + ' Aufgaben sind'} fällig${od.length ? `, davon ${od.length} überfällig` : ''}${due[0] ? `. Zum Beispiel: ${due[0].title}` : ''}.`, c: od.length ? '#ff5a76' : '#ffb547' });
-  const ex = S.exams.filter(e => e.date >= t && diffD(t, e.date) <= 14).sort((a, b) => a.date.localeCompare(b.date));
-  if (ex.length) { const e = ex[0], tp = e.topics || [], prep = tp.length ? Math.round(tp.filter(x => x.done).length / tp.length * 100) : null, dd = diffD(t, e.date); segs.push({ k: 'exam', title: ex.length > 1 ? `${ex.length} Prüfungen in Sicht` : 'Prüfung in Sicht', lines: ex.slice(0, 3).map(x => `${x.title} · ${relDay(x.date)}`), big: dd === 0 ? 'HEUTE' : dd + ' T', say: `${e.title} ${dd === 0 ? 'ist heute' : dd === 1 ? 'ist morgen' : `ist in ${dd} Tagen`}${prep != null ? `. Vorbereitung bei ${prep} Prozent` : ''}.`, c: '#ff5a76' }); }
+  if (hol) segs.push({ k: 'sch', c: '#5b8cff', title: hol.name || 'Ferien', sub: 'Kein Unterricht', lessons: [], say: [`${hol.name || 'Ferien'}.`, pick(['Kein Unterricht heute. Genieß es.', 'Schulfrei. Zeit für deine Projekte.'])] });
+  else if (ls.length) { const f = ls[0], l2 = ls[ls.length - 1]; segs.push({ k: 'sch', c: '#5b8cff', title: `${ls.length} ${ls.length === 1 ? 'Stunde' : 'Stunden'} Unterricht`, sub: `${f.start} – ${l2.end}`, lessons: ls,
+    say: [`Heute ${ls.length === 1 ? 'steht eine Stunde' : `stehen ${sayNum(ls.length)} Stunden`} an, von ${sayTime(f.start)} bis ${sayTime(l2.end)}.`, `Zum Einstieg: ${subj(f.sid).name}${f.room ? `, Raum ${sayRoom(f.room)}` : ''}.`] }); }
+  else if (dowN(t) >= 5) segs.push({ k: 'sch', c: '#5b8cff', title: 'Wochenende', sub: 'Kein Unterricht', lessons: [], say: [pick(['Wochenende. Kein Unterricht.', 'Heute ist schulfrei.'])] });
+  const due = S.tasks.filter(x => !x.done && x.due && x.due <= t && x.kind !== 'study').sort((a, b) => (a.pri || 2) - (b.pri || 2)), od = due.filter(x => x.due < t);
+  if (due.length) segs.push({ k: 'tasks', c: od.length ? '#ff5a76' : '#ffb547', title: `${due.length} ${due.length === 1 ? 'Aufgabe' : 'Aufgaben'} fällig`, sub: od.length ? `${od.length} überfällig` : 'heute', tasks: due.slice(0, 5),
+    say: [`${due.length === 1 ? 'Eine Aufgabe ist' : `${sayNum(due.length)} Aufgaben sind`} fällig${od.length ? `, ${od.length === 1 ? 'eine davon' : sayNum(od.length) + ' davon'} schon überfällig` : ''}.`, `Wichtigste: ${due[0].title}.`] });
+  const ex = S.exams.filter(e => e.date >= t && diffD(t, e.date) <= 21).sort((a, b) => a.date.localeCompare(b.date));
+  if (ex.length) { const e = ex[0], tp = e.topics || [], prep = tp.length ? Math.round(tp.filter(x => x.done).length / tp.length * 100) : null, dd = diffD(t, e.date);
+    segs.push({ k: 'exam', c: '#ff5a76', title: e.title, sub: fmtDL(e.date), big: dd, prep, more: ex.slice(1, 3),
+      say: [dd === 0 ? `Heute ist es so weit: ${e.title}.` : dd === 1 ? `Morgen schreibst du ${e.title}.` : `${e.title} in ${sayNum(dd)} Tagen.`, prep != null ? (prep >= 80 ? `Vorbereitung bei ${prep} Prozent. Sieht gut aus.` : prep >= 40 ? `Vorbereitung bei ${prep} Prozent. Dranbleiben.` : `Vorbereitung erst bei ${prep} Prozent. Zeit, Gas zu geben.`) : ''].filter(Boolean) }); }
   const st = S.tasks.filter(x => x.kind === 'study' && !x.done && x.due === t).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-  if (st.length) segs.push({ k: 'study', title: 'Lernplan heute', lines: st.map(x => `${x.time || ''} · ${x.title} (${x.est || 45} Min.)`), say: `Lernplan: ${st.map(x => `${x.time ? 'um ' + spokenTime(x.time) + ' ' : ''}${x.title.replace(/^Lernen: /, '')}`).join(', ')}.`, c: '#a98bff' });
-  const cd = cardsDue().length; if (cd) segs.push({ k: 'cards', title: `${cd} Karteikarten`, lines: ['heute dran'], big: String(cd), say: `${cd} Karteikarten warten auf dich.`, c: '#a98bff' });
+  if (st.length) segs.push({ k: 'study', c: '#a98bff', title: 'Lernplan', sub: `${st.length} ${st.length === 1 ? 'Einheit' : 'Einheiten'} heute`, study: st,
+    say: [`Lernplan: ${st.map(x => `${x.time ? 'um ' + sayTime(x.time) + ' ' : ''}${x.title.replace(/^Lernen: /, '').replace(/^Wiederholen: /, 'Wiederholung ')}`).join(', dann ')}.`] });
+  const cd = cardsDue().length; if (cd) segs.push({ k: 'cards', c: '#a98bff', title: 'Karteikarten', sub: 'heute dran', big: cd, say: [`${sayNum(cd)} Karteikarten warten auf dich.`] });
   const pl = S.plans.filter(p => p.day === DOW[dowN(t)]);
-  if (pl.length) segs.push({ k: 'fit', title: 'Training', lines: pl.map(p => p.name), say: `Training laut Plan: ${pl.map(p => p.name).join(' und ')}.`, c: '#3dffa8' });
+  if (pl.length) segs.push({ k: 'fit', c: '#3dffa8', title: 'Training', sub: pl.map(p => p.name).join(' · '), plans: pl, say: [`Training laut Plan: ${pl.map(p => p.name.replace(/^[A-D] · /, '')).join(' und ')}.`] });
   const tr = LIVE.trader.data, m = tr ? mainAcc(tr) : null, dn = mcDown(), q = LIVE.quoten.data;
-  const sysL = [dn.length ? `⚠ ${dn.map(x => x.name).join(', ')} down` : (MC.d ? 'Alle Systeme online' : ''), m ? `Trader ${m.daily_pnl_pct >= 0 ? '+' : ''}${de(m.daily_pnl_pct || 0, 2)} % heute` : '', q && q.today && q.today.picks ? `Quotenradar: ${q.today.picks.length} Tipps heute` : ''].filter(Boolean);
-  if (sysL.length) segs.push({ k: 'sys', title: 'Systeme', lines: sysL, say: dn.length ? `Achtung: ${dn.map(x => x.name).join(' und ')} ${dn.length > 1 ? 'sind' : 'ist'} down.` : `Alle Systeme laufen${m ? `. Der Trader liegt heute bei ${m.daily_pnl_pct >= 0 ? 'plus' : 'minus'} ${de(Math.abs(m.daily_pnl_pct || 0), 1)} Prozent` : ''}.`, c: dn.length ? '#ff5a76' : '#28e0ff' });
-  segs.push({ k: 'bye', title: 'Bereit', lines: ['LIFE//OS ist online'], say: h < 18 ? 'Viel Erfolg heute.' : 'Schönen Abend noch.', c: '#3dffa8' });
+  if (MC.d || m || q) segs.push({ k: 'sys', c: dn.length ? '#ff5a76' : '#28e0ff', title: dn.length ? 'Systemwarnung' : 'Systeme', sub: dn.length ? dn.map(x => x.name).join(', ') + ' down' : 'alles nominal', m, q, dn,
+    say: [dn.length ? `Achtung: ${dn.map(x => x.name).join(' und ')} ${dn.length > 1 ? 'sind' : 'ist'} down.` : 'Alle Systeme laufen.', m ? `Der Trader steht heute bei ${(m.daily_pnl_pct || 0) >= 0 ? 'plus' : 'minus'} ${de(Math.abs(m.daily_pnl_pct || 0), 1)} Prozent.` : ''].filter(Boolean) });
+  segs.push({ k: 'bye', c: '#3dffa8', title: 'Bereit', sub: 'LIFE//OS online', say: [h < 18 ? pick(['Viel Erfolg heute.', 'Los geht\'s. Du schaffst das.', 'Mach was draus.']) : pick(['Schönen Abend noch.', 'Gute Erholung.'])] });
   return segs;
 }
-const spokenTime = s => { const [h, m] = String(s).split(':').map(Number); return m ? `${h} Uhr ${m}` : `${h} Uhr`; };
-const spokenRoom = r => String(r).replace(/([A-Za-z])(\d)/g, '$1 $2').split('').join(' ').replace(/\s+/g, ' ');
+
+/* --- Stimme: beste deutsche Systemstimme --- */
+const VOX = (() => {
+  let list = [], chosen = null;
+  const score = v => { const n = (v.name + ' ' + v.voiceURI).toLowerCase(); return (/premium/.test(n) ? 50 : 0) + (/enhanced|erweitert|neural|natural/.test(n) ? 30 : 0) + (/siri/.test(n) ? 25 : 0) + (/anna|helena|markus|martin|petra|yannick|viktor|katja|conrad|amala/.test(n) ? 10 : 0) + (/de-de|de_de/.test(v.lang.toLowerCase()) ? 5 : 0) + (v.localService ? 2 : 0) - (/compact|eloquence|grandma|grandpa|rocko|shelley|flo|sandy|reed|eddy/.test(n) ? 40 : 0); };
+  function load() { const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || []; list = vs.filter(v => /^de/i.test(v.lang)).sort((a, b) => score(b) - score(a)); let want = ''; try { want = localStorage.getItem('lifeos.voiceName') || ''; } catch (e) { } chosen = list.find(v => v.name === want) || list[0] || null; }
+  if (window.speechSynthesis) { load(); speechSynthesis.onvoiceschanged = load; }
+  return { get list() { return list; }, get voice() { return chosen; }, set(name) { chosen = list.find(v => v.name === name) || chosen; try { localStorage.setItem('lifeos.voiceName', name); } catch (e) { } }, load, score };
+})();
+
 const JV = (() => {
-  let root, cv, g, W, H, raf = 0, segs = [], i = -1, amp = 0, ampT = 0, voice = null, useVoice = true, parts = [], t0 = 0, rings = [], ending = false, tm = null;
-  const VKEY = 'lifeos.voice';
-  try { useVoice = localStorage.getItem(VKEY) !== 'off'; } catch (e) { }
-  function pickVoice() { const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || []; voice = vs.find(v => /de(-|_)DE/i.test(v.lang) && /anna|helena|petra|markus|google/i.test(v.name)) || vs.find(v => /^de/i.test(v.lang)) || null; }
-  if (window.speechSynthesis) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  let root, cv, g, W, H, raf = 0, segs = [], i = -1, amp = 0, ampT = 0, useVoice = true, embers = [], logo = [], beams = [], shocks = [], t0 = 0, phase = 'boot', tm = null, flare = 0, endT = 0, queue = [], speakingId = 0;
+  try { useVoice = localStorage.getItem('lifeos.voice') !== 'off'; } catch (e) { }
+  const RINGS = [{ r: 1.55, ax: 1.2, ay: .2, s: .35, dash: 48, w: 1.2, c: 'rgba(40,224,255,.55)' }, { r: 1.32, ax: .4, ay: 1.1, s: -.55, dash: 8, w: 4, c: 'C' }, { r: 1.12, ax: 1.45, ay: -.6, s: .8, dash: 3, w: 7, c: 'C' }, { r: .95, ax: .9, ay: .5, s: -1.2, dash: 90, w: 1.4, c: 'rgba(170,255,235,.55)' }, { r: 1.75, ax: 1.5, ay: 0, s: .12, dash: 120, w: 1, c: 'rgba(40,224,255,.25)' }];
   function mount() {
     if (root) return;
-    root = document.createElement('div'); root.className = 'jv'; root.id = 'jv';
-    root.innerHTML = `<canvas></canvas><div class="jv-boot" id="jvboot"></div><div class="jv-hud" id="jvhud"></div><div class="jv-sub" id="jvsub"></div>
-      <div class="jv-bar"><button class="btn sm" id="jvvoice"></button><button class="btn sm" id="jvskip">Weiter</button><button class="xbtn" id="jvx" aria-label="Schließen">${ic('x')}</button></div>`;
+    root = document.createElement('div'); root.className = 'jx'; root.id = 'jx';
+    root.innerHTML = `<canvas></canvas><div class="jx-log" id="jxlog"></div><div class="jx-stage"><div class="jx-panel" id="jxp"></div></div><div class="jx-dock" id="jxdock"></div><div class="jx-sub" id="jxsub"></div>
+      <div class="jx-bar"><select id="jxvoice" aria-label="Stimme"></select><button class="btn sm" id="jxmute"></button><button class="btn sm" id="jxskip">Weiter ›</button><button class="xbtn" id="jxx" aria-label="Schließen">${ic('x')}</button></div>
+      <button class="jx-tap" id="jxtap" hidden><i></i><b>Tagesstart</b><span>Tippen zum Starten</span></button><div class="jx-flash"></div>`;
     document.body.appendChild(root); cv = root.querySelector('canvas'); g = cv.getContext('2d');
-    root.querySelector('#jvx').onclick = close; root.querySelector('#jvskip').onclick = () => next();
-    root.querySelector('#jvvoice').onclick = () => { useVoice = !useVoice; try { localStorage.setItem(VKEY, useVoice ? 'on' : 'off'); } catch (e) { } vbtn(); if (!useVoice && window.speechSynthesis) speechSynthesis.cancel(); };
-    addEventListener('resize', () => { if (root.classList.contains('on')) resize(); });
+    root.querySelector('#jxx').onclick = () => close(true); root.querySelector('#jxskip').onclick = () => next(true);
+    root.querySelector('#jxmute').onclick = () => { useVoice = !useVoice; try { localStorage.setItem('lifeos.voice', useVoice ? 'on' : 'off'); } catch (e) { } muteBtn(); if (!useVoice) stopVoice(); };
+    root.querySelector('#jxvoice').onchange = e => { VOX.set(e.target.value); stopVoice(); speak(['So klinge ich jetzt.']); };
+    root.querySelector('#jxtap').onclick = () => { root.querySelector('#jxtap').hidden = true; unlockVoice(); begin(); };
+    addEventListener('resize', () => { if (root.classList.contains('on')) { resize(); buildLogo(); } });
   }
-  const vbtn = () => { root.querySelector('#jvvoice').innerHTML = useVoice ? '🔊 Stimme an' : '🔇 Stimme aus'; };
+  const muteBtn = () => { root.querySelector('#jxmute').textContent = useVoice ? '🔊 Stimme' : '🔇 Stumm'; };
+  function fillVoices() { VOX.load(); const sel = root.querySelector('#jxvoice'), L = VOX.list; sel.hidden = !L.length; sel.innerHTML = L.map(v => `<option value="${esc(v.name)}" ${VOX.voice && VOX.voice.name === v.name ? 'selected' : ''}>${esc(v.name.replace(/\s*\(.*?\)\s*/g, ' ').trim())}${/premium/i.test(v.name + v.voiceURI) ? ' ★★' : /enhanced|erweitert/i.test(v.name + v.voiceURI) ? ' ★' : ''}</option>`).join(''); }
   function resize() { const dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
-  function open() {
-    mount(); resize(); vbtn(); segs = dayScript(); i = -1; ending = false; parts = []; rings = [];
-    root.querySelector('#jvhud').innerHTML = ''; root.querySelector('#jvsub').textContent = '';
-    root.classList.remove('end'); root.classList.add('on', 'booting'); document.documentElement.classList.add('focusing');
-    if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(''); speechSynthesis.speak(u); } // iOS: Sprachausgabe durch die Geste freischalten
-    const boot = root.querySelector('#jvboot'), L = ['LIFE//OS KERNEL v12 ……… OK', 'SYNC SERVER ……………… OK', `STUNDENPLAN ${weekLetter(today()) ? 'WOCHE ' + weekLetter(today()) : ''} ……… GELADEN`, `SYSTEME ${MC.d ? (mcDown().length ? 'WARNUNG' : 'NOMINAL') : 'BEREIT'}`, 'STIMMMODUL ……………… ' + (window.speechSynthesis ? 'BEREIT' : 'NICHT VERFÜGBAR')];
-    boot.innerHTML = L.map((l, k) => `<div style="--d:${k * .18}s">${esc(l)}</div>`).join('') + '<b class="jv-online">ONLINE</b>';
-    t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
-    clearTimeout(tm); tm = setTimeout(() => { root.classList.remove('booting'); next(); }, 2100);
+  const geo = () => { const land = W > H * 1.05 && W > 760; return land ? { cx: W * .3, cy: H * .48, R: Math.min(W, H) * .17, land } : { cx: W / 2, cy: H * .25, R: Math.min(W * .2, H * .11), land }; };
+  function buildLogo() {
+    const G = geo(), o = document.createElement('canvas'), fs = Math.round(G.R * .62), w = Math.round(fs * 5.2), h = Math.round(fs * 1.3); o.width = w; o.height = h;
+    const x = o.getContext('2d'); x.fillStyle = '#fff'; x.font = `800 ${fs}px ${getComputedStyle(document.documentElement).getPropertyValue('--fd') || 'sans-serif'}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('LIFE//OS', w / 2, h / 2);
+    const d = x.getImageData(0, 0, w, h).data, pts = [], step = Math.max(3, Math.round(fs / 16));
+    for (let yy = 0; yy < h; yy += step) for (let xx = 0; xx < w; xx += step) if (d[(yy * w + xx) * 4 + 3] > 128) pts.push([G.cx - w / 2 + xx, G.cy - h / 2 + yy]);
+    logo = pts.map(p => ({ tx: p[0], ty: p[1], x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0 }));
   }
-  function close() { clearTimeout(tm); if (window.speechSynthesis) speechSynthesis.cancel(); cancelAnimationFrame(raf); root.classList.remove('on'); document.documentElement.classList.remove('focusing'); S.meta.dayStart = today(); save('meta'); }
-  function next() {
-    clearTimeout(tm); if (window.speechSynthesis) speechSynthesis.cancel();
-    i++; if (i >= segs.length) return finish();
-    const s = segs[i], hud = root.querySelector('#jvhud'), k = hud.children.length;
-    const card = document.createElement('div'); card.className = 'jv-card' + (s.k === 'hi' || s.k === 'bye' ? ' wide' : ''); card.style.setProperty('--c', s.c); card.style.setProperty('--k', k);
-    card.innerHTML = `<span class="jv-k">${esc({ hi: 'Begrüßung', sch: 'Schule', tasks: 'Aufgaben', exam: 'Prüfungen', study: 'Lernplan', cards: 'Gedächtnis', fit: 'Fitness', sys: 'Systeme', bye: 'Status' }[s.k] || '')}</span>${s.big ? `<b class="jv-big">${esc(s.big)}</b>` : ''}<b>${esc(s.title)}</b>${s.lines.map(l => `<em>${esc(l)}</em>`).join('')}`;
-    if (s.k !== 'bye') hud.appendChild(card);
-    [...hud.children].forEach((c, n) => c.classList.toggle('cur', n === hud.children.length - 1));
-    typeSub(s.say); rings.push({ t0: performance.now(), c: s.c }); burst(s.c);
-    const st0 = performance.now(), minT = Math.max(2400, s.say.length * 52);
-    const me = i, done = () => { if (me !== i || ending) return; clearTimeout(tm); tm = setTimeout(next, Math.max(450, minT - (performance.now() - st0))); };
-    if (useVoice && window.speechSynthesis) {
-      const u = new SpeechSynthesisUtterance(s.say); u.lang = 'de-DE'; if (voice) u.voice = voice; u.rate = 1.04; u.pitch = 1;
-      u.onboundary = () => { ampT = performance.now(); }; u.onstart = () => { ampT = performance.now(); }; u.onend = done; u.onerror = done;
-      speechSynthesis.speak(u);
-      tm = setTimeout(() => { if (me === i) next(); }, Math.max(4000, s.say.length * 95)); // Sicherheitsnetz
-    } else tm = setTimeout(next, Math.max(1900, s.say.length * 55));
+  function unlockVoice() { if (window.speechSynthesis) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { } } }
+  function stopVoice() { speakingId++; queue = []; if (window.speechSynthesis) speechSynthesis.cancel(); }
+  // Sätze nacheinander mit kleinen Pausen sprechen; Rückruf, wenn alles gesagt wurde
+  function speak(lines, onDone) {
+    stopVoice(); const id = speakingId; queue = lines.slice();
+    const nextLine = () => {
+      if (id !== speakingId) return; const line = queue.shift(); if (line == null) { onDone && onDone(); return; }
+      if (!useVoice || !window.speechSynthesis || !VOX.voice && !VOX.list.length && !speechSynthesis.getVoices().length) { ampT = performance.now(); setTimeout(nextLine, Math.max(900, line.length * 58)); return; }
+      const u = new SpeechSynthesisUtterance(line); u.lang = 'de-DE'; if (VOX.voice) u.voice = VOX.voice; u.rate = .98; u.pitch = 1;
+      let fin = false; const end = () => { if (fin) return; fin = true; setTimeout(nextLine, 260); };
+      u.onstart = () => { ampT = performance.now(); flare = 1; }; u.onboundary = () => { ampT = performance.now(); if (Math.random() < .25) flare = Math.max(flare, .6); }; u.onend = end; u.onerror = end;
+      speechSynthesis.speak(u); setTimeout(end, Math.max(2500, line.length * 110));
+    };
+    nextLine();
   }
-  function typeSub(txt) { const el = root.querySelector('#jvsub'); el.textContent = ''; let k = 0; clearInterval(el._t); el._t = setInterval(() => { k += 2; el.textContent = txt.slice(0, k); if (k >= txt.length) clearInterval(el._t); }, 28); }
-  function burst(c) { for (let k = 0; k < 40; k++) { const a = Math.random() * 6.28, v = 1 + Math.random() * 4; parts.push({ x: W / 2, y: H * .36, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c }); } }
-  function finish() {
-    ending = true; root.classList.add('end'); rings.push({ t0: performance.now(), c: '#3dffa8', big: 1 }); burst('#3dffa8'); burst('#28e0ff');
-    tm = setTimeout(close, 2600);
+  function open(fromLink) {
+    if (motionLevel() === 'off') { toast(dayScript2().map(s => s.say.join(' ')).join(' ')); return; }
+    mount(); resize(); fillVoices(); muteBtn(); segs = dayScript2(); i = -1; embers = []; beams = []; shocks = []; phase = 'idle';
+    root.querySelector('#jxp').className = 'jx-panel'; root.querySelector('#jxp').innerHTML = ''; root.querySelector('#jxdock').innerHTML = ''; root.querySelector('#jxsub').textContent = ''; root.querySelector('#jxlog').innerHTML = '';
+    root.classList.remove('fin', 'gone', 'run'); root.classList.add('on'); document.documentElement.classList.add('focusing');
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    if (fromLink) { root.querySelector('#jxtap').hidden = false; return; } // per Link/Siri geöffnet: Ton braucht ein Antippen
+    unlockVoice(); begin();
+  }
+  function begin() {
+    phase = 'boot'; t0 = performance.now(); buildLogo();
+    const L = ['LIFE//OS KERNEL ………… OK', 'SYNC ……………………… OK', `STUNDENPLAN ${weekLetter(today()) ? '· WOCHE ' + weekLetter(today()) : ''}`, `MISSION CONTROL · ${MC.d ? (mcDown().length ? 'WARNUNG' : 'NOMINAL') : 'BEREIT'}`, `STIMME · ${VOX.voice ? VOX.voice.name.toUpperCase().slice(0, 22) : 'TEXT'}`];
+    root.querySelector('#jxlog').innerHTML = L.map((l, k) => `<div style="--d:${.15 + k * .16}s">${esc(l)}</div>`).join('');
+    clearTimeout(tm); tm = setTimeout(() => { phase = 'logo'; t0 = performance.now(); tm = setTimeout(() => { phase = 'run'; root.classList.add('run'); explodeLogo(); next(); }, 2300); }, 1300);
+  }
+  function close(user) { clearTimeout(tm); stopVoice(); cancelAnimationFrame(raf); root.classList.remove('on', 'fin', 'gone'); document.documentElement.classList.remove('focusing'); if (!user || i > 1) { S.meta.dayStart = today(); save('meta'); render(); } if (location.hash === '#daystart') history.replaceState(null, '', '#dashboard'); }
+  function explodeLogo() { const G = geo(); logo.forEach(p => { const a = Math.atan2(p.y - G.cy, p.x - G.cx) + (Math.random() - .5), v = 3 + Math.random() * 6; p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v; }); shocks.push({ t0: performance.now(), c: '#3dffa8', big: 1 }); flare = 1; }
+  function panelHTML(s) {
+    const head = `<span class="jx-k">${esc({ hi: 'Begrüßung', sch: 'Schule', tasks: 'Aufgaben', exam: 'Prüfung', study: 'Lernplan', cards: 'Gedächtnis', fit: 'Training', sys: 'Systeme', bye: 'Status' }[s.k])}</span><h2 data-g="${esc(s.title)}">${esc(s.title)}</h2><p>${esc(s.sub || '')}</p>`;
+    if (s.k === 'sch' && s.lessons && s.lessons.length) {
+      const a = hm2m(s.lessons[0].start), b = hm2m(s.lessons[s.lessons.length - 1].end), n = hm2m(nowHM()), span = Math.max(30, b - a);
+      return head + `<div class="jx-tl">${s.lessons.map((l, k) => { const x = (hm2m(l.start) - a) / span * 100, w = (hm2m(l.end) - hm2m(l.start)) / span * 100, su = subj(l.sid); return `<div class="jx-ls" style="left:${x}%;width:${w}%;--c:${su.color};--d:${.5 + k * .12}s"><b>${esc(su.name.slice(0, 10))}</b><em>${esc(l.room || '')}</em></div>`; }).join('')}${n >= a && n <= b ? `<i class="jx-now" style="left:${(n - a) / span * 100}%"></i>` : ''}</div><div class="jx-tlx"><span>${s.lessons[0].start}</span><span>${s.lessons[s.lessons.length - 1].end}</span></div>`;
+    }
+    if (s.k === 'tasks') return head + `<ul class="jx-list">${s.tasks.map((x, k) => `<li style="--d:${.5 + k * .15}s" class="${x.due < today() ? 'od' : ''}"><i></i>${esc(x.title)}<em>${x.sid ? esc(subj(x.sid).name) : ''}${x.time ? ' · ' + x.time : ''}</em></li>`).join('')}</ul>`;
+    if (s.k === 'exam') return `<div class="jx-ex">${head}${s.more.length ? `<div class="jx-more">${s.more.map(e => `<span>${esc(e.title)} · ${relDay(e.date)}</span>`).join('')}</div>` : ''}</div><div class="jx-cd"><b class="cnt" data-v="${s.big}">${s.big}</b><span>${s.big === 0 ? 'HEUTE' : s.big === 1 ? 'TAG' : 'TAGE'}</span>${s.prep != null ? `<div class="jx-prep" style="--p:${s.prep}"><i></i><em>${s.prep} % vorbereitet</em></div>` : ''}</div>`;
+    if (s.k === 'study') return head + `<div class="jx-chips">${s.study.map((x, k) => `<div style="--d:${.5 + k * .14}s"><b>${esc(x.time || '—')}</b><span>${esc(x.title)}</span><em>${x.est || 45} Min.</em></div>`).join('')}</div>`;
+    if (s.k === 'cards') return `<div class="jx-ex">${head}</div><div class="jx-cd"><b class="cnt" data-v="${s.big}">${s.big}</b><span>KARTEN</span><div class="jx-deck"><i></i><i></i><i></i></div></div>`;
+    if (s.k === 'fit') return head + `<div class="jx-chips">${s.plans.map((p, k) => `<div style="--d:${.5 + k * .14}s"><b>${esc((p.name.match(/^[A-D]/) || ['▶'])[0])}</b><span>${esc(p.name.replace(/^[A-D] · /, ''))}</span><em>${(p.items || []).length} Übungen · ~${p.dur || 60} Min.</em></div>`).join('')}</div>`;
+    if (s.k === 'sys') return head + `<div class="jx-sys">${(MC.d ? MC.d.targets : []).map((t, k) => `<div class="${t.up === false ? 'dn' : 'up'}" style="--d:${.4 + k * .1}s"><i></i>${esc(t.name)}<em>${t.up === false ? 'DOWN' : t.ms != null ? t.ms + ' ms' : '…'}</em></div>`).join('')}${s.m ? `<div class="kpi2" style="--d:1s"><span>Trader heute</span><b class="${(s.m.daily_pnl_pct || 0) >= 0 ? 'g' : 'r'}">${sgn(s.m.daily_pnl_pct || 0, 2, ' %')}</b></div>` : ''}${s.q && s.q.balance ? `<div class="kpi2" style="--d:1.1s"><span>Quoten-Treffer</span><b>${Math.round(s.q.balance.hit_pct || 0)} %</b></div>` : ''}</div>`;
+    return head;
+  }
+  function next(user) {
+    clearTimeout(tm);
+    if (phase !== 'run') { if (user) { phase = 'run'; root.classList.add('run'); explodeLogo(); } else return; }
+    const P = root.querySelector('#jxp');
+    if (i >= 0 && segs[i] && segs[i].k !== 'bye') { const s0 = segs[i], chip = document.createElement('div'); chip.className = 'jx-chip'; chip.style.setProperty('--c', s0.c); chip.innerHTML = `<i></i>${esc(s0.title)}`; root.querySelector('#jxdock').appendChild(chip); }
+    i++; if (i >= segs.length) return finale();
+    const s = segs[i];
+    P.className = 'jx-panel'; void P.offsetWidth; P.style.setProperty('--c', s.c); P.innerHTML = panelHTML(s); P.classList.add('in', 'k-' + s.k);
+    P.querySelectorAll('.cnt').forEach(el => { const v = +el.dataset.v || 0, t1 = performance.now(); const st = now => { const k = Math.min(1, (now - t1) / 900); el.textContent = Math.round(v * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); });
+    const G = geo(), pr = P.getBoundingClientRect(); beams.push({ t0: performance.now(), x: G.land ? pr.left : pr.left + pr.width / 2, y: G.land ? pr.top + pr.height / 2 : pr.top, c: s.c }); shocks.push({ t0: performance.now(), c: s.c });
+    for (let k = 0; k < 40; k++) { const a = Math.random() * 6.28, v = 1 + Math.random() * 4; embers.push({ x: G.cx, y: G.cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c: s.c }); }
+    sub(s.say.join(' '));
+    const tStart = performance.now(), minT = Math.max(2600, s.say.join(' ').length * 48), me = i;
+    speak(s.say, () => { if (me !== i) return; tm = setTimeout(() => next(), Math.max(500, minT - (performance.now() - tStart))); });
+  }
+  function sub(txt) { const el = root.querySelector('#jxsub'); el.innerHTML = ''; const words = txt.split(' '); words.forEach((w, k) => { const s = document.createElement('span'); s.textContent = w; s.style.animationDelay = (k * .055) + 's'; el.append(s, ' '); }); }
+  function finale() {
+    phase = 'end'; endT = performance.now(); root.classList.add('fin'); stopVoice();
+    const G = geo(); for (let k = 0; k < 160; k++) { const a = Math.random() * 6.28, d = Math.max(W, H) * (.3 + Math.random() * .4); embers.push({ x: G.cx + Math.cos(a) * d, y: G.cy + Math.sin(a) * d, vx: -Math.cos(a) * d / 40, vy: -Math.sin(a) * d / 40, l: 1, c: Math.random() < .5 ? '#3dffa8' : '#28e0ff', inw: 1 }); }
+    tm = setTimeout(() => { shocks.push({ t0: performance.now(), c: '#ffffff', big: 2 }); root.classList.add('gone'); flare = 1; }, 1500);
+    setTimeout(() => close(), 2500);
   }
   function loop(now) {
     raf = requestAnimationFrame(loop);
-    const T = now / 1000, cx = W / 2, cy = H * .36, R = Math.min(W, H) * (W < 700 ? .2 : .14), lvl = motionLevel(), boot = clamp((now - t0) / 1600, 0, 1);
-    const speaking = now - ampT < 420 || (window.speechSynthesis && speechSynthesis.speaking && useVoice); amp += ((speaking ? .55 + Math.random() * .45 : .08) - amp) * .18;
+    const G = geo(), { cx, cy } = G, T = now / 1000, lvl = motionLevel();
+    const el = now - t0, speaking = now - ampT < 380 || (useVoice && window.speechSynthesis && speechSynthesis.speaking);
+    amp += ((speaking ? .5 + Math.random() * .5 : .07) - amp) * .2; flare *= .94;
+    let R = G.R;
+    if (phase === 'boot') R *= Math.min(1, el / 1300) * .25;
+    if (phase === 'end') { const k = Math.min(1, (now - endT) / 1500); R *= 1 + Math.sin(k * Math.PI) * .25 - (k > .85 ? (k - .85) / .15 : 0); }
     g.clearRect(0, 0, W, H);
-    // Hex-Raster
-    g.strokeStyle = 'rgba(40,224,255,.05)'; g.lineWidth = 1; const hs = 34;
-    for (let y = 0; y < H + hs; y += hs * .86) for (let x = (Math.round(y / (hs * .86)) % 2) * hs / 2; x < W + hs; x += hs) { g.beginPath(); for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + .52; g[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * hs * .5, y + Math.sin(a) * hs * .5); } g.closePath(); g.stroke(); }
-    // Energiekern: Ringe mit Segmenten
-    const sc = boot < 1 ? 1 - Math.pow(1 - boot, 3) : 1, col = segs[i] ? segs[i].c : '#3dffa8';
-    const ring2 = (r, w, segN, gap, rot, a) => { g.lineWidth = w; g.strokeStyle = a; for (let k = 0; k < segN; k++) { const s0 = rot + k / segN * 6.283; g.beginPath(); g.arc(cx, cy, r * sc, s0, s0 + 6.283 / segN - gap); g.stroke(); } };
-    g.shadowColor = col; g.shadowBlur = 14;
-    ring2(R * 1.32, 2, 36, .06, T * .25, 'rgba(40,224,255,.45)');
-    ring2(R * 1.15, 6, 6, .35, -T * .6, hexA(col, .7));
-    ring2(R * .98, 1.5, 90, .03, T * 1.1, 'rgba(160,255,230,.35)');
-    ring2(R * .8, 10 * (.5 + amp), 3, .9, T * 2, hexA(col, .55));
-    g.shadowBlur = 0;
-    // Stimm-Wellenform um den Kern
-    g.strokeStyle = hexA(col, .9); g.lineWidth = 2; g.beginPath();
-    for (let k = 0; k <= 120; k++) { const a = k / 120 * 6.283, w = Math.sin(a * 6 + T * 9) * Math.sin(a * 3 - T * 5) * amp * R * .16, r = (R * .62 + w) * sc; g[k ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
-    g.closePath(); g.stroke();
-    const grd = g.createRadialGradient(cx, cy, 0, cx, cy, R * .6); grd.addColorStop(0, 'rgba(255,255,255,.95)'); grd.addColorStop(.25, hexA(col, .85)); grd.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, R * (.42 + amp * .12) * sc, 0, 6.3); g.fill();
-    // Wellen + Partikel
-    rings = rings.filter(r => { const k = Math.max(0, (now - r.t0) / (r.big ? 1400 : 900)); if (k >= 1) return false; g.strokeStyle = hexA(r.c, 1 - k); g.lineWidth = (r.big ? 4 : 2) * (1 - k) + .5; g.beginPath(); g.arc(cx, cy, R * (1 + k * (r.big ? 6 : 1.8)), 0, 6.3); g.stroke(); return true; });
-    if (lvl !== 'off') { if (Math.random() < .5) { const a = Math.random() * 6.28, d = R * 2.4; parts.push({ x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, vx: -Math.cos(a) * 2.2, vy: -Math.sin(a) * 2.2, l: 1, c: '#9fffe0', inw: 1 }); }
-      parts = parts.filter(p => (p.l -= p.inw ? .012 : .02) > 0 && !(p.inw && Math.hypot(p.x - cx, p.y - cy) < R * .5)); parts.forEach(p => { p.x += p.vx; p.y += p.vy; if (!p.inw) { p.vx *= .97; p.vy *= .97; } g.globalAlpha = p.l; g.fillStyle = p.c; g.fillRect(p.x - 1.2, p.y - 1.2, 2.4, 2.4); }); g.globalAlpha = 1; }
-    // Scanner
-    if (lvl === 'full') { const y = (T * 160) % (H + 200) - 100; const sg = g.createLinearGradient(0, y - 60, 0, y); sg.addColorStop(0, 'rgba(40,224,255,0)'); sg.addColorStop(1, 'rgba(40,224,255,.07)'); g.fillStyle = sg; g.fillRect(0, y - 60, W, 60); }
+    // Hintergrund: Hex-Raster + Nebel
+    g.strokeStyle = 'rgba(40,224,255,.045)'; g.lineWidth = 1; const hs = 38;
+    for (let y = 0; y < H + hs; y += hs * .86) for (let x = (Math.round(y / (hs * .86)) % 2) * hs / 2; x < W + hs; x += hs) { const d = Math.hypot(x - cx, y - cy), pulse = Math.max(0, 1 - Math.abs(d - ((T * 260) % (Math.max(W, H) * 1.2))) / 60); if (pulse > 0) { g.strokeStyle = `rgba(61,255,168,${.05 + pulse * .25})`; } else g.strokeStyle = 'rgba(40,224,255,.045)'; g.beginPath(); for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + .52; g[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * hs * .5, y + Math.sin(a) * hs * .5); } g.closePath(); g.stroke(); }
+    if (phase === 'boot') { const k = Math.min(1, el / 900); g.strokeStyle = '#bff'; g.shadowColor = '#28e0ff'; g.shadowBlur = 30; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - W * k * .6, cy); g.lineTo(cx + W * k * .6, cy); g.stroke(); g.shadowBlur = 0; }
+    // 3D-Ringe
+    const col = segs[i] ? segs[i].c : '#3dffa8', assemble = phase === 'logo' ? Math.min(1, el / 1500) : phase === 'boot' ? 0 : 1;
+    if (phase !== 'boot') RINGS.forEach((rg, k) => {
+      const kk = clamp(assemble * 1.6 - k * .12, 0, 1), sc = 1 + (1 - kk) * 3.5, al = kk;
+      if (al <= 0) return;
+      const ax = rg.ax + T * rg.s * .3, ay = rg.ay + T * rg.s, rr = R * rg.r * sc, cxa = Math.cos(ax), sxa = Math.sin(ax), cya = Math.cos(ay), sya = Math.sin(ay);
+      const N = 160; g.lineWidth = rg.w; g.strokeStyle = rg.c === 'C' ? hexA(col, .75 * al) : rg.c.replace(/[\d.]+\)$/, m => (parseFloat(m) * al) + ')'); g.shadowColor = rg.c === 'C' ? col : '#28e0ff'; g.shadowBlur = lvl === 'full' ? 10 : 0;
+      g.beginPath(); let pen = false;
+      for (let n = 0; n <= N; n++) {
+        const t = n / N * 6.283, x0 = Math.cos(t) * rr, y0 = Math.sin(t) * rr, y1 = y0 * cxa, z1 = y0 * sxa, x2 = x0 * cya + z1 * sya, z2 = -x0 * sya + z1 * cya, p = 600 / (600 + z2), on = (Math.floor(n / Math.max(1, N / rg.dash)) % 2) === 0 || rg.dash > 60;
+        const X = cx + x2 * p, Y = cy + y1 * p; if (on) { pen ? g.lineTo(X, Y) : g.moveTo(X, Y); pen = true; } else pen = false;
+      }
+      g.stroke(); g.shadowBlur = 0;
+      if (kk > .95 && kk < 1 && !rg._lock) { rg._lock = 1; shocks.push({ t0: now, c: col }); }
+    });
+    if (phase === 'boot') RINGS.forEach(rg => rg._lock = 0);
+    // Kern + Stimmwelle
+    if (phase !== 'boot') {
+      const cr = R * (.42 + amp * .14);
+      g.strokeStyle = hexA(col, .95); g.lineWidth = 2.2; g.shadowColor = col; g.shadowBlur = 14; g.beginPath();
+      for (let k = 0; k <= 160; k++) { const a = k / 160 * 6.283, w = (Math.sin(a * 7 + T * 11) * .6 + Math.sin(a * 13 - T * 7) * .4) * amp * R * .2, r = R * .66 + w; g[k ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
+      g.closePath(); g.stroke(); g.shadowBlur = 0;
+      const grd = g.createRadialGradient(cx, cy, 0, cx, cy, cr * 1.8); grd.addColorStop(0, '#ffffff'); grd.addColorStop(.18, hexA(col, .95)); grd.addColorStop(.55, hexA(col, .25)); grd.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, cr * 1.8, 0, 6.3); g.fill();
+      // Anamorpher Lichtstreifen
+      const fl = Math.max(flare, amp * .5); if (fl > .05 && lvl === 'full') { const lg = g.createLinearGradient(cx - W * .5, cy, cx + W * .5, cy); lg.addColorStop(0, 'rgba(40,224,255,0)'); lg.addColorStop(.5, `rgba(200,255,250,${fl * .55})`); lg.addColorStop(1, 'rgba(40,224,255,0)'); g.fillStyle = lg; g.fillRect(cx - W * .5, cy - 1.5 - fl * 2, W, 3 + fl * 4); }
+    }
+    // Partikel-Logo
+    if ((phase === 'logo' || phase === 'run') && logo.length) {
+      logo = logo.filter(p => p.l == null || p.l > 0);
+      logo.forEach(p => { if (phase === 'logo') { p.x += (p.tx - p.x) * .085; p.y += (p.ty - p.y) * .085; } else { p.x += p.vx; p.y += p.vy; p.vx *= .96; p.vy *= .96; p.l = (p.l ?? 1) - .02; } g.globalAlpha = p.l ?? 1; g.fillStyle = Math.random() < .03 ? '#fff' : '#9fffe0'; g.fillRect(p.x - 1.2, p.y - 1.2, 2.4, 2.4); });
+      g.globalAlpha = 1;
+      if (phase === 'logo' && el > 1500 && lvl === 'full' && Math.random() < .3) { const y = cy + (Math.random() - .5) * R * .7; g.fillStyle = 'rgba(255,45,111,.35)'; g.fillRect(cx - R * 1.8, y, R * 3.6, 2); }
+    }
+    // Lichtstrahlen Kern → Panel
+    beams = beams.filter(b => { const k = (now - b.t0) / 900; if (k >= 1 && k > 3) return false; const p = Math.min(1, k * 1.8), x = cx + (b.x - cx) * p, y = cy + (b.y - cy) * p; g.strokeStyle = hexA(b.c, Math.max(0, .9 - Math.max(0, k - .5))); g.lineWidth = 3 * Math.max(.2, 1 - k * .6); g.shadowColor = b.c; g.shadowBlur = 16; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); g.shadowBlur = 0; if (p < 1) { g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 4, 0, 6.3); g.fill(); } return k < 1.6; });
+    // Schockwellen
+    shocks = shocks.filter(sh => { const k = (now - sh.t0) / (sh.big ? 1300 : 800); if (k >= 1 || k < 0) return k < 0; g.strokeStyle = hexA(sh.c === '#ffffff' ? '#ffffff' : sh.c, 1 - k); g.lineWidth = (sh.big ? 5 : 2) * (1 - k) + .5; g.beginPath(); g.arc(cx, cy, R * (1 + k * (sh.big === 2 ? 14 : sh.big ? 6 : 2.2)), 0, 6.3); g.stroke(); return true; });
+    // Glut / Funken (einströmend zum Kern)
+    if (lvl !== 'off' && phase !== 'boot') { if (Math.random() < .55) { const a = Math.random() * 6.28, d = R * (2.4 + Math.random()); embers.push({ x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, vx: -Math.cos(a) * 1.8 + Math.cos(a + 1.57) * 1.2, vy: -Math.sin(a) * 1.8 + Math.sin(a + 1.57) * 1.2, l: 1, c: '#9fffe0', inw: 1 }); }
+      embers = embers.filter(p => (p.l -= p.inw ? .01 : .018) > 0 && !(p.inw && Math.hypot(p.x - cx, p.y - cy) < R * .4)); embers.forEach(p => { p.x += p.vx; p.y += p.vy; if (p.inw) { const dx = cx - p.x, dy = cy - p.y, d = Math.hypot(dx, dy) || 1; p.vx += dx / d * .05; p.vy += dy / d * .05; } else { p.vx *= .97; p.vy *= .97; } g.globalAlpha = Math.min(1, p.l); g.fillStyle = p.c; g.fillRect(p.x - 1.3, p.y - 1.3, 2.6, 2.6); }); g.globalAlpha = 1; }
   }
   return { open, close };
 })();
 ACT.dayStart = () => JV.open();
+addEventListener('hashchange', () => { if (location.hash === '#daystart') JV.open(true); });
+setTimeout(() => { if (location.hash === '#daystart') JV.open(true); }, 2600);
+/* =====================================================================
+   SIRI & KURZBEFEHLE: Einrichtung + Test direkt in der App.
+   „Hey Siri, LIFE OS“ → Satz diktieren → wird eingetragen, Siri liest
+   die Bestätigung vor. In der App kommt es als Siri-Übertragung an.
+   ===================================================================== */
+let SIRI_LAST = '';
+function siriPanel() {
+  if (!SV.on) return panel('Siri & Kurzbefehle', '<p class="sub" style="margin:0">Siri-Befehle gibt es in der eigenen LIFE//OS-App auf deinem Server.</p>', { span: 's12', acc: 'var(--p)' });
+  const u = (SV.cfg && SV.cfg.shortcut_url) || '', full = u.startsWith('http') ? u : location.origin + u, site = location.origin;
+  return `<section class="panel s12 siripanel" style="--acc:var(--p)"><div class="ph"><h3>Siri &amp; Kurzbefehle</h3></div>
+  <div class="siri-wrap"><div class="siri-orb" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+  <div class="siri-txt"><p class="dim" style="margin-top:0">Sag einfach <b>„Hey Siri, LIFE OS“</b> und dann zum Beispiel:</p>
+    <div class="siri-ex">${['Hausaufgabe Mathe AB 3 Nr. 1 bis 3 bis Donnerstag', 'Klausur Physik am 20.1. Themen Induktion und Wechselstrom', 'Termin Zahnarzt Dienstag 15:30', 'Note Englisch 11 Klausur', 'Erinnere mich an Mama anrufen um 18 Uhr', 'Was steht heute an?'].map(x => `<button class="sxe" data-act="siriTry" data-v="${esc(x)}">„${esc(x)}“</button>`).join('')}</div>
+    <div class="siri-test"><input id="siriin" placeholder="Hier testen: Satz eintippen …" enterkeyhint="send"><button class="btn pri" data-act="siriTry">${ic('send')}Testen</button></div><div class="siri-ans" id="siriout">${SIRI_LAST}</div></div></div>
+  <details class="siri-how"><summary>So richtest du den Kurzbefehl ein (2 Minuten)</summary><ol>
+    <li>Öffne die App <b>Kurzbefehle</b> → <b>+</b> (neuer Kurzbefehl).</li>
+    <li>Aktion <b>„Diktieren“</b> hinzufügen (Sprache: Deutsch, Diktat beenden: „Nach Pause“).</li>
+    <li>Aktion <b>„Inhalte von URL abrufen“</b>: URL = deinen Link unten einfügen · auf <b>›</b> tippen · Methode <b>POST</b> · Anfragetext <b>JSON</b> · Feld <b>text</b> = Variable <b>„Diktierter Text“</b>.</li>
+    <li>Aktion <b>„Text sprechen“</b> mit <b>„Inhalte von URL“</b> (oder „Ergebnis anzeigen“).</li>
+    <li>Oben den Namen <b>LIFE OS</b> geben – fertig. Jetzt: „Hey Siri, LIFE OS“.</li></ol>
+    <div class="cmd"><code>${esc(full)}</code><button class="btn sm" data-act="liveCopy" data-v="${esc(full)}">${ic('copy')}Link kopieren</button></div>
+    <p class="sub">Der Link ist dein persönlicher Schlüssel – nicht teilen. Bonus: Ein zweiter Kurzbefehl „Tagesstart“ mit der Aktion <b>„URL öffnen“</b> → <code>${esc(site)}/#daystart</code> startet die J.A.R.V.I.S.-Sequenz per Siri.</p></details></section>`;
+}
+ACT.siriTry = async d => {
+  const inp = $('#siriin'), txt = (d.v || (inp && inp.value) || '').trim(); if (!txt) { inp && inp.focus(); return; }
+  if (inp) inp.value = txt;
+  const out = $('#siriout'), orb = $('.siri-orb'); orb && orb.classList.add('talk'); out.innerHTML = '<span class="dots"><i></i><i></i><i></i></span>';
+  try {
+    const u = SV.cfg && SV.cfg.shortcut_url; const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: txt }) });
+    const a = await r.text(); SIRI_LAST = `<b>Siri:</b> ${esc(a)}`; out.innerHTML = SIRI_LAST; out.classList.remove('pop'); void out.offsetWidth; out.classList.add('pop');
+    if (window.speechSynthesis && typeof VOX !== 'undefined' && localStorage.getItem('lifeos.voice') !== 'off') { const v = new SpeechSynthesisUtterance(a); v.lang = 'de-DE'; if (VOX.voice) v.voice = VOX.voice; speechSynthesis.cancel(); speechSynthesis.speak(v); }
+    setTimeout(() => svPoll && svPoll(), 300);
+  } catch (e) { out.textContent = 'Keine Verbindung zum Server.'; }
+  setTimeout(() => orb && orb.classList.remove('talk'), 2200);
+};
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'siriin') { e.preventDefault(); ACT.siriTry({}); } });
 /* =====================================================================
    DASHBOARD
    ===================================================================== */
@@ -4821,7 +5042,7 @@ V.settings = () => {
   <section class="panel s6" style="--acc:var(--g)"><div class="ph"><h3>Daten & Speicher</h3></div>
    <div class="list"><div class="row"><span class="dot ${store.syncSt === 'ok' ? 'ok' : 'warn'}"></span><div class="main"><div class="t">${esc(store.syncTxt || '—')}</div><div class="m">${SV.on ? 'Auf deinem Server gespeichert, synchronisiert iPhone und iPad, tägliche Sicherung (30 Tage).' : store.db ? 'In deinem Claude-Konto gespeichert und lokal zwischengespeichert.' : 'Nur in diesem Browser gespeichert.'} · ${de(bytes / 1024)} KB</div></div></div>${M.demo ? `<div class="row"><span class="tag demo">DEMO</span><div class="main"><div class="t">Demo-Daten geladen</div><div class="m">Beispieldaten, nicht deine echten Werte</div></div><button class="btn sm" data-act="clearDemo">Löschen</button></div>` : ''}</div>
    <div class="btns" style="margin-top:12px;justify-content:flex-start"><button class="btn" data-act="addStarter">${ic('spark')}Startpaket: Basketball-Plan &amp; Projekte</button><button class="btn" data-act="exportData">${ic('copy')}Backup kopieren</button><button class="btn" data-act="importData">Backup importieren</button><button class="btn" data-act="addStarter">Projekte &amp; Trainingsplan hinzufügen</button><button class="btn" data-act="loadDemo">Demo-Daten laden</button><button class="btn danger" data-act="resetAll">${ic('trash')}Alles zurücksetzen</button></div></section>
-  ${notifyPanel()}${motionPanel()}${panel('Integrationen', `<div class="scroll"><table class="tbl"><thead><tr><th>Funktion</th><th>Status</th></tr></thead><tbody>${integ.map(([n, w, s]) => `<tr><td>${esc(n)}</td><td><span class="tag" style="color:${w ? 'var(--g)' : s === 'Geplant' ? 'var(--mute)' : 'var(--o)'}">${w ? 'AKTIV' : s === 'Geplant' ? 'GEPLANT' : 'AUS'}</span> <span class="sub">${esc(s)}</span></td></tr>`).join('')}</tbody></table></div><div class="sub" style="margin-top:10px">Geplante Integrationen sind nicht aktiv. LIFE//OS tut nie so, als wäre etwas verbunden, das es nicht ist.</div>`, { span: 's8', acc: 'var(--p)' })}
+  ${notifyPanel()}${motionPanel()}${siriPanel()}${panel('Integrationen', `<div class="scroll"><table class="tbl"><thead><tr><th>Funktion</th><th>Status</th></tr></thead><tbody>${integ.map(([n, w, s]) => `<tr><td>${esc(n)}</td><td><span class="tag" style="color:${w ? 'var(--g)' : s === 'Geplant' ? 'var(--mute)' : 'var(--o)'}">${w ? 'AKTIV' : s === 'Geplant' ? 'GEPLANT' : 'AUS'}</span> <span class="sub">${esc(s)}</span></td></tr>`).join('')}</tbody></table></div><div class="sub" style="margin-top:10px">Geplante Integrationen sind nicht aktiv. LIFE//OS tut nie so, als wäre etwas verbunden, das es nicht ist.</div>`, { span: 's8', acc: 'var(--p)' })}
   ${panel('Über', `<p class="sub" style="margin:0 0 10px">LIFE//OS v2.0 · Web-App in einer Datei. Mobile-first für iPhone und iPad, läuft auch am Desktop.</p><p class="sub" style="margin:0 0 10px">Tipp: Öffne die App über die Claude-App oder pinne den Link in deiner Artefakt-Galerie für schnellen Zugriff. ⌘K bzw. die Lupe öffnet das Spotlight.</p><p class="sub" style="margin:0">Module: ${MODS.length - 2} · Einträge: ${S.tasks.length + S.workouts.length + S.tx.length + S.grades.length + S.notes.length}</p>`, { span: 's4', acc: 'var(--t)' })}
   </div>`;
 };
