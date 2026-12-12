@@ -610,6 +610,62 @@ a.si{text-decoration:none}
 .kinettip{position:absolute;z-index:2;min-width:150px;max-width:220px;padding:8px 10px;border-radius:6px;border:1px solid var(--line2);background:rgba(5,11,15,.94);backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.5);display:grid;gap:2px;pointer-events:none;animation:fade .15s}
 .kinettip b{font-weight:600;font-size:13px}.kinettip span{font-size:12px;color:var(--dim)}.kinettip em{font-style:normal;font-size:11px;color:var(--mute);margin-top:2px}
 .kinettip[hidden]{display:none}
+
+/* ---------- Fokus-Modus ---------- */
+.focus{position:fixed;inset:0;z-index:90;display:none;background:radial-gradient(ellipse at 50% 45%,#08191d,#020609 70%);color:var(--ink);overflow:hidden}
+.focus.on{display:block;animation:fade .5s}
+.focus canvas{position:absolute;inset:0;width:100%;height:100%}
+.fhead{position:absolute;left:0;right:0;top:calc(18px + env(safe-area-inset-top));text-align:center;pointer-events:none}
+.fsub{display:inline-flex;align-items:center;gap:8px;font:500 13px var(--fm);letter-spacing:.06em;color:var(--dim);padding:6px 12px;border:1px solid var(--line);border-radius:20px;background:rgba(4,9,13,.6)}
+.fsub i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 8px currentColor}
+.ftime{font:300 clamp(54px,11vw,96px) var(--fm);letter-spacing:.04em;margin-top:6px;text-shadow:0 0 30px rgba(61,255,168,.35);transition:opacity .4s}
+.fmeta{font:500 12px var(--fm);color:var(--mute);letter-spacing:.08em}
+.focus.paused .ftime{opacity:.45;animation:blink 2s ease-in-out infinite}
+.focus.paused canvas{filter:saturate(.4) brightness(.75);transition:filter .6s}
+.fbar{position:absolute;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:12px}
+.fbar .btn{min-width:130px;backdrop-filter:blur(10px);background:rgba(6,14,18,.7)}
+.focus.won .fbar,.focus.torn .fbar{opacity:0;pointer-events:none;transition:opacity .4s}
+.focus.won .ftime{color:var(--g);text-shadow:0 0 40px rgba(61,255,168,.8)}
+.fcard{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(420px,calc(100% - 32px));padding:18px;border-radius:14px;border:1px solid rgba(61,255,168,.35);background:rgba(5,12,16,.94);backdrop-filter:blur(16px);box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px rgba(61,255,168,.12);animation:fcard .5s cubic-bezier(.25,1.35,.45,1);z-index:3}
+.fcard[hidden]{display:none}
+.fcard b{font:600 20px var(--fd);letter-spacing:.04em;display:block;margin-bottom:6px}
+.fcard p{color:var(--dim);margin:0 0 6px}.fcard .q{color:var(--ink);margin-top:12px}
+.fcard .btns{margin-top:12px}
+@keyframes fcard{from{transform:translate(-50%,30px);opacity:0}}
+.fplay{width:38px;height:38px;flex:none;color:var(--g);border-color:rgba(61,255,168,.35);background:rgba(61,255,168,.06);margin-left:6px}
+.fplay svg{width:15px;height:15px}
+.fplay:hover{box-shadow:0 0 14px rgba(61,255,168,.3)}
+
+/* ---------- Lernplan-Autopilot ---------- */
+.aplan{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.aphd{display:flex;align-items:center;gap:10px;margin-bottom:6px}.aphd b{font-weight:600}.aphd .sub{flex:1}
+.popts{display:grid;gap:6px;margin-bottom:12px}.popts label{font-size:12px;color:var(--mute);margin-top:4px}
+.pchips{display:flex;gap:6px;flex-wrap:wrap}
+.pchips button{border:1px solid var(--line2);background:rgba(4,9,13,.6);color:var(--dim);border-radius:18px;padding:7px 13px;font-size:13px;cursor:pointer;transition:.2s}
+.pchips button.on{color:var(--g);border-color:rgba(61,255,168,.5);background:rgba(61,255,168,.1);box-shadow:0 0 12px rgba(61,255,168,.15)}
+.mission{border:1px solid var(--line);border-radius:10px;background:rgba(3,8,11,.7);margin-bottom:12px}
+.mscroll{max-height:min(46vh,420px);overflow-y:auto;padding:6px 4px}
+.msvg{display:block;max-width:100%}
+.msvg .mlab{font:500 10.5px var(--fm);fill:var(--mute)}
+.msvg .mt{font:500 12.5px var(--fb);fill:var(--ink)}.msvg .mt.rep{fill:#9be9ff}.msvg .mt.final{fill:#ff9db0}.msvg .mt.exam{fill:#ffcf87;font-weight:600}.msvg .mt.start{fill:var(--dim)}
+.msvg .ms{font:400 10.5px var(--fm);fill:var(--mute)}
+.msvg .mth{stroke-dasharray:1;stroke-dashoffset:0}
+.msvg.anim .mth{stroke-dashoffset:1;animation:mth 1.2s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes mth{to{stroke-dashoffset:0}}
+.msvg.anim .mrow{animation:rowin .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:var(--d)}
+.msvg .mnode,.msvg .mexam{transform-box:fill-box;transform-origin:center;transition:filter .3s}
+.msvg.anim .mnode,.msvg.anim .mexam{animation:mpop .5s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:var(--d)}
+@keyframes mpop{from{transform:scale(0)}}
+.msvg .lit{filter:drop-shadow(0 0 6px #3dffa8) brightness(1.6)}
+.msvg .mexam.lit{filter:drop-shadow(0 0 10px #ffb547) brightness(1.5)}
+.msvg.done .mexam{animation:exw .9s ease-out}
+@keyframes exw{50%{transform:scale(1.6)}}
+.msvg #mspider{opacity:0;transition:opacity .3s}.msvg.launch #mspider{opacity:1}
+.msvg .sg{filter:drop-shadow(0 0 4px #3dffa8)}
+.msvg.launch .sgl{transform-box:fill-box;transform-origin:0 0;animation:sgl .18s ease-in-out infinite alternate}
+.msvg.launch .sgl.b{animation-delay:.09s}
+@keyframes sgl{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.mo-off .focus canvas{filter:none}
 </style>
 <script>
 {
@@ -799,6 +855,7 @@ const IC = {
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   send: '<path d="M4 12 20 4l-6 16-2.5-6.5z"/><path d="m11.5 13.5 3-3"/>',
+  pause: '<path d="M9 6v12M15 6v12"/>',
   play: '<path d="M7 4.5v15l12-7.5z"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="1"/>',
   ball: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6 6c3 3 3 9 0 12M18 6c-3 3-3 9 0 12"/>',
@@ -1215,7 +1272,7 @@ Object.assign(ACT, {
 function taskRow(t, { showDue = true } = {}) {
   const p = t.pid && byId('projects', t.pid), s = t.sid && byId('subjects', t.sid);
   const od = !t.done && t.due && t.due < today();
-  return `<div class="row ${t.done ? 'done' : ''} pri${t.pri || 2}" style="padding-left:10px">${ckBtn(t.done, 'task', t.id)}<div class="main" data-act="editTask" data-id="${t.id}"><div class="t">${esc(t.title)}</div><div class="m">${showDue && t.due ? `<span class="${od ? 'dn' : ''}">${relDay(t.due)}${t.time ? ' · ' + esc(t.time) : ''}</span>` : ''}${p ? `<span style="color:${p.color || 'var(--p)'}">${esc(p.name)}</span>` : ''}${s ? `<span style="color:${s.color}">${esc(s.name)}</span>` : ''}${!p && !s ? `<span style="color:${AREAS[t.area]?.[1]}">${AREAS[t.area]?.[0] || ''}</span>` : ''}${t.rep ? '<span>↻</span>' : ''}${t.est ? `<span>${t.est} Min.</span>` : ''}</div></div></div>`;
+  return `<div class="row ${t.done ? 'done' : ''} pri${t.pri || 2}" style="padding-left:10px">${ckBtn(t.done, 'task', t.id)}<div class="main" data-act="editTask" data-id="${t.id}"><div class="t">${esc(t.title)}</div><div class="m">${showDue && t.due ? `<span class="${od ? 'dn' : ''}">${relDay(t.due)}${t.time ? ' · ' + esc(t.time) : ''}</span>` : ''}${p ? `<span style="color:${p.color || 'var(--p)'}">${esc(p.name)}</span>` : ''}${s ? `<span style="color:${s.color}">${esc(s.name)}</span>` : ''}${!p && !s ? `<span style="color:${AREAS[t.area]?.[1]}">${AREAS[t.area]?.[0] || ''}</span>` : ''}${t.rep ? '<span>↻</span>' : ''}${t.est ? `<span>${t.est} Min.</span>` : ''}</div></div>${t.kind === 'study' && !t.done ? `<button class="ibtn fplay" data-act="focusTask" data-id="${t.id}" aria-label="Fokus-Modus starten">${ic('play')}</button>` : ''}</div>`;
 }
 function timeline(items, empty = 'Nichts geplant') {
   if (!items.length) return `<div class="empty">${empty}</div>`;
@@ -1540,7 +1597,7 @@ function spotItems(qRaw) {
     out.push({ g: 'Schnellaktion', t: `„${qRaw.trim()}“ als Aufgabe anlegen`, m: 'Heute fällig · Enter', ic: 'plus', c: '#3dffa8', run: () => { upsert('tasks', { title: qRaw.trim(), area: 'life', pri: 2, due: today(), done: false, created: today() }); render(); toast('Aufgabe hinzugefügt'); } });
     if (store.ai) out.push({ g: 'Schnellaktion', t: `KI fragen: „${qRaw.trim()}“`, m: 'Antwort im KI-Assistenten', ic: 'spark', c: '#a98bff', run: () => { ACT.go({ v: 'ai' }); setTimeout(() => aiSend(qRaw.trim()), 60); } });
   }
-  [['AI Trader Live-Stand', 'trend', () => ACT.goLive()], ['Quotenradar Live-Stand', 'ball', () => ACT.goLive()], ['Neue Aufgabe', 'check', () => taskForm()], ['Neuer Termin', 'cal', () => eventForm()], ['Ausgabe eintragen', 'wallet', () => txForm({}, { type: 'out' })], ['Einnahme eintragen', 'wallet', () => txForm({}, { type: 'in' })], ['Workout eintragen', 'bolt', () => workoutEditor()], ['Neue Notiz', 'note', () => noteForm()], ['Lerneinheit eintragen', 'book', () => studyForm()], ['Note eintragen', 'trend', () => gradeForm()], ['Neues Ziel', 'target', () => goalForm()], ['Wurfeinheit eintragen', 'ball', () => shotForm()], ['Fokus-Timer', 'clock', go('school', 'study')], ['Backup kopieren', 'copy', () => ACT.exportData()]]
+  [['AI Trader Live-Stand', 'trend', () => ACT.goLive()], ['Quotenradar Live-Stand', 'ball', () => ACT.goLive()], ['Fokus-Modus starten', 'play', () => focusSheet()], ['Neue Aufgabe', 'check', () => taskForm()], ['Neuer Termin', 'cal', () => eventForm()], ['Ausgabe eintragen', 'wallet', () => txForm({}, { type: 'out' })], ['Einnahme eintragen', 'wallet', () => txForm({}, { type: 'in' })], ['Workout eintragen', 'bolt', () => workoutEditor()], ['Neue Notiz', 'note', () => noteForm()], ['Lerneinheit eintragen', 'book', () => studyForm()], ['Note eintragen', 'trend', () => gradeForm()], ['Neues Ziel', 'target', () => goalForm()], ['Wurfeinheit eintragen', 'ball', () => shotForm()], ['Fokus-Timer', 'clock', go('school', 'study')], ['Backup kopieren', 'copy', () => ACT.exportData()]]
     .filter(a => has(a[0])).forEach(a => out.push({ g: 'Aktionen', t: a[0], ic: a[1], c: '#28e0ff', run: a[2] }));
   allLinks().filter(l => l.url && (has(l.name) || has(l.desc) || has('app') || has('website'))).forEach(l => out.push({ g: 'Apps', t: l.name, m: (l.desc ? l.desc + ' · ' : '') + hostOf(l.url), ic: l.icon || 'link', c: l.color, href: l.url }));
   allLinks().filter(l => !l.url && has(l.name)).forEach(l => out.push({ g: 'Apps', t: `${l.name} verknüpfen`, m: 'Adresse eintragen', ic: 'link', c: l.color, run: () => linkForm(l) }));
@@ -1732,39 +1789,20 @@ const spiderOn = () => { let v = 'on'; try { v = localStorage.getItem(SPK) || 'o
 ACT.spiderToggle = () => { let v = 'on'; try { v = localStorage.getItem(SPK) === 'off' ? 'on' : 'off'; localStorage.setItem(SPK, v); } catch (e) { } render(); toast(v === 'on' ? 'KI-Spinne ist wach' : 'KI-Spinne schläft'); };
 
 /* ---------------- (1) Krabbelnde Spinne ---------------- */
-const SPIDER = (() => {
-  const cv = document.createElement('canvas'); cv.id = 'spider'; cv.setAttribute('aria-hidden', 'true');
-  cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:35';
-  document.body.appendChild(cv);
-  const g = cv.getContext('2d');
-  let W = 0, H = 0, dpr = 1, sc = 1;
-  const resize = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); sc = W < 700 ? .8 : 1; };
-  resize(); addEventListener('resize', resize);
-  const B = { x: W * .8, y: H * .7, a: -Math.PI * .75, v: 0, w: 0 };
-  // Körper-Koordinaten: x = vorne, y = rechts. Beine sitzen rund um den Vorderkörper (Zentrum x=4).
-  const HIPA = [.55, 1.15, 1.75, 2.35];               // Winkel der Hüfte am Vorderkörper
-  const REST = [[.5, 53], [1.2, 50], [1.95, 48], [2.65, 55]]; // Ruhe-Fußposition: Winkel, Abstand
+/* Spinnen-Motor: Körper, Bein-IK, Wechselgang, Zeichnen. Wiederverwendbar (App-Spinne + Fokus-Netzweberin). */
+function makeSpider(g, { scale = () => 1, bounds = () => [0, 0, innerWidth, innerHeight], maxSpeed = 1.9 } = {}) {
+  const B = { x: 0, y: 0, a: -Math.PI * .75, v: 0, w: 0 };
+  const HIPA = [.55, 1.15, 1.75, 2.35];
+  const REST = [[.5, 53], [1.2, 50], [1.95, 48], [2.65, 55]];
   const L1 = 26, L2 = 29, CEPH = 4, HIPR = 5.5;
   const legs = range(8, i => { const side = i < 4 ? -1 : 1, k = i % 4; return { side, k, grp: (k + (side > 0 ? 1 : 0)) % 2, f: null, from: null, to: null, t: 1, bend: 0 }; });
+  const sc = () => scale();
   const toW = (x, y) => [B.x + x * Math.cos(B.a) - y * Math.sin(B.a), B.y + x * Math.sin(B.a) + y * Math.cos(B.a)];
   const toB = (x, y) => { const dx = x - B.x, dy = y - B.y; return [dx * Math.cos(B.a) + dy * Math.sin(B.a), -dx * Math.sin(B.a) + dy * Math.cos(B.a)]; };
-  const hip = l => { const a = l.side * HIPA[l.k]; return toW((CEPH + Math.cos(a) * HIPR) * sc, Math.sin(a) * HIPR * sc); };
-  const ideal = (l, lead = 0) => { const [ang, d] = REST[l.k], a = l.side * ang; return toW((CEPH + Math.cos(a) * d) * sc + lead, Math.sin(a) * d * sc); };
-  let wander = null, rest = 0, poi = null, ptr = null, lastFrame = 0, prev = 0, idle = 0;
-  const setPtr = (x, y, strong) => { ptr = { x, y, t: performance.now(), strong }; };
-  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') setPtr(e.clientX, e.clientY, false); }, { passive: true });
-  addEventListener('pointerdown', e => setPtr(e.clientX, e.clientY, true), { passive: true });
-  document.addEventListener('lifeos:poi', e => { poi = { x: e.detail.x, y: e.detail.y, t: performance.now() }; });
-  function pickTarget(now) {
-    if (poi && now - poi.t < 3500) return { x: poi.x, y: poi.y, stop: 34 * sc };
-    if (ptr && now - ptr.t < (ptr.strong ? 6000 : 2500)) return { x: ptr.x, y: ptr.y, stop: 52 * sc };
-    const arrived = wander && Math.hypot(wander.x - B.x, wander.y - B.y) < 24;
-    if (!wander || (arrived && now > rest)) { const m = 70; wander = { x: m + Math.random() * (W - 2 * m), y: m + 50 + Math.random() * (H - 2 * m - 110) }; rest = now + 2000 + Math.random() * 5000; }
-    return { x: wander.x, y: wander.y, stop: 8 };
-  }
-  // Zwei-Segment-IK; das Knie zeigt immer nach außen (weg von der Körperachse) – mit Hysterese, damit es nicht springt
+  const hip = l => { const a = l.side * HIPA[l.k], s = sc(); return toW((CEPH + Math.cos(a) * HIPR) * s, Math.sin(a) * HIPR * s); };
+  const ideal = (l, lead = 0) => { const [ang, d] = REST[l.k], a = l.side * ang, s = sc(); return toW((CEPH + Math.cos(a) * d) * s + lead, Math.sin(a) * d * s); };
   function ik(l, h, f) {
-    const l1 = L1 * sc, l2 = L2 * sc; let dx = f[0] - h[0], dy = f[1] - h[1], d = Math.hypot(dx, dy); const max = (l1 + l2) * .985;
+    const s = sc(), l1 = L1 * s, l2 = L2 * s; let dx = f[0] - h[0], dy = f[1] - h[1], d = Math.hypot(dx, dy); const max = (l1 + l2) * .985;
     if (d > max) { f = [h[0] + dx / d * max, h[1] + dy / d * max]; d = max; dx = f[0] - h[0]; dy = f[1] - h[1]; }
     d = Math.max(d, Math.abs(l1 - l2) + 1);
     const base = Math.atan2(dy, dx), al = Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1));
@@ -1773,83 +1811,100 @@ const SPIDER = (() => {
     if (!l.bend) l.bend = la >= lb ? 1 : -1; else if (l.bend === 1 && lb > la + 6) l.bend = -1; else if (l.bend === -1 && la > lb + 6) l.bend = 1;
     return [l.bend === 1 ? ka : kb, f];
   }
-  function update(now, dt) {
-    const T = pickTarget(now), dx = T.x - B.x, dy = T.y - B.y, d = Math.hypot(dx, dy);
+  // T = Ziel {x, y, stop}; gibt zurück, ob sich noch etwas bewegt
+  function update(T, dt) {
+    const s = sc(), [x0, y0, x1, y1] = bounds(), dx = T.x - B.x, dy = T.y - B.y, d = Math.hypot(dx, dy);
     let da = Math.atan2(dy, dx) - B.a; da = Math.atan2(Math.sin(da), Math.cos(da));
-    const facing = Math.cos(da);                                    // erst drehen, dann loslaufen
-    const want = d > T.stop ? Math.min(1.9 * sc, (d - T.stop) * .04 + .25) * clamp(facing, .15, 1) : 0;
+    const facing = Math.cos(da), ms = (T.speed || maxSpeed) * s;
+    const want = d > T.stop ? Math.min(ms, (d - T.stop) * .04 + .25) * clamp(facing, .15, 1) : 0;
     B.v += (want - B.v) * Math.min(1, .07 * dt);
-    const turn = d > T.stop * .6 ? clamp(da, -1, 1) * .045 : 0;
+    const turn = d > Math.max(2, T.stop * .6) ? clamp(da, -1, 1) * .045 : 0;
     B.w += (turn - B.w) * Math.min(1, .12 * dt); B.a += B.w * dt;
-    B.x = clamp(B.x + Math.cos(B.a) * B.v * dt, 12, W - 12); B.y = clamp(B.y + Math.sin(B.a) * B.v * dt, 12, H - 12);
+    B.x = clamp(B.x + Math.cos(B.a) * B.v * dt, x0 + 12, x1 - 12); B.y = clamp(B.y + Math.sin(B.a) * B.v * dt, y0 + 12, y1 - 12);
     const stepping = [0, 0]; legs.forEach(l => { if (l.t < 1) stepping[l.grp]++; });
-    const thr = 17 * sc, speed = (.11 + B.v * .035 + Math.abs(B.w) * 1.2) * dt;
+    const thr = 17 * s, speed = (.11 + B.v * .035 + Math.abs(B.w) * 1.2) * dt;
     legs.forEach(l => {
       if (!l.f) { l.f = ideal(l); return; }
-      if (l.t < 1) {
-        l.to = ideal(l, B.v * 7);                                   // Ziel wandert mit, solange der Fuß in der Luft ist
-        l.t = Math.min(1, l.t + speed); const e = l.t * l.t * (3 - 2 * l.t);
-        l.f = [l.from[0] + (l.to[0] - l.from[0]) * e, l.from[1] + (l.to[1] - l.from[1]) * e]; return;
-      }
+      if (l.t < 1) { l.to = ideal(l, B.v * 7); l.t = Math.min(1, l.t + speed); const e = l.t * l.t * (3 - 2 * l.t); l.f = [l.from[0] + (l.to[0] - l.from[0]) * e, l.from[1] + (l.to[1] - l.from[1]) * e]; return; }
       const id = ideal(l), off = Math.hypot(l.f[0] - id[0], l.f[1] - id[1]);
-      const h = hip(l), reach = Math.hypot(l.f[0] - h[0], l.f[1] - h[1]) > (L1 + L2) * sc * .95;
+      const h = hip(l), reach = Math.hypot(l.f[0] - h[0], l.f[1] - h[1]) > (L1 + L2) * s * .95;
       if ((off > thr && !stepping[1 - l.grp]) || off > thr * 2.2 || reach) { l.from = l.f; l.t = 0; l.to = ideal(l, B.v * 7); stepping[l.grp]++; }
     });
     return B.v > .04 || Math.abs(B.w) > .002 || legs.some(l => l.t < 1);
   }
-  function draw(now) {
-    g.clearRect(0, 0, W, H);
-    g.fillStyle = 'rgba(0,0,0,.32)'; g.beginPath(); g.ellipse(B.x + 3, B.y + 7, 26 * sc, 19 * sc, B.a, 0, 6.3); g.fill();
+  function draw(now, { shadow = true, glow = 1 } = {}) {
+    const s = sc();
+    if (shadow) { g.fillStyle = 'rgba(0,0,0,.32)'; g.beginPath(); g.ellipse(B.x + 3, B.y + 7, 26 * s, 19 * s, B.a, 0, 6.3); g.fill(); }
     g.lineCap = 'round'; g.lineJoin = 'round';
-    // hintere Beine zuerst, damit sich nichts unschön überlagert
     [...legs].sort((a, b) => b.k - a.k).forEach(l => {
       if (!l.f) return;
       const h = hip(l), [kn, f] = ik(l, h, l.f), lift = l.t < 1 ? Math.sin(l.t * Math.PI) : 0;
-      // Knie beim Anheben etwas weiter nach außen – wirkt wie ein Bein, das sich hebt
-      const [kbx, kby] = toB(kn[0], kn[1]), K = toW(kbx, kby + l.side * lift * 5 * sc);
-      g.shadowColor = '#3dffa8'; g.shadowBlur = 7 + lift * 6;
-      g.strokeStyle = `rgba(61,255,168,${.88 + lift * .12})`; g.lineWidth = (2.6 + lift * .8) * sc;
+      const [kbx, kby] = toB(kn[0], kn[1]), K = toW(kbx, kby + l.side * lift * 5 * s);
+      g.shadowColor = '#3dffa8'; g.shadowBlur = (7 + lift * 6) * glow;
+      g.strokeStyle = `rgba(61,255,168,${.88 + lift * .12})`; g.lineWidth = (2.6 + lift * .8) * s;
       g.beginPath(); g.moveTo(h[0], h[1]); g.lineTo(K[0], K[1]); g.stroke();
-      // Unterschenkel läuft spitz zu
-      const vx = f[0] - K[0], vy = f[1] - K[1], vl = Math.hypot(vx, vy) || 1, nx = -vy / vl, ny = vx / vl, w0 = 1.5 * sc;
+      const vx = f[0] - K[0], vy = f[1] - K[1], vl = Math.hypot(vx, vy) || 1, nx = -vy / vl, ny = vx / vl, w0 = 1.5 * s;
       g.shadowColor = '#28e0ff'; g.fillStyle = 'rgba(40,224,255,.9)';
       g.beginPath(); g.moveTo(K[0] + nx * w0, K[1] + ny * w0); g.lineTo(f[0], f[1]); g.lineTo(K[0] - nx * w0, K[1] - ny * w0); g.closePath(); g.fill();
-      g.shadowBlur = 0; g.fillStyle = '#d9fff2'; g.beginPath(); g.arc(K[0], K[1], 1.9 * sc, 0, 6.3); g.fill();
-      if (!lift) { g.fillStyle = 'rgba(40,224,255,.35)'; g.beginPath(); g.arc(f[0], f[1], 2.4 * sc, 0, 6.3); g.fill(); }
+      g.shadowBlur = 0; g.fillStyle = '#d9fff2'; g.beginPath(); g.arc(K[0], K[1], 1.9 * s, 0, 6.3); g.fill();
+      if (!lift) { g.fillStyle = 'rgba(40,224,255,.35)'; g.beginPath(); g.arc(f[0], f[1], 2.4 * s, 0, 6.3); g.fill(); }
     });
     const pul = .5 + .5 * Math.sin(now / 420);
-    g.save(); g.translate(B.x, B.y); g.rotate(B.a); g.scale(sc, sc);
-    g.shadowBlur = 14; g.shadowColor = '#3dffa8';
-    // Hinterleib
+    g.save(); g.translate(B.x, B.y); g.rotate(B.a); g.scale(s, s);
+    g.shadowBlur = 14 * glow; g.shadowColor = '#3dffa8';
     g.fillStyle = 'rgba(6,16,20,.97)'; g.strokeStyle = 'rgba(61,255,168,.95)'; g.lineWidth = 1.5;
     g.beginPath(); g.ellipse(-12, 0, 12.5, 9.5, 0, 0, 6.3); g.fill(); g.stroke();
     g.shadowBlur = 0; g.strokeStyle = 'rgba(40,224,255,.4)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(-3, 0); g.lineTo(-21, 0); g.moveTo(-8, -6); g.lineTo(-14, 0); g.lineTo(-8, 6); g.moveTo(-14, -6); g.lineTo(-20, 0); g.lineTo(-14, 6); g.stroke();
-    g.shadowColor = '#28e0ff'; g.shadowBlur = 10 + pul * 12; g.fillStyle = `rgba(40,224,255,${.6 + pul * .4})`;
+    g.shadowColor = '#28e0ff'; g.shadowBlur = (10 + pul * 12) * glow; g.fillStyle = `rgba(40,224,255,${.6 + pul * .4})`;
     g.beginPath(); g.arc(-12, 0, 2.4 + pul, 0, 6.3); g.fill();
-    // Vorderkörper
-    g.shadowColor = '#3dffa8'; g.shadowBlur = 12; g.fillStyle = 'rgba(8,20,24,.98)'; g.strokeStyle = 'rgba(61,255,168,.95)'; g.lineWidth = 1.5;
+    g.shadowColor = '#3dffa8'; g.shadowBlur = 12 * glow; g.fillStyle = 'rgba(8,20,24,.98)'; g.strokeStyle = 'rgba(61,255,168,.95)'; g.lineWidth = 1.5;
     g.beginPath(); g.ellipse(CEPH, 0, 8, 7, 0, 0, 6.3); g.fill(); g.stroke();
-    // Kieferklauen
     g.shadowBlur = 4; g.strokeStyle = 'rgba(61,255,168,.8)'; g.lineWidth = 1.3;
     g.beginPath(); g.moveTo(11, -2.5); g.quadraticCurveTo(15, -3, 15.5, -.8); g.moveTo(11, 2.5); g.quadraticCurveTo(15, 3, 15.5, .8); g.stroke();
     g.shadowColor = '#28e0ff'; g.shadowBlur = 6; g.fillStyle = '#c9faff';
     [[9.5, -2.1, 1.35], [9.5, 2.1, 1.35], [7.6, -3.9, .85], [7.6, 3.9, .85], [6.2, -1.2, .7], [6.2, 1.2, .7]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); });
     g.restore(); g.shadowBlur = 0;
   }
+  return { B, legs, update, draw, reset: (x, y, a = 0) => { B.x = x; B.y = y; B.a = a; B.v = B.w = 0; legs.forEach(l => { l.f = null; l.t = 1; l.bend = 0; }); } };
+}
+
+const SPIDER = (() => {
+  const cv = document.createElement('canvas'); cv.id = 'spider'; cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:35';
+  document.body.appendChild(cv);
+  const g = cv.getContext('2d');
+  let W = 0, H = 0, sc = 1;
+  const resize = () => { const dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); sc = W < 700 ? .8 : 1; };
+  resize(); addEventListener('resize', resize);
+  const sp = makeSpider(g, { scale: () => sc, bounds: () => [0, 0, W, H] });
+  sp.reset(W * .8, H * .7, -Math.PI * .75);
+  let wander = null, rest = 0, poi = null, ptr = null, lastFrame = 0, prev = 0, idle = 0;
+  const setPtr = (x, y, strong) => { ptr = { x, y, t: performance.now(), strong }; };
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') setPtr(e.clientX, e.clientY, false); }, { passive: true });
+  addEventListener('pointerdown', e => setPtr(e.clientX, e.clientY, true), { passive: true });
+  document.addEventListener('lifeos:poi', e => { poi = { x: e.detail.x, y: e.detail.y, t: performance.now() }; });
+  function pickTarget(now) {
+    const B = sp.B;
+    if (poi && now - poi.t < 3500) return { x: poi.x, y: poi.y, stop: 34 * sc };
+    if (ptr && now - ptr.t < (ptr.strong ? 6000 : 2500)) return { x: ptr.x, y: ptr.y, stop: 52 * sc };
+    const arrived = wander && Math.hypot(wander.x - B.x, wander.y - B.y) < 24;
+    if (!wander || (arrived && now > rest)) { const m = 70; wander = { x: m + Math.random() * (W - 2 * m), y: m + 50 + Math.random() * (H - 2 * m - 110) }; rest = now + 2000 + Math.random() * 5000; }
+    return { x: wander.x, y: wander.y, stop: 8 };
+  }
   function loop(now) {
     requestAnimationFrame(loop);
-    const on = spiderOn() && !document.hidden;
+    const on = spiderOn() && !document.hidden && !document.documentElement.classList.contains('focusing');
     cv.style.display = on ? '' : 'none';
     if (!on) { prev = 0; return; }
     const dt = prev ? clamp((now - prev) / 16.67, .2, 3) : 1; prev = now;
-    const moving = update(now, dt);
+    const moving = sp.update(pickTarget(now), dt);
     idle = moving ? 0 : idle + 1;
     if (!moving && idle > 3 && now - lastFrame < 66) return;
-    lastFrame = now; draw(now);
+    lastFrame = now; g.clearRect(0, 0, W, H); sp.draw(now);
   }
   requestAnimationFrame(loop);
-  return { B, legs, setPtr };
+  return { B: sp.B, legs: sp.legs, setPtr };
 })();
 
 /* ---------------- (2) KI-Netz im Cockpit ---------------- */
@@ -2003,6 +2058,290 @@ function kinetLoop(now) {
 }
 function hexA(hex, a) { const m = String(hex).match(/^#([0-9a-f]{6})$/i); if (!m) return hex; const n = parseInt(m[1], 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
 addEventListener('resize', () => { if (KN.cv) { KN.cv = null; kinetStart(); } });
+/* =====================================================================
+   LERNPLAN-AUTOPILOT + FOKUS-MODUS „NETZWEBERIN“
+   - Autopilot verteilt Themen einer Prüfung auf die Tage davor (nach
+     Schulschluss, mit Wiederholungen + Generalprobe) und legt sie als
+     Lern-Aufgaben mit Uhrzeit an → Push-Erinnerung + Kalender.
+   - Fokus-Modus: Vollbild; die Spinne webt während der Session ein Netz.
+     Zeit um = Netz fertig. Abbruch = Netz reißt.
+   ===================================================================== */
+
+/* ---------------- Lernplan-Autopilot ---------------- */
+const hm2m = s => { const [h, m] = String(s || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+const m2hm = m => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
+function dayBase(d) {
+  const ls = lessonsOn(d), dn = dowN(d);
+  if (ls.length) return Math.max(hm2m(ls[ls.length - 1].end) + 45, 15 * 60);
+  return dn >= 5 ? 11 * 60 : 15 * 60;
+}
+function buildPlan(e, o) {
+  const t = today(), start = hm2m(nowHM()) < 17 * 60 ? t : addD(t, 1);
+  let days = []; for (let d = start; d < e.date; d = addD(d, 1)) { if (o.sunday && dowN(d) === 6) continue; days.push(d); }
+  if (!days.length) days = [t];
+  const used = {}; S.tasks.filter(x => x.kind === 'study' && !x.done && x.eid !== e.id).forEach(x => { used[x.due] = (used[x.due] || 0) + 1; });
+  const open = (e.topics || []).map((tp, i) => ({ t: tp.t, i, done: tp.done })).filter(x => !x.done);
+  const topics = open.length ? open : [{ t: 'Stoff durcharbeiten', i: -1 }];
+  const D = days.length, learn = topics.map(x => ({ t: x.t, ti: x.i, kind: 'learn' }));
+  const reps = o.review && D >= 4 ? topics.map(x => ({ t: 'Wiederholen: ' + x.t, ti: x.i, kind: 'rep', len: Math.max(20, Math.round(o.len * .6)) })) : [];
+  const fin = D >= 2 ? [{ t: 'Generalprobe: Altklausur unter Zeitdruck', ti: -1, kind: 'final', len: Math.max(o.len, 60) }] : [];
+  const cut = Math.max(1, Math.round(D * (reps.length ? .62 : 1) - (fin.length && !reps.length ? 1 : 0)));
+  const cap = {}; days.forEach(d => cap[d] = Math.max(0, o.perDay - (used[d] || 0)));
+  const out = [], put = (s, want, lo, hi) => {
+    for (let k = 0; k <= D; k++) for (const j of [want + k, want - k]) { if (j < lo || j > hi || j >= D || j < 0) continue; const d = days[j]; if (cap[d] > 0) { cap[d]--; out.push(Object.assign({ d }, s)); return; } }
+    const d = days[clamp(want, 0, D - 1)]; out.push(Object.assign({ d, over: true }, s));
+  };
+  learn.forEach((s, k) => put(s, Math.floor(k * cut / learn.length), 0, cut - 1));
+  const r0 = cut, r1 = D - 1 - (fin.length ? 1 : 0);
+  reps.forEach((s, k) => put(s, r0 + Math.floor(k * Math.max(1, r1 - r0 + 1) / reps.length), r0, Math.max(r0, r1)));
+  fin.forEach(s => put(s, D - 1, 0, D - 1));
+  const byDay = {}; out.sort((a, b) => a.d.localeCompare(b.d) || (a.kind === 'final') - (b.kind === 'final'));
+  out.forEach(s => { const n = byDay[s.d] = (byDay[s.d] || 0); const len = s.len || o.len; s.len = len; s.time = m2hm(Math.min(dayBase(s.d) + n * (o.len + 20) + (used[s.d] || 0) * (o.len + 20), 21 * 60)); byDay[s.d]++; });
+  return out;
+}
+const PLO = () => Object.assign({ len: 45, perDay: 2, sunday: true, review: true }, S.meta.planOpts || {});
+function planSheet(eid) {
+  const e = byId('exams', eid); if (!e) return;
+  const o = PLO();
+  const chips = (k, vals, lab) => `<div class="pchips" data-k="${k}">${vals.map(v => `<button class="${o[k] === v ? 'on' : ''}" data-v="${v}">${lab(v)}</button>`).join('')}</div>`;
+  openSheet(`<h2><span>Lernplan-Autopilot</span><button class="xbtn" data-act="closeSheet" aria-label="Schließen">${ic('x')}</button></h2>
+    <p class="sub" style="margin:-6px 0 12px">${esc(e.title)} · ${fmtDL(e.date)} · noch ${diffD(today(), e.date)} Tage. Lernzeiten liegen nach deinem Unterricht.</p>
+    <div class="popts"><label>Länge pro Einheit</label>${chips('len', [25, 45, 60], v => v + ' Min.')}
+    <label>Höchstens pro Tag</label>${chips('perDay', [1, 2, 3], v => v + '×')}
+    <label>Extras</label><div class="pchips"><button data-t="sunday" class="${o.sunday ? 'on' : ''}">Sonntag frei</button><button data-t="review" class="${o.review ? 'on' : ''}">Wiederholungen</button></div></div>
+    <div id="mission" class="mission"></div>
+    <div class="btns"><button class="btn" data-act="closeSheet">Abbrechen</button><button class="btn pri" id="plango">${ic('spark')}Plan starten</button></div>`, sh => {
+    let plan = [];
+    const draw = anim => { plan = buildPlan(e, o); missionDraw(sh.querySelector('#mission'), e, plan, anim); };
+    sh.querySelectorAll('.pchips[data-k] button').forEach(b => b.onclick = () => { const k = b.parentElement.dataset.k; o[k] = +b.dataset.v; b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw(false); });
+    sh.querySelectorAll('.pchips button[data-t]').forEach(b => b.onclick = () => { const k = b.dataset.t; o[k] = !o[k]; b.classList.toggle('on', o[k]); draw(false); });
+    sh.querySelector('#plango').onclick = async () => {
+      S.meta.planOpts = { len: o.len, perDay: o.perDay, sunday: o.sunday, review: o.review };
+      S.tasks = S.tasks.filter(x => !(x.kind === 'study' && x.eid === e.id && !x.done));
+      plan.forEach(s => S.tasks.push({ id: uid(), kind: 'study', eid: e.id, ti: s.ti, title: (s.kind === 'learn' ? 'Lernen: ' : '') + s.t, area: 'school', sid: e.sid, pri: s.kind === 'final' ? 1 : 2, due: s.d, time: s.time, est: s.len, remind: 0, done: false, created: today() }));
+      save('tasks', 'meta');
+      sh.querySelector('#plango').disabled = true;
+      await missionLaunch(sh.querySelector('#mission'));
+      closeSheet(); render(); toast(`${plan.length} Lerneinheiten geplant – du bekommst jeweils eine Erinnerung`);
+    };
+    draw(true);
+  });
+}
+/* Missionsbahn: Faden von heute bis zur Prüfung, Einheiten als Knoten, Spinne klettert hinunter */
+function missionDraw(el, e, plan, anim) {
+  const rows = [{ d: today(), lab: 'Heute', sub: 'Start', k: 'start' }];
+  let last = '';
+  plan.forEach(s => { rows.push({ d: s.d, lab: s.d === last ? '' : fmtDL(s.d), sub: `${s.time} · ${s.len} Min.`, t: s.t, k: s.kind, over: s.over }); last = s.d; });
+  rows.push({ d: e.date, lab: fmtDL(e.date), sub: e.time || '', t: e.title, k: 'exam' });
+  const rh = 46, H = rows.length * rh + 10, X = 104;
+  const col = subj(e.sid).color || '#5b8cff';
+  el.innerHTML = `<div class="mscroll"><svg class="msvg ${anim ? 'anim' : ''}" width="100%" height="${H}" viewBox="0 0 430 ${H}" preserveAspectRatio="xMinYMin meet" style="--mc:${col}">
+    <path id="mthread" d="M${X} 18 L${X} ${H - 26}" stroke="url(#mgr)" stroke-width="1.6" fill="none" pathLength="1" class="mth"/>
+    <defs><linearGradient id="mgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#28e0ff"/><stop offset="1" stop-color="${col}"/></linearGradient></defs>
+    ${rows.map((r, i) => { const y = 18 + i * rh; const node = r.k === 'exam' ? `<g class="mexam" style="--d:${i * 70}ms"><polygon points="${range(6, j => { const a = j / 6 * Math.PI * 2 + Math.PI / 6; return (X + Math.cos(a) * 11).toFixed(1) + ',' + (y + Math.sin(a) * 11).toFixed(1); }).join(' ')}" fill="rgba(255,181,71,.15)" stroke="#ffb547" stroke-width="1.6"/><circle cx="${X}" cy="${y}" r="3" fill="#ffb547"/></g>`
+      : r.k === 'start' ? `<circle class="mnode" style="--d:0ms" cx="${X}" cy="${y}" r="5" fill="#28e0ff"/>`
+      : `<circle class="mnode ${r.k}" style="--d:${i * 70}ms" cx="${X}" cy="${y}" r="${r.k === 'final' ? 6 : 4.5}" fill="#071116" stroke="${r.over ? '#ffb547' : r.k === 'rep' ? '#28e0ff' : r.k === 'final' ? '#ff5a76' : '#3dffa8'}" stroke-width="2"/>`;
+      return `<g class="mrow" style="--d:${i * 70}ms"><text x="${X - 18}" y="${y + 4}" text-anchor="end" class="mlab">${esc(r.lab)}</text>${node}<text x="${X + 20}" y="${y - 2}" class="mt ${r.k}">${esc((r.t || r.sub || '').slice(0, 42))}</text>${r.t ? `<text x="${X + 20}" y="${y + 13}" class="ms">${esc(r.sub)}${r.over ? ' · voller Tag' : ''}</text>` : ''}</g>`; }).join('')}
+    <g id="mspider" transform="translate(${X} 18)">${spiderGlyph()}</g></svg></div>`;
+}
+function spiderGlyph() {
+  const legs = [[-1, -.9], [-1, -.3], [-1, .3], [-1, .9], [1, -.9], [1, -.3], [1, .3], [1, .9]];
+  return `<g class="sg">${legs.map(([s, k], i) => `<path class="sgl ${i % 2 ? 'b' : 'a'}" d="M0 ${k * 3} l${s * 6} ${k * 4 - 3} l${s * 4} ${k * 6 + 2}" stroke="#3dffa8" stroke-width="1.3" fill="none" stroke-linecap="round"/>`).join('')}
+    <ellipse cx="0" cy="-5" rx="4.6" ry="6" fill="#06100f" stroke="#3dffa8" stroke-width="1.2"/><ellipse cx="0" cy="3" rx="3.6" ry="3.4" fill="#06100f" stroke="#3dffa8" stroke-width="1.2"/>
+    <circle cx="0" cy="-5" r="1.6" fill="#28e0ff" class="sgc"/><circle cx="-1.2" cy="5" r=".8" fill="#c9faff"/><circle cx="1.2" cy="5" r=".8" fill="#c9faff"/></g>`;
+}
+function missionLaunch(el) {
+  return new Promise(res => {
+    const svg = el.querySelector('svg'), sp = el.querySelector('#mspider'), th = el.querySelector('#mthread');
+    if (!svg || motionLevel() === 'off') return setTimeout(res, 300);
+    const L = th.getTotalLength(), nodes = [...el.querySelectorAll('.mnode, .mexam')], t0 = performance.now(), dur = Math.min(2600, 700 + nodes.length * 110);
+    svg.classList.add('launch');
+    const sc = el.querySelector('.mscroll');
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, pt = th.getPointAtLength(e * L);
+      sp.setAttribute('transform', `translate(${pt.x} ${pt.y})`);
+      nodes.forEach(n => { const cy = +(n.getAttribute('cy') || n.querySelector('circle').getAttribute('cy')); if (cy <= pt.y + 2) n.classList.add('lit'); });
+      if (sc) sc.scrollTop = Math.max(0, pt.y * sc.scrollHeight / svg.getBoundingClientRect().height - sc.clientHeight / 2);
+      if (p < 1) requestAnimationFrame(step); else { svg.classList.add('done'); setTimeout(res, 650); }
+    };
+    requestAnimationFrame(step);
+  });
+}
+ACT.planExam = d => planSheet(d.id);
+
+/* ---------------- Fokus-Modus „Netzweberin“ ---------------- */
+const FKEY = 'lifeos.focus';
+const fGet = () => { try { return JSON.parse(localStorage.getItem(FKEY) || 'null'); } catch (e) { return null; } };
+const fSet = v => { try { v ? localStorage.setItem(FKEY, JSON.stringify(v)) : localStorage.removeItem(FKEY); } catch (e) { } };
+const fElapsed = f => Math.max(0, (f.paused || Date.now()) - f.start - (f.pausedTotal || 0));
+function focusSheet(preset = {}) {
+  if (!S.subjects.length) { subjectForm(); toast('Lege zuerst ein Fach an'); return; }
+  form({
+    title: 'Fokus-Modus', saveLabel: 'Netz beginnen', note: 'Vollbild ohne Ablenkung. Die Spinne webt, solange du lernst – wenn die Zeit um ist, ist das Netz fertig. Brichst du ab, reißt es.',
+    data: Object.assign({ sid: S.subjects[0].id, min: 45, topic: '' }, preset),
+    fields: [{ k: 'sid', l: 'Fach', t: 'select', o: subjOpts(false) }, { k: 'min', l: 'Dauer', t: 'select', o: [[15, '15 Min.'], [25, '25 Min. (Pomodoro)'], [45, '45 Min.'], [60, '60 Min.'], [90, '90 Min.']] }, { k: 'topic', l: 'Thema', w: 1, ph: 'optional' }],
+    onSave: v => focusStart({ sid: v.sid, topic: v.topic, min: +v.min }),
+  });
+}
+function focusStart({ sid, topic = '', min = 45, taskId = null, eid = null, ti = -1 }) {
+  const f = { start: Date.now(), dur: min * 60000, sid, topic, taskId, eid, ti, pausedTotal: 0, paused: null, seed: Math.floor(Math.random() * 1e9) };
+  fSet(f); focusPush(f); FX.open(f);
+}
+function focusPush(f) {
+  S.meta.focus = f && !f.paused ? { atMs: f.start + f.dur + (f.pausedTotal || 0), title: `${subj(f.sid).name}${f.topic ? ' · ' + f.topic : ''}` } : null; save('meta');
+}
+ACT.focusNew = () => focusSheet();
+ACT.focusTask = d => { const t = byId('tasks', d.id); if (!t) return; focusStart({ sid: t.sid || S.subjects[0]?.id, topic: t.title.replace(/^Lernen: /, ''), min: +t.est || 45, taskId: t.id, eid: t.eid || null, ti: t.ti ?? -1 }); };
+
+const FX = (() => {
+  let root = null, cv, g, W, H, dpr, sp = null, raf = 0, f = null, web = null, prev = 0, wake = null, phase = 'run', fxT = 0, parts = [], tearSegs = null, lastTxt = '';
+  function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function buildWeb(seed) {
+    const R = rng(seed), N = 13 + Math.floor(R() * 4), rad = [];
+    for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2 - Math.PI / 2 + (R() - .5) * .22; rad.push({ a, l: .84 + R() * .16 }); }
+    const P = (i, rf) => { const r = rad[(i + N) % N]; return [Math.cos(r.a) * rf, Math.sin(r.a) * rf]; };
+    const seg = [], add = (a, b, draw, kind) => seg.push({ a, b, draw, kind, len: Math.hypot(b[0] - a[0], b[1] - a[1]) });
+    const C = [0, 0];
+    for (let i = 0; i < N; i++) { add(C, P(i, rad[i].l), 1, 'rad'); add(P(i, rad[i].l), C, 0, 'go'); }
+    add(C, P(0, rad[0].l), 0, 'go');
+    for (let i = 0; i < N; i++) add(P(i, rad[i].l), P(i + 1, rad[(i + 1) % N].l), 1, 'frame');
+    const turns = 13, steps = turns * N, r0 = .8, r1 = .17; let pr = P(0, Math.min(r0, rad[0].l * .96)); add(P(0, rad[0].l), pr, 0, 'go');
+    for (let k = 1; k <= steps; k++) { const rf = r0 - (r0 - r1) * k / steps, i = k % N, q = P(i, Math.min(rf, rad[i].l * .96)); add(pr, q, 1, 'sp'); pr = q; }
+    add(pr, C, 0, 'go');
+    let acc = 0; seg.forEach(s => { s.w = s.len * (s.draw ? 1 : .35); s.c0 = acc; acc += s.w; s.dew = s.kind === 'sp' && R() < .55 ? [R(), R() * 6] : null; });
+    return { seg, total: acc, N, rad };
+  }
+  function geo() { const portrait = H > W; return { cx: W / 2, cy: portrait ? H * .5 : H * .585, R: Math.min(W * .46, H * (portrait ? .3 : .34)) }; }
+  const pt = (u, G) => [G.cx + u[0] * G.R, G.cy + u[1] * G.R];
+  function tipAt(p) {
+    const w = p * web.total; let s = web.seg[0];
+    for (const x of web.seg) { if (x.c0 + x.w >= w) { s = x; break; } }
+    const fr = s.w ? clamp((w - s.c0) / s.w, 0, 1) : 1;
+    return { s, fr, u: [s.a[0] + (s.b[0] - s.a[0]) * fr, s.a[1] + (s.b[1] - s.a[1]) * fr] };
+  }
+  function resize() { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function mount() {
+    if (root) return;
+    root = document.createElement('div'); root.id = 'focus'; root.className = 'focus';
+    root.innerHTML = `<canvas id="fweb"></canvas>
+      <div class="fhead"><div class="fsub" id="fsub"></div><div class="ftime num" id="fclock">00:00</div><div class="fmeta" id="fmeta"></div></div>
+      <div class="fbar"><button class="btn" id="fpause">${ic('pause')}Pause</button><button class="btn danger" id="fstop">Beenden</button></div>
+      <div class="fcard" id="fcard" hidden></div>`;
+    document.body.appendChild(root);
+    cv = root.querySelector('#fweb'); g = cv.getContext('2d'); resize(); addEventListener('resize', () => { if (root) resize(); });
+    root.querySelector('#fpause').onclick = togglePause;
+    root.querySelector('#fstop').onclick = askStop;
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && root && root.classList.contains('on')) lock(); });
+  }
+  async function lock() { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } } catch (e) { } }
+  function unlock() { try { wake && wake.release(); } catch (e) { } wake = null; }
+  function open(state) {
+    mount(); f = state; web = buildWeb(f.seed || 1); phase = 'run'; parts = []; tearSegs = null; fxT = 0; prev = 0;
+    resize(); const G = geo(), s0 = clamp(G.R / 300, .5, .85);
+    sp = makeSpider(g, { scale: () => clamp(geo().R / 300, .5, .85), bounds: () => [0, 0, W, H], maxSpeed: 2.4 });
+    const t0 = tipAt(Math.min(1, fElapsed(f) / f.dur)); const p0 = pt(t0.u, G); sp.reset(p0[0], p0[1] + 2, -Math.PI / 2); void s0;
+    root.querySelector('#fcard').hidden = true; root.classList.remove('paused', 'won', 'torn'); root.classList.add('on');
+    document.documentElement.classList.add('focusing');
+    root.querySelector('#fsub').innerHTML = `<i style="background:${subj(f.sid).color}"></i>${esc(subj(f.sid).name)}${f.topic ? ' · ' + esc(f.topic) : ''}`;
+    syncPause(); lock(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  }
+  function close() { cancelAnimationFrame(raf); unlock(); if (root) root.classList.remove('on'); document.documentElement.classList.remove('focusing'); f = null; }
+  function syncPause() { root.classList.toggle('paused', !!f.paused); root.querySelector('#fpause').innerHTML = f.paused ? `${ic('play')}Weiter` : `${ic('pause')}Pause`; }
+  function togglePause() { if (!f || phase !== 'run') return; if (f.paused) { f.pausedTotal += Date.now() - f.paused; f.paused = null; } else f.paused = Date.now(); fSet(f); focusPush(f); syncPause(); }
+  function askStop() {
+    if (!f || phase !== 'run') return;
+    const m = Math.floor(fElapsed(f) / 60000);
+    card(`<b>Netz zerreißen?</b><p>Du hast ${m} von ${Math.round(f.dur / 60000)} Minuten geschafft.${m >= 1 ? ` ${m} Min. werden trotzdem gespeichert.` : ''}</p><div class="btns"><button class="btn" id="fc-back">Weiter lernen</button><button class="btn danger" id="fc-tear">Beenden</button></div>`);
+    root.querySelector('#fc-back').onclick = () => { root.querySelector('#fcard').hidden = true; };
+    root.querySelector('#fc-tear').onclick = () => { root.querySelector('#fcard').hidden = true; tear(m); };
+  }
+  function card(html) { const c = root.querySelector('#fcard'); c.innerHTML = html; c.hidden = false; c.style.animation = 'none'; c.offsetWidth; c.style.animation = ''; }
+  function logStudy(min) { if (min < 1) return; upsert('study', { sid: f.sid, topic: f.topic, min, date: today(), focus: 5 }); }
+  function tear(min) {
+    logStudy(min); phase = 'tear'; fxT = performance.now(); root.classList.add('torn');
+    const G = geo(), p = Math.min(1, fElapsed(f) / f.dur), w = p * web.total;
+    tearSegs = web.seg.filter(s => s.draw && s.c0 < w).map(s => { const fr = clamp((w - s.c0) / s.w, 0, 1), a = pt(s.a, G), b0 = pt(s.b, G), b = [a[0] + (b0[0] - a[0]) * fr, a[1] + (b0[1] - a[1]) * fr]; return { a, b, vx: (Math.random() - .5) * 2, vy: -Math.random() * 2, va: (Math.random() - .5) * .04, rot: 0 }; });
+    S.meta.focus = null; save('meta'); fSet(null);
+    setTimeout(() => { close(); render(); toast(min >= 1 ? `${min} Min. gespeichert – Netz gerissen` : 'Session abgebrochen'); }, 1500);
+  }
+  function win() {
+    phase = 'win'; fxT = performance.now(); root.classList.add('won'); unlock();
+    const min = Math.round(f.dur / 60000);
+    if (!f.won) {
+      logStudy(min);
+      if (f.taskId) { const t = byId('tasks', f.taskId); if (t && !t.done) { t.done = true; t.doneAt = today(); save('tasks'); } }
+      S.meta.focus = null; save('meta'); f.won = true; fSet(f);
+    }
+    const G = geo(); parts = range(90, () => { const a = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 5; return { x: G.cx, y: G.cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c: Math.random() < .5 ? '#3dffa8' : '#28e0ff' }; });
+    const ex = f.eid && byId('exams', f.eid), tp = ex && f.ti >= 0 && ex.topics && ex.topics[f.ti];
+    setTimeout(() => {
+      card(`<b>Netz gesponnen</b><p>+${min} Min. ${esc(subj(f.sid).name)}${f.topic ? ' · ' + esc(f.topic) : ''} eingetragen.</p>${tp ? `<p class="q">Sitzt „${esc(tp.t)}“?</p><div class="btns"><button class="btn" id="fc-shaky">Noch wackelig</button><button class="btn pri" id="fc-ok">${ic('check')}Sitzt</button></div>` : `<div class="btns"><button class="btn pri" id="fc-close">Fertig</button></div>`}`);
+      const done = msg => { fSet(null); close(); render(); if (msg) toast(msg); };
+      const c = root.querySelector('#fc-close'); if (c) c.onclick = () => done('');
+      const ok = root.querySelector('#fc-ok'); if (ok) ok.onclick = () => { tp.done = true; save('exams'); done('Thema abgehakt'); };
+      const sh = root.querySelector('#fc-shaky'); if (sh) sh.onclick = () => {
+        const d = addD(today(), 1);
+        if (d < ex.date) { S.tasks.push({ id: uid(), kind: 'study', eid: ex.id, ti: f.ti, title: 'Wiederholen: ' + tp.t, area: 'school', sid: ex.sid, pri: 2, due: d, time: m2hm(dayBase(d)), est: 25, remind: 0, done: false, created: today() }); save('tasks'); done('Wiederholung für morgen geplant'); }
+        else done('Vor der Prüfung ist kein Tag mehr frei');
+      };
+    }, 1700);
+  }
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    if (!f && phase !== 'tear') return;
+    const dt = prev ? clamp((now - prev) / 16.67, .2, 3) : 1; prev = now;
+    const G = geo(), lvl = motionLevel();
+    const p = f ? Math.min(1, fElapsed(f) / f.dur) : 1;
+    if (f && phase === 'run') {
+      const left = Math.max(0, Math.ceil((f.dur - fElapsed(f)) / 1000)), txt = `${pad(Math.floor(left / 60))}:${pad(left % 60)}`;
+      if (txt !== lastTxt) { lastTxt = txt; root.querySelector('#fclock').textContent = txt; root.querySelector('#fmeta').textContent = `${Math.round(p * 100)} % gewebt · ${Math.round(f.dur / 60000)} Min.${f.paused ? ' · pausiert' : ''}`; }
+      if (p >= 1) win();
+    }
+    g.clearRect(0, 0, W, H);
+    const T = now / 1000;
+    if (phase === 'tear') {
+      const k = (now - fxT) / 1500;
+      tearSegs.forEach(s => { s.vy += .18 * dt; s.a[0] += s.vx * dt; s.b[0] += s.vx * dt * 1.1; s.a[1] += s.vy * dt; s.b[1] += s.vy * dt * .9; });
+      g.strokeStyle = `rgba(255,90,118,${Math.max(0, .7 - k * .7)})`; g.lineWidth = 1; g.beginPath(); tearSegs.forEach(s => { g.moveTo(s.a[0], s.a[1]); g.lineTo(s.b[0], s.b[1]); }); g.stroke();
+      return;
+    }
+    const tip = tipAt(p), w = p * web.total;
+    // Fäden
+    const wave = phase === 'win' ? Math.max(0, (now - fxT) / 1400) : -1;
+    const strokeKind = (kinds, col, lw, blur) => {
+      g.strokeStyle = col; g.lineWidth = lw; g.shadowColor = '#28e0ff'; g.shadowBlur = blur; g.beginPath();
+      for (const s of web.seg) {
+        if (!s.draw || !kinds.includes(s.kind) || s.c0 >= w) continue;
+        const fr = s.c0 + s.w <= w ? 1 : (w - s.c0) / s.w, a = pt(s.a, G), b0 = pt(s.b, G);
+        g.moveTo(a[0], a[1]); g.lineTo(a[0] + (b0[0] - a[0]) * fr, a[1] + (b0[1] - a[1]) * fr);
+      }
+      g.stroke(); g.shadowBlur = 0;
+    };
+    const glowA = phase === 'win' ? Math.max(0, 1 - Math.abs(wave - .5) * 1.4) : 0;
+    strokeKind(['rad', 'frame'], `rgba(150,240,230,${.42 + glowA * .5})`, 1.2, lvl === 'full' ? 4 : 0);
+    strokeKind(['sp'], `rgba(61,255,168,${.62 + glowA * .38})`, 1, lvl === 'full' ? 5 + glowA * 12 : 0);
+    // Tautropfen
+    if (lvl !== 'off') { for (const s of web.seg) { if (!s.dew || s.c0 + s.w > w) continue; const a = pt(s.a, G), b = pt(s.b, G), x = a[0] + (b[0] - a[0]) * s.dew[0], y = a[1] + (b[1] - a[1]) * s.dew[0], al = .25 + .55 * (.5 + .5 * Math.sin(T * 1.7 + s.dew[1])); g.fillStyle = `rgba(200,255,250,${al})`; g.fillRect(x - .9, y - .9, 1.8, 1.8); } }
+    // Lichtimpulse an fertigen Speichen
+    if (lvl === 'full' && phase === 'run') { const doneR = web.seg.filter(s => s.kind === 'rad' && s.c0 + s.w <= w); if (doneR.length) { const k = Math.floor(T / 1.6) % doneR.length, s = doneR[(k * 7) % doneR.length], q = (T / 1.6) % 1, a = pt(s.a, G), b = pt(s.b, G); g.fillStyle = `rgba(61,255,168,${Math.sin(q * Math.PI)})`; g.shadowColor = '#3dffa8'; g.shadowBlur = 12; g.beginPath(); g.arc(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, 2.4, 0, 6.3); g.fill(); g.shadowBlur = 0; } }
+    // Siegeswelle
+    if (phase === 'win' && wave < 1.3) { g.strokeStyle = `rgba(61,255,168,${Math.max(0, .7 - wave * .5)})`; g.lineWidth = 2; g.beginPath(); g.arc(G.cx, G.cy, Math.max(0, wave) * G.R * 1.15, 0, 6.3); g.stroke(); }
+    // Spinne + frischer Faden aus den Spinnwarzen
+    const tp = pt(tip.u, G);
+    if (sp) {
+      const target = phase === 'win' ? { x: G.cx, y: G.cy, stop: 0, speed: 2.4 } : f && f.paused ? { x: sp.B.x, y: sp.B.y, stop: 99 } : { x: tp[0], y: tp[1], stop: 0 };
+      sp.update(target, dt);
+      if (phase === 'run' && tip.s.draw) { const s = clamp(G.R / 300, .5, .85), rx = sp.B.x - Math.cos(sp.B.a) * 24 * s, ry = sp.B.y - Math.sin(sp.B.a) * 24 * s; g.strokeStyle = 'rgba(200,255,240,.85)'; g.lineWidth = 1; g.shadowColor = '#3dffa8'; g.shadowBlur = 8; g.beginPath(); g.moveTo(tp[0], tp[1]); g.lineTo(rx, ry); g.stroke(); g.shadowBlur = 0; }
+      sp.draw(now, { shadow: false, glow: phase === 'win' ? 1.6 : 1 });
+    }
+    // Partikel
+    if (parts.length) { parts = parts.filter(q => (q.l -= .012 * dt) > 0); parts.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= .97; q.vy *= .97; g.fillStyle = q.c; g.globalAlpha = q.l; g.fillRect(q.x - 1.5, q.y - 1.5, 3, 3); }); g.globalAlpha = 1; }
+  }
+  return { open, close, get on() { return !!(root && root.classList.contains('on')); } };
+})();
+
+// Laufende Session nach Neuladen fortsetzen
+setTimeout(() => { const f = fGet(); if (f) { if (fElapsed(f) > f.dur + 6 * 3600e3) fSet(null); else FX.open(f); } }, 400);
 /* =====================================================================
    DASHBOARD
    ===================================================================== */
@@ -2335,7 +2674,7 @@ function schExams() {
   ${up.map(e => { const p = pct(A.examPrep(e)), plan = studyPlan(e); return `<section class="panel s6" style="--acc:${subj(e.sid).color}"><div class="ph"><h3>${esc(e.title)}</h3><button class="xbtn" data-act="editExam" data-id="${e.id}" aria-label="Bearbeiten">${ic('edit')}</button></div>
     <div style="display:flex;gap:16px;align-items:center;margin-bottom:10px">${ring(84, p, p >= 70 ? '#3dffa8' : diffD(t, e.date) <= 3 ? '#ffb547' : '#28e0ff', p + '%', 'VORB.')}<div><div class="big num" style="font-size:28px">${diffD(t, e.date)}<span class="sub"> Tage</span></div><div class="sub">${fmtDL(e.date)}${e.time ? ' · ' + esc(e.time) : ''} · ${esc(subj(e.sid).name)} · ${esc(e.kind || 'Prüfung')}</div></div></div>
     <div class="list">${(e.topics || []).map((tp, i) => `<div class="row" style="min-height:42px;padding:5px 4px">${ckBtn(tp.done, 'topic', e.id, `data-i="${i}"`)}<div class="main" data-act="topic" data-id="${e.id}" data-i="${i}"><div class="t" style="${tp.done ? 'color:var(--mute);text-decoration:line-through' : ''}">${esc(tp.t)}</div></div></div>`).join('') || '<div class="empty">Füge Themen hinzu, um die Vorbereitung zu verfolgen.</div>'}</div>
-    ${plan.length ? `<details style="margin-top:10px"><summary class="sub" style="cursor:pointer;padding:4px 0">Vorgeschlagener Lernplan (${plan.length} Einheiten)</summary><div class="list">${plan.map(x => `<div class="row" style="min-height:38px"><span class="mono muted" style="width:92px;font-size:12px">${fmtDL(x.d)}</span><div class="main"><div class="t" style="font-weight:400">${esc(x.t)}</div></div></div>`).join('')}</div><div class="btns" style="margin-top:8px"><button class="btn sm" data-act="planToTasks" data-id="${e.id}">${ic('plus')}Plan in meine Aufgaben übernehmen</button></div><div class="sub" style="font-size:11.5px;margin-top:6px">Offene Themen gleichmäßig auf die Tage vor der Prüfung verteilt (regelbasiert).</div></details>` : ''}
+    ${(() => { const ss = S.tasks.filter(x => x.kind === 'study' && x.eid === e.id).sort((a, b) => (a.due + (a.time || '')).localeCompare(b.due + (b.time || ''))), open = ss.filter(x => !x.done); return `<div class="aplan"><div class="aphd"><b>Lernplan</b><span class="sub">${ss.length ? `${ss.length - open.length}/${ss.length} Einheiten erledigt` : 'noch keiner'}</span><button class="btn sm pri" data-act="planExam" data-id="${e.id}">${ic('spark')}${ss.length ? 'Neu planen' : 'Autopilot'}</button></div>${open.length ? `<div class="list">${open.slice(0, 4).map(x => taskRow(x)).join('')}</div>${open.length > 4 ? `<div class="sub" style="padding:6px 2px">+ ${open.length - 4} weitere in deinen Aufgaben</div>` : ''}` : ''}</div>`; })()}
   </section>`; }).join('') || panel('Anstehend', '<div class="empty">Keine anstehenden Prüfungen.</div>', { span: 's12' })}
   ${past.length ? panel('Vergangene Prüfungen', past.map(e => { const g = S.grades.find(x => x.eid === e.id); return `<div class="row" data-act="editExam" data-id="${e.id}" style="cursor:pointer"><span class="pdot" style="background:${subj(e.sid).color}"></span><div class="main"><div class="t">${esc(e.title)}</div><div class="m">${fmtD(e.date)}</div></div><span class="val" style="color:${g ? gradeCol(g.v) : 'var(--mute)'}">${g ? fmtGrade(g.v) : '—'}</span></div>`; }).join(''), { span: 's12' }) : ''}</div>`;
 }
@@ -2399,7 +2738,7 @@ function schStudy() {
   <section class="panel s5" style="--acc:var(--g)"><div class="ph"><h3>Fokus-Timer</h3></div>
     <div style="text-align:center;padding:10px 0 4px"><div class="big num" id="ftime" style="font-size:56px;color:${tm ? 'var(--g)' : 'var(--ink)'};text-shadow:${tm ? '0 0 30px rgba(61,255,168,.45)' : 'none'}">${tm ? '…' : '00:00'}</div><div class="sub" style="margin-top:4px">${tm ? `Lerne ${esc(subj(tm.sid).name)}${tm.topic ? ' · ' + esc(tm.topic) : ''}` : 'Starte eine Session – beim Stoppen wird sie automatisch eingetragen.'}</div></div>
     ${tm ? `<div class="btns" style="justify-content:center;margin-top:12px"><button class="btn danger" data-act="timerCancel">Verwerfen</button><button class="btn pri" data-act="timerStop">${ic('stop')}Stoppen &amp; speichern</button></div>`
-      : `<div class="fgrid" style="margin-top:12px"><label class="f">Fach<select id="tmsid">${subjOpts().map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></label><label class="f">Thema<input id="tmtopic" placeholder="optional"></label></div><div class="btns" style="justify-content:center;margin-top:12px"><button class="btn pri" data-act="timerStart">${ic('play')}Fokus starten</button><button class="btn" data-act="newStudy">Manuell eintragen</button></div>`}
+      : `<div class="fgrid" style="margin-top:12px"><label class="f">Fach<select id="tmsid">${subjOpts().map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('')}</select></label><label class="f">Thema<input id="tmtopic" placeholder="optional"></label></div><div class="btns" style="justify-content:center;margin-top:12px"><button class="btn pri" data-act="focusFromPanel">${ic('play')}Fokus-Modus starten</button><button class="btn" data-act="newStudy">Manuell eintragen</button></div>`}
   </section>
   ${panel('Minuten pro Tag', chart((w, h) => barChart(w, h, { vals: d14.map(d => A.studyMin(d)), labels: d14.map(d => pd(d).getDate()), c: '#28e0ff', target: 60, showVals: w > 420 }), 190) + '<div class="sub">Gestrichelte Linie = 60 Min. Tagesziel.</div>', { span: 's7', acc: 'var(--c)' })}
   ${panel('Letzte 30 Tage nach Fach', tot30.map(x => `<div class="prow"><div class="hd"><b>${esc(x.s.name)}</b><span>${Math.floor(x.m / 60)} h ${x.m % 60} min</span></div><div class="bar"><i style="width:${x.m / mx * 100}%;background:${x.s.color};box-shadow:0 0 8px ${x.s.color}"></i></div></div>`).join('') || '<div class="empty">Keine Fächer.</div>', { span: 's5', acc: 'var(--p)' })}
@@ -2408,6 +2747,7 @@ function schStudy() {
 }
 Object.assign(ACT, {
   newStudy: () => studyForm(), editStudy: d => studyForm(byId('study', d.id)),
+  focusFromPanel: () => focusSheet({ sid: $('#tmsid').value, topic: $('#tmtopic').value.trim() }),
   timerStart: () => { try { localStorage.setItem(TK, JSON.stringify({ start: Date.now(), sid: $('#tmsid').value, topic: $('#tmtopic').value.trim() })); } catch (e) { } render(); },
   timerCancel: () => { try { localStorage.removeItem(TK); } catch (e) { } render(); },
   timerStop: () => { const tm = getTimer(); if (!tm) return; const min = Math.max(1, Math.round((Date.now() - tm.start) / 60000)); upsert('study', { sid: tm.sid, topic: tm.topic, min, date: today() }); try { localStorage.removeItem(TK); } catch (e) { } render(); toast(`${min} Min. eingetragen`); },

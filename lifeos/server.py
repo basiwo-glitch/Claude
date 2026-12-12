@@ -250,6 +250,11 @@ def reminders_tick(now=None):
             fire(f"tk|{tk.get('id')}|{tk['due']}|{tk['time']}|{lead}", "Erinnerung: " + (tk.get("title") or "Aufgabe"),
                  f"fällig {tk['time']}" + (f" · {subj_name(tk.get('sid'))}" if tk.get("sid") else ""), ["bell"], 4)
 
+    fo = (K("meta", {}) or {}).get("focus") or {}
+    at = fo.get("atMs")
+    if isinstance(at, (int, float)) and 0 <= time.time() * 1000 - at < 20 * 60 * 1000:
+        fire(f"focus|{int(at)}", "Fokus fertig – Netz gesponnen", (fo.get("title") or "Lernsession") + " · Zeit für eine Pause.", ["spider_web"], 4)
+
     today = now.date()
     if S["digest"] and now.hour >= S["hour"] and now.hour < 12:
         k = f"digest|{today}"
