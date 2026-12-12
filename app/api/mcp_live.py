@@ -241,6 +241,63 @@ def lifeos_note_pages(args: dict | None = None) -> dict:
     return {"docs": res.get("docs", []), "images": res.get("images", 0), "_content": content}
 
 
+def _lifeos_add(kind: str, item: dict) -> dict:
+    import requests
+
+    url = (os.getenv("LIFEOS_APP_URL") or "http://127.0.0.1:8097").rstrip("/")
+    r = requests.post(url + "/api/internal/add", json={"kind": kind, "item": item},
+                      headers={"X-Internal-Token": os.getenv("LIFEOS_INTERNAL_TOKEN", "")}, timeout=20)
+    j = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+    if not r.ok or not j.get("ok"):
+        raise ValueError(j.get("error") or f"LIFE//OS antwortet mit {r.status_code}")
+    j.pop("ok", None)
+    return j
+
+
+def _adder(kind: str):
+    return lambda args=None: _lifeos_add(kind, dict(args or {}))
+
+
+_S = {"type": "string"}
+LIFEOS_WRITE_TOOLS = [
+    ("lifeos_add_exam", "LIFE//OS – Klausur eintragen", "exam",
+     "Trägt eine Prüfung/Klausur in LIFE//OS ein (gibt es am selben Tag im selben Fach schon eine, werden nur neue Themen "
+     "ergänzt). autoplan=true lässt die App beim nächsten Öffnen automatisch einen Lernplan (Lerneinheiten nach Schulschluss, "
+     "Wiederholungen, Generalprobe) erstellen.",
+     {"subject": {**_S, "description": "Fach, z. B. Mathe"}, "date": {**_S, "description": "YYYY-MM-DD"},
+      "title": {**_S, "description": "z. B. Mathe-Klausur Analysis"}, "time": {**_S, "description": "HH:MM, optional"},
+      "kind": {**_S, "description": "Klausur, Test, Mündlich, Referat, Abitur"},
+      "topics": {"type": "array", "items": _S, "description": "Klausurthemen"},
+      "autoplan": {"type": "boolean", "description": "Lernplan automatisch erstellen (Standard true)"}}, ["subject", "date"]),
+    ("lifeos_add_homework", "LIFE//OS – Hausaufgabe eintragen", "homework",
+     "Trägt eine Hausaufgabe für ein Fach ein (mit Fälligkeitsdatum, optional Uhrzeit für eine Push-Erinnerung).",
+     {"subject": _S, "title": _S, "due": {**_S, "description": "YYYY-MM-DD"}, "time": {**_S, "description": "HH:MM optional"},
+      "priority": {**_S, "description": "hoch, mittel oder niedrig"}, "minutes": {"type": "integer"}, "notes": _S}, ["subject", "title", "due"]),
+    ("lifeos_add_task", "LIFE//OS – Aufgabe eintragen", "task",
+     "Trägt eine allgemeine Aufgabe/To-do ein (ohne Fach; area: life, fitness, finance, projects, growth).",
+     {"title": _S, "due": {**_S, "description": "YYYY-MM-DD"}, "time": _S, "area": _S, "priority": _S, "notes": _S}, ["title"]),
+    ("lifeos_add_event", "LIFE//OS – Termin eintragen", "event",
+     "Trägt einen Termin ein (erscheint im Kalender-Abo, Push-Erinnerung vor Beginn).",
+     {"title": _S, "date": {**_S, "description": "YYYY-MM-DD"}, "time": {**_S, "description": "HH:MM"}, "end": _S,
+      "location": _S, "remind_minutes": {"type": "integer", "description": "Minuten vorher, -1 = keine"}}, ["title", "date"]),
+    ("lifeos_add_grade", "LIFE//OS – Note eintragen", "grade",
+     "Trägt eine Note ein. value in Oberstufen-Punkten 0–15 (bzw. Note 1–6, falls die App auf Noten steht).",
+     {"subject": _S, "value": {"type": "number"}, "type": {**_S, "description": "Klausur, Test, Mündlich, Referat, Sonstiges"},
+      "date": {**_S, "description": "YYYY-MM-DD"}, "weight": {"type": "number", "description": "Gewichtung, Standard 1"}, "note": _S},
+     ["subject", "value"]),
+    ("lifeos_add_flashcards", "LIFE//OS – Karteikarten speichern", "flashcards",
+     "Speichert Karteikarten (Frage/Antwort) für ein Fach in einem Stapel. Die App fragt sie mit Spaced Repetition ab. "
+     "Ideal nach lifeos_note_pages: kurze, eindeutige Fragen, Antworten knapp, Formeln als Text. Max. 80 pro Aufruf; "
+     "Duplikate werden übersprungen.",
+     {"subject": _S, "deck": {**_S, "description": "Stapel/Thema, z. B. Binomialverteilung"},
+      "cards": {"type": "array", "items": {"type": "object", "properties": {"q": _S, "a": _S}, "required": ["q", "a"]}},
+      "note_id": {**_S, "description": "optional: id der Mitschrift, aus der die Karten stammen"}}, ["subject", "deck", "cards"]),
+    ("lifeos_complete_task", "LIFE//OS – Aufgabe abhaken", "complete_task",
+     "Hakt eine offene Aufgabe/Hausaufgabe ab – per id (aus lifeos_overview) oder eindeutigem Titel-Stück.",
+     {"id": _S, "title": _S}, []),
+]
+
+
 def _tools() -> list[Tool]:
     tools = [Tool("trader_live_status", "AI Trader – Live-Stand",
                   "Live-Stand des Paper-Trading-Systems (nur virtuelles Geld): Kontostände aller Paper-Konten, "
@@ -280,6 +337,12 @@ def _tools() -> list[Tool]:
                               "ids": {"type": "array", "items": {"type": "string"}, "description": "id-Werte aus lifeos_notes"},
                               "max_pages": {"type": "integer", "description": "max. Seiten in diesem Aufruf (1–12, Standard 8)"}},
                            "required": ["ids"], "additionalProperties": False}))
+        for name, title, kind, desc, props, req in LIFEOS_WRITE_TOOLS:
+            fn = _adder(kind)
+            if kind == "exam":
+                fn = (lambda f: lambda args=None: f({"autoplan": True, **(args or {})}))(fn)
+            tools.append(Tool(name, title, desc + " Schreibt in LIFE//OS.", fn,
+                              {"type": "object", "properties": props, "required": req, "additionalProperties": False}, writes=True))
     return tools
 
 

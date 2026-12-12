@@ -18,20 +18,22 @@ SUPPORTED_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 SERVER_INFO = {"name": "lifeos-live", "title": "LIFE OS Live", "version": "1.0.0"}
 INSTRUCTIONS = ("Read-only live status of the user's own AI paper-trading system (virtual money, no real "
                 "orders). Values come straight from the trading database at the time of the call. "
-                "LIFE//OS tools (if present) give read access to the user's own school notes: use lifeos_notes to find "
-                "notes per subject/date, then lifeos_note_pages to look at the photographed pages, e.g. for exam prep.")
+                "LIFE//OS tools (if present) give access to the user's own life dashboard: lifeos_overview for current data, "
+                "lifeos_notes + lifeos_note_pages for photographed class notes (e.g. exam prep), and lifeos_add_* / "
+                "lifeos_complete_task to create entries the user asked for (exams, homework, events, grades, flashcards). "
+                "Only write what the user asked for; dates as YYYY-MM-DD, school year in Germany (NRW), points 0–15.")
 
 
 class Tool:
     def __init__(self, name: str, title: str, description: str, fn: Callable[[dict], Any],
-                 input_schema: dict | None = None):
-        self.name, self.title, self.description, self.fn = name, title, description, fn
+                 input_schema: dict | None = None, writes: bool = False):
+        self.name, self.title, self.description, self.fn, self.writes = name, title, description, fn, writes
         self.input_schema = input_schema or {"type": "object", "properties": {}, "additionalProperties": False}
 
     def spec(self) -> dict:
         return {"name": self.name, "title": self.title, "description": self.description,
                 "inputSchema": self.input_schema,
-                "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True,
+                "annotations": {"readOnlyHint": not self.writes, "destructiveHint": False, "idempotentHint": not self.writes,
                                 "openWorldHint": False}}
 
 

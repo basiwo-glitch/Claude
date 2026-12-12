@@ -299,6 +299,10 @@ def briefing(d, morning=True):
         lines.append(f'Schule{" (Woche " + w + ")" if w else ""}: {ls[0].get("start")}–{ls[-1].get("end")} · ' + ", ".join(names))
     elif holiday_on(d) and d.weekday() < 5:
         lines.append(f'{holiday_on(d).get("name") or "Ferien"} – kein Unterricht')
+    if morning:
+        due = sum(1 for c in K("cards", []) or [] if (c.get("due") or "") <= d.isoformat())
+        if due:
+            lines.append(f"Karteikarten: {due} fällig")
     for e in sorted(ev, key=lambda x: x.get("time") or "00:00"):
         lines.append(f'{e.get("time") or "ganztägig"} · {e.get("title")}' + (f' ({e["loc"]})' if e.get("loc") else ""))
     for x in exams:
@@ -448,7 +452,7 @@ def overview():
         habits.append({"name": h.get("name"), "goal": h.get("goal"), "unit": h.get("unit"), "last7": vals})
     return {
         "today": today.isoformat(), "name": (K("meta", {}) or {}).get("name"),
-        "tasks_open": sorted(({"title": t.get("title"), "due": t.get("due"), "time": t.get("time"), "area": t.get("area"),
+        "tasks_open": sorted(({"id": t.get("id"), "title": t.get("title"), "due": t.get("due"), "time": t.get("time"), "area": t.get("area"),
                                "priority": {1: "hoch", 2: "mittel", 3: "niedrig"}.get(t.get("pri"), "mittel"),
                                "subject": subs.get(t.get("sid"), {}).get("name")} for t in tasks),
                              key=lambda x: x["due"] or "9999")[:60],
@@ -467,6 +471,9 @@ def overview():
                             for l in lessons_on(today)],
         "timetable": [{"day": ["Mo", "Di", "Mi", "Do", "Fr", "Sa"][int(l.get("day", 0))], "period": l.get("p") or None, "start": l.get("start"), "end": l.get("end"),
                        "week": l.get("wk") or "jede", "subject": subs.get(l.get("sid"), {}).get("name"), "room": l.get("room")} for l in K("timetable", [])],
+        "flashcards": [{"subject": s.get("name"), "cards": len(cs), "due_today": sum(1 for c in cs if (c.get("due") or "") <= today.isoformat()),
+                        "decks": sorted({c.get("deck") or "Allgemein" for c in cs})}
+                       for s in K("subjects", []) for cs in [[c for c in K("cards", []) or [] if c.get("sid") == s.get("id")]] if cs],
         "notes_by_subject": [{"subject": s.get("name"), "count": len(ds), "latest": max((d.get("date") or "" for d in ds), default=None)}
                              for s in K("subjects", []) for ds in [[d for d in K("docs", []) or [] if d.get("sid") == s.get("id")]] if ds],
         "training_plans": [{"name": p.get("name"), "day": p.get("day"), "type": p.get("type"), "min": p.get("dur")} for p in K("plans", [])],
@@ -500,6 +507,144 @@ STATIC_FILES = {"/manifest.webmanifest": ("manifest.webmanifest", "application/m
 
 def token():
     return hmac.new(DATA["secret"].encode(), PASSWORD.encode(), hashlib.sha256).hexdigest()
+
+
+# ---------------------------------------------------------------- Einträge von Claude (Connector)
+SUB_ALIAS = {"mathematik": "mathe", "sowi": "sozialwissenschaften", "sw": "sozialwissenschaften", "reli": "religion",
+             "kr": "religion", "ek": "erdkunde", "geo": "erdkunde", "geographie": "erdkunde", "info": "informatik",
+             "if": "informatik", "ph": "physik", "m": "mathe", "d": "deutsch", "e": "englisch", "ku": "kunst", "sp": "sport"}
+
+
+def resolve_subject(name, required=True):
+    subs = K("subjects", []) or []
+    n = (name or "").strip().lower()
+    if not n:
+        if required:
+            raise ValueError("Fach fehlt")
+        return None
+    n2 = SUB_ALIAS.get(n, n)
+    for s in subs:
+        nm, code = (s.get("name") or "").lower(), (s.get("code") or "").lower()
+        if n in (nm, code, code.split("-")[0]) or n2 == nm:
+            return s
+    for s in subs:
+        nm = (s.get("name") or "").lower()
+        if nm.startswith(n2) or n2.startswith(nm.split(" ")[0]):
+            return s
+    raise ValueError(f"Fach '{name}' nicht gefunden. Vorhanden: " + ", ".join(s.get("name") for s in subs))
+
+
+def _date(v, field, default=None):
+    v = (v or default or "").strip() if isinstance(v or default, str) else v
+    if not v:
+        raise ValueError(f"{field} fehlt (YYYY-MM-DD)")
+    if not pdate(v):
+        raise ValueError(f"{field} ungültig: {v} (YYYY-MM-DD)")
+    return v
+
+
+def _time(v):
+    if not v:
+        return ""
+    m = re.match(r"^(\d{1,2})[:.](\d{2})$", str(v).strip())
+    if not m or int(m.group(1)) > 23 or int(m.group(2)) > 59:
+        raise ValueError(f"Uhrzeit ungültig: {v} (HH:MM)")
+    return f"{int(m.group(1)):02d}:{m.group(2)}"
+
+
+def _push_item(key, item):
+    now = time.time()
+    item.update({"id": item.get("id") or secrets.token_hex(5), "by": "claude", "_at": now})
+    arr = DATA["keys"].get(key)
+    if not isinstance(arr, list):
+        arr = []
+    arr.append(item)
+    DATA["keys"][key] = arr
+    DATA["at"][key] = max(now, DATA["at"].get(key, 0) + 0.001)
+    return item
+
+
+def _touch(key):
+    DATA["at"][key] = max(time.time(), DATA["at"].get(key, 0) + 0.001)
+
+
+def claude_add(kind, a):
+    today = now_local().date().isoformat()
+    title = (a.get("title") or "").strip()
+    if kind in ("task", "homework"):
+        if not title:
+            raise ValueError("title fehlt")
+        sub = resolve_subject(a.get("subject"), required=(kind == "homework"))
+        pri = {"hoch": 1, "mittel": 2, "niedrig": 3}.get(str(a.get("priority") or "").lower(), a.get("priority") or 2)
+        item = {"title": title[:200], "area": "school" if sub else (a.get("area") if a.get("area") in ("life", "school", "fitness", "finance", "projects", "growth") else "life"),
+                "sid": sub.get("id") if sub else "", "pri": int(pri) if str(pri).isdigit() and 1 <= int(pri) <= 3 else 2,
+                "due": _date(a.get("due"), "due", today), "time": _time(a.get("time")), "notes": (a.get("notes") or "")[:2000],
+                "est": int(a["minutes"]) if str(a.get("minutes") or "").isdigit() else "", "done": False, "created": today}
+        return {"kind": kind, "item": _push_item("tasks", item)}
+    if kind == "event":
+        if not title:
+            raise ValueError("title fehlt")
+        rem = a.get("remind_minutes")
+        item = {"title": title[:200], "date": _date(a.get("date"), "date"), "time": _time(a.get("time")), "end": _time(a.get("end")),
+                "loc": (a.get("location") or "")[:200], "area": "life", "remind": str(int(rem)) if isinstance(rem, (int, float)) else ""}
+        return {"kind": kind, "item": _push_item("events", item)}
+    if kind == "exam":
+        sub = resolve_subject(a.get("subject"))
+        date = _date(a.get("date"), "date")
+        topics = [str(t).strip()[:160] for t in (a.get("topics") or []) if str(t).strip()][:30]
+        exams = DATA["keys"].get("exams") if isinstance(DATA["keys"].get("exams"), list) else []
+        for e in exams:
+            if e.get("sid") == sub.get("id") and e.get("date") == date:
+                have = {x.get("t") for x in e.get("topics") or []}
+                e["topics"] = (e.get("topics") or []) + [{"t": t, "done": False} for t in topics if t not in have]
+                if a.get("autoplan"):
+                    e["autoplan"] = True
+                e["_at"] = time.time()
+                _touch("exams")
+                return {"kind": kind, "item": e, "updated": True}
+        item = {"title": title or f"{sub.get('name')}-Klausur", "sid": sub.get("id"), "kind": a.get("kind") or "Klausur", "date": date,
+                "time": _time(a.get("time")), "topics": [{"t": t, "done": False} for t in topics], "autoplan": bool(a.get("autoplan"))}
+        return {"kind": kind, "item": _push_item("exams", item)}
+    if kind == "grade":
+        sub = resolve_subject(a.get("subject"))
+        scale = (K("meta", {}) or {}).get("scale") or "points"
+        try:
+            v = float(a.get("value"))
+        except (TypeError, ValueError):
+            raise ValueError("value fehlt (Punkte 0–15 bzw. Note 1–6)")
+        if scale == "grades" and not 1 <= v <= 6 or scale != "grades" and not 0 <= v <= 15:
+            raise ValueError("value außerhalb des Bereichs " + ("1–6" if scale == "grades" else "0–15 Punkte"))
+        item = {"sid": sub.get("id"), "v": v if scale == "grades" else int(round(v)), "type": a.get("type") or "Klausur",
+                "w": float(a.get("weight") or 1), "date": _date(a.get("date"), "date", today), "note": (a.get("note") or "")[:300]}
+        return {"kind": kind, "item": _push_item("grades", item)}
+    if kind == "flashcards":
+        sub = resolve_subject(a.get("subject"))
+        deck = (a.get("deck") or "Allgemein").strip()[:80]
+        cards = [c for c in a.get("cards") or [] if isinstance(c, dict) and str(c.get("q") or "").strip() and str(c.get("a") or "").strip()][:80]
+        if not cards:
+            raise ValueError("cards fehlt – Liste aus {q, a}")
+        have = {(c.get("sid"), (c.get("q") or "").strip().lower()) for c in K("cards", []) or []}
+        added = []
+        for c in cards:
+            q = str(c["q"]).strip()[:600]
+            if (sub.get("id"), q.lower()) in have:
+                continue
+            added.append(_push_item("cards", {"sid": sub.get("id"), "deck": deck, "q": q, "a": str(c["a"]).strip()[:1500], "due": today,
+                                               "ivl": 0, "ease": 2.5, "reps": 0, "lapses": 0, "created": today, "src": a.get("note_id") or ""}))
+        return {"kind": kind, "added": len(added), "skipped_duplicates": len(cards) - len(added), "deck": deck, "subject": sub.get("name")}
+    if kind == "complete_task":
+        tasks = DATA["keys"].get("tasks") if isinstance(DATA["keys"].get("tasks"), list) else []
+        tid, q = a.get("id"), (a.get("title") or "").strip().lower()
+        hits = [t for t in tasks if not t.get("done") and ((tid and t.get("id") == tid) or (q and q in (t.get("title") or "").lower()))]
+        if not hits:
+            raise ValueError("Keine offene Aufgabe gefunden")
+        if len(hits) > 1 and not tid:
+            raise ValueError("Mehrere Treffer: " + "; ".join(f"{t.get('id')}: {t.get('title')}" for t in hits[:8]) + " – bitte id angeben")
+        t = hits[0]
+        t.update({"done": True, "doneAt": today, "_at": time.time()})
+        _touch("tasks")
+        return {"kind": kind, "item": t}
+    raise ValueError("Unbekannte Art: " + str(kind))
 
 
 # ---------------------------------------------------------------- Mitschriften (Dateien)
@@ -710,6 +855,17 @@ class Handler(BaseHTTPRequestHandler):
                     "Set-Cookie", f"los={token()}; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax")])
             time.sleep(1.5)
             return self._send(401, LOGIN.replace("{msg}", "<p>Falsches Passwort</p>"), "text/html; charset=utf-8")
+        if path == "/api/internal/add":
+            if not INTERNAL_TOKEN or not hmac.compare_digest(self.headers.get("X-Internal-Token", ""), INTERNAL_TOKEN):
+                return self._send(404, "Nicht gefunden", "text/plain; charset=utf-8")
+            try:
+                body = json.loads(self._body() or b"{}")
+                with lock:
+                    res = claude_add(body.get("kind", ""), body.get("item") or {})
+                    save()
+                return self._json({"ok": True, **res})
+            except ValueError as e:
+                return self._json({"ok": False, "error": str(e)}, 400)
         if not self.authed():
             return self._json({"error": "login"}, 401)
         if path == "/api/files":
@@ -747,12 +903,21 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": "ungültig"}, 400)
         if not isinstance(body, dict) or "v" not in body:
             return self._json({"error": "ungültig"}, 400)
+        k, v, merged = m.group(1), body["v"], False
         with lock:
-            at = max(time.time(), DATA["at"].get(m.group(1), 0) + 0.001)
-            DATA["keys"][m.group(1)] = body["v"]
-            DATA["at"][m.group(1)] = at
+            base, cur = body.get("base"), DATA["keys"].get(k)
+            # Hat inzwischen jemand anderes (z. B. Claude) etwas hinzugefügt? Dann diese Einträge behalten.
+            if isinstance(base, (int, float)) and DATA["at"].get(k, 0) > base + 1e-6 and isinstance(cur, list) and isinstance(v, list):
+                newer = {x.get("id"): x for x in cur if isinstance(x, dict) and (x.get("_at") or 0) > base}
+                if newer:
+                    ids = {x.get("id") for x in v if isinstance(x, dict)}
+                    v = [newer.get(x.get("id"), x) if isinstance(x, dict) else x for x in v] + [x for i, x in newer.items() if i not in ids]
+                    merged = True
+            at = max(time.time(), DATA["at"].get(k, 0) + 0.001)
+            DATA["keys"][k] = v
+            DATA["at"][k] = at
             save()
-        return self._json({"ok": True, "at": at})
+        return self._json({"ok": True, "at": at, "merged": merged, **({"v": v} if merged else {})})
 
     def _delete(self):
         path = self.path.partition("?")[0]
