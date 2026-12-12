@@ -605,6 +605,11 @@ a.si{text-decoration:none}
 .mo-off #fx{display:none}
 .mo-lite .tap,.mo-lite .vsweep{display:none}
 .mo-lite #bg .scan{display:none}
+.kinetwrap{position:relative;margin:0 -6px}
+#kinet{display:block;touch-action:manipulation}
+.kinettip{position:absolute;z-index:2;min-width:150px;max-width:220px;padding:8px 10px;border-radius:6px;border:1px solid var(--line2);background:rgba(5,11,15,.94);backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.5);display:grid;gap:2px;pointer-events:none;animation:fade .15s}
+.kinettip b{font-weight:600;font-size:13px}.kinettip span{font-size:12px;color:var(--dim)}.kinettip em{font-style:normal;font-size:11px;color:var(--mute);margin-top:2px}
+.kinettip[hidden]{display:none}
 </style>
 <script>
 {
@@ -1592,6 +1597,7 @@ ACT.motion = d => { try { localStorage.setItem(MO_KEY, d.v); } catch (e) { } app
 function motionPanel() {
   const l = motionLevel(), rm = reducedMotion();
   return panel('Animationen', `<div class="seg" role="tablist" style="margin:0 0 8px">${[['full', 'Voll'], ['lite', 'Dezent'], ['off', 'Aus']].map(([v, n]) => `<button role="tab" class="${l === v ? 'on' : ''}" data-act="motion" data-v="${v}" ${rm ? 'disabled' : ''}>${n}</button>`).join('')}</div>
+    <div class="btns" style="justify-content:flex-start;margin:4px 0 10px"><button class="btn sm" data-act="spiderToggle" ${l !== 'full' ? 'disabled' : ''}>KI-Spinne: ${spiderOn() ? 'an' : 'aus'}</button></div>
     <div class="sub">${rm ? 'Dein Gerät hat „Bewegung reduzieren“ an – deshalb sind Animationen aus.' : 'Gilt nur für dieses Gerät. „Dezent“ spart Akku: ohne Hintergrund-Effekte, Neigung und Scan-Linie.'}</div>`, { span: 's6', acc: 'var(--p)' });
 }
 
@@ -1602,6 +1608,7 @@ function motionAfter(fresh) {
   clearTimeout(moFreshT);
   if (fresh && lvl !== 'off') { v.classList.add('fresh'); moFreshT = setTimeout(() => v.classList.remove('fresh'), 2400); } else v.classList.remove('fresh');
   slideInds(lvl !== 'off');
+  if (typeof kinetStart === 'function') kinetStart();
   if (lvl === 'off') return;
   if (fresh) {
     reveal();
@@ -1685,6 +1692,7 @@ document.addEventListener('click', e => {
   b.style.left = r.left + r.width / 2 + 'px'; b.style.top = r.top + r.height / 2 + 'px';
   b.innerHTML = '<b></b>' + range(10, i => { const a = i / 10 * Math.PI * 2 + Math.random() * .4, d = 22 + Math.random() * 18; return `<i style="--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d).toFixed(1)}px;${i % 3 === 0 ? '--bc:#28e0ff' : ''}"></i>`; }).join('');
   document.body.appendChild(b); setTimeout(() => b.remove(), 800);
+  document.dispatchEvent(new CustomEvent('lifeos:poi', { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } }));
 }, true);
 
 /* Neigung der Karten zur Maus (nur Maus/Trackpad, Stufe „voll“) */
@@ -1715,6 +1723,267 @@ function liveFlash() {
 
 /* Hintergrund-Parallaxe beim Scrollen */
 (() => { let q = false; addEventListener('scroll', () => { if (q || motionLevel() === 'off') return; q = true; requestAnimationFrame(() => { $('#bg').style.setProperty('--sy', Math.round(scrollY)); q = false; }); }, { passive: true }); })();
+/* =====================================================================
+   KI-SPINNE: (1) krabbelnde Neon-Spinne mit Bein-IK über der ganzen App
+              (2) KI-Netz: deine Bereiche als lebendes Spinnennetz im Cockpit
+   ===================================================================== */
+const SPK = 'lifeos.spider';
+const spiderOn = () => { let v = 'on'; try { v = localStorage.getItem(SPK) || 'on'; } catch (e) { } return v !== 'off' && motionLevel() === 'full'; };
+ACT.spiderToggle = () => { let v = 'on'; try { v = localStorage.getItem(SPK) === 'off' ? 'on' : 'off'; localStorage.setItem(SPK, v); } catch (e) { } render(); toast(v === 'on' ? 'KI-Spinne ist wach' : 'KI-Spinne schläft'); };
+
+/* ---------------- (1) Krabbelnde Spinne ---------------- */
+const SPIDER = (() => {
+  const cv = document.createElement('canvas'); cv.id = 'spider'; cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:35';
+  document.body.appendChild(cv);
+  const g = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1, sc = 1;
+  const resize = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); sc = W < 700 ? .78 : 1; };
+  resize(); addEventListener('resize', resize);
+  const B = { x: W * .8, y: H * .7, a: -Math.PI * .75, v: 0 };
+  const HIP = [[7, -3.5], [3.5, -4.5], [-.5, -4.5], [-4, -3.5]];
+  const REST = [[.6, 40], [1.2, 37], [1.85, 36], [2.5, 42]];
+  const L1 = 25, L2 = 28;
+  const legs = range(8, i => { const side = i < 4 ? -1 : 1, k = i % 4; return { side, k, grp: (k + (side > 0 ? 1 : 0)) % 2, f: null, from: null, to: null, t: 1 }; });
+  const rot = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
+  const ideal = l => { const [ang, d] = REST[l.k]; const aa = l.side * ang; const [x, y] = rot(Math.cos(aa) * d * sc, Math.sin(aa) * d * sc, B.a); return [B.x + x + Math.cos(B.a) * B.v * 9, B.y + y + Math.sin(B.a) * B.v * 9]; };
+  let tgt = null, tgtT = 0, rest = 0, wander = null, poi = null, lastFrame = 0, idleFrames = 0, ptr = null;
+  const setPtr = (x, y, strong) => { ptr = { x, y, t: performance.now(), strong }; };
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') setPtr(e.clientX, e.clientY, false); }, { passive: true });
+  addEventListener('pointerdown', e => setPtr(e.clientX, e.clientY, true), { passive: true });
+  document.addEventListener('lifeos:poi', e => { poi = { x: e.detail.x, y: e.detail.y, t: performance.now() }; });
+  function pickTarget(now) {
+    if (poi && now - poi.t < 3500) return { x: poi.x, y: poi.y, stop: 30 * sc };
+    if (ptr && now - ptr.t < (ptr.strong ? 6000 : 2500)) return { x: ptr.x, y: ptr.y, stop: 46 * sc };
+    if (!wander || (Math.hypot(wander.x - B.x, wander.y - B.y) < 20 && now > rest)) {
+      if (!wander || now > rest) { const m = 60; wander = { x: m + Math.random() * (W - 2 * m), y: m + 60 + Math.random() * (H - 2 * m - 120) }; rest = now + 2500 + Math.random() * 6000; }
+    }
+    return { x: wander.x, y: wander.y, stop: 6 };
+  }
+  function ik(h, f, side) {
+    const l1 = L1 * sc, l2 = L2 * sc; let dx = f[0] - h[0], dy = f[1] - h[1]; let d = Math.hypot(dx, dy); const max = l1 + l2 - .5;
+    if (d > max) { f = [h[0] + dx / d * max, h[1] + dy / d * max]; dx = f[0] - h[0]; dy = f[1] - h[1]; d = max; }
+    const base = Math.atan2(dy, dx), al = Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * Math.max(d, .01)), -1, 1));
+    const k1 = [h[0] + Math.cos(base + al) * l1, h[1] + Math.sin(base + al) * l1], k2 = [h[0] + Math.cos(base - al) * l1, h[1] + Math.sin(base - al) * l1];
+    const far = Math.hypot(k1[0] - B.x, k1[1] - B.y) > Math.hypot(k2[0] - B.x, k2[1] - B.y) ? k1 : k2;
+    return [far, f];
+  }
+  function step(now) {
+    const T = pickTarget(now), dx = T.x - B.x, dy = T.y - B.y, d = Math.hypot(dx, dy);
+    const want = d > T.stop ? Math.min(2.6 * sc, (d - T.stop) * .05 + .3) : 0;
+    B.v += (want - B.v) * .08;
+    if (d > 2) { let da = Math.atan2(dy, dx) - B.a; da = Math.atan2(Math.sin(da), Math.cos(da)); B.a += da * (B.v > .2 ? .08 : .03); }
+    B.x += Math.cos(B.a) * B.v; B.y += Math.sin(B.a) * B.v;
+    B.x = clamp(B.x, 10, W - 10); B.y = clamp(B.y, 10, H - 10);
+    const stepping = [0, 0];
+    legs.forEach(l => { if (l.t < 1) stepping[l.grp]++; });
+    legs.forEach(l => {
+      const id = ideal(l);
+      if (!l.f) { l.f = id; return; }
+      if (l.t < 1) { l.t = Math.min(1, l.t + .16 + B.v * .02); const e = l.t * l.t * (3 - 2 * l.t); l.f = [l.from[0] + (l.to[0] - l.from[0]) * e, l.from[1] + (l.to[1] - l.from[1]) * e]; return; }
+      const off = Math.hypot(l.f[0] - id[0], l.f[1] - id[1]);
+      if (off > 17 * sc && !stepping[1 - l.grp]) { l.from = l.f; l.to = id; l.t = 0; stepping[l.grp]++; }
+    });
+    return B.v > .05 || legs.some(l => l.t < 1);
+  }
+  function draw(now) {
+    g.clearRect(0, 0, W, H);
+    const glow = '#3dffa8';
+    // Schatten
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(B.x + 4, B.y + 6, 22 * sc, 16 * sc, B.a, 0, 6.3); g.fill();
+    // Beine
+    g.lineCap = 'round'; g.shadowColor = glow; g.shadowBlur = 8;
+    legs.forEach(l => {
+      if (!l.f) return;
+      const [hx, hy] = rot(HIP[l.k][0] * sc, HIP[l.k][1] * sc * (l.side < 0 ? 1 : -1), B.a), h = [B.x + hx, B.y + hy];
+      const [kn, f] = ik(h, l.f, l.side), lift = l.t < 1 ? Math.sin(l.t * Math.PI) : 0;
+      g.strokeStyle = `rgba(61,255,168,${.85 + lift * .15})`; g.lineWidth = 2 * sc + lift;
+      g.beginPath(); g.moveTo(h[0], h[1]); g.lineTo(kn[0], kn[1]); g.stroke();
+      g.strokeStyle = 'rgba(40,224,255,.85)'; g.lineWidth = 1.4 * sc;
+      g.beginPath(); g.moveTo(kn[0], kn[1]); g.lineTo(f[0], f[1]); g.stroke();
+      g.fillStyle = '#9fffe0'; g.beginPath(); g.arc(kn[0], kn[1], 1.6 * sc, 0, 6.3); g.fill();
+      g.fillStyle = '#28e0ff'; g.beginPath(); g.arc(f[0], f[1], (1.4 + lift) * sc, 0, 6.3); g.fill();
+    });
+    // Körper
+    const pul = .5 + .5 * Math.sin(now / 420);
+    g.save(); g.translate(B.x, B.y); g.rotate(B.a); g.scale(sc, sc);
+    g.shadowBlur = 14; g.shadowColor = glow;
+    g.fillStyle = 'rgba(6,16,20,.96)'; g.strokeStyle = 'rgba(61,255,168,.95)'; g.lineWidth = 1.4;
+    g.beginPath(); g.ellipse(-12, 0, 12, 9, 0, 0, 6.3); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-6, -5); g.lineTo(-18, 0); g.lineTo(-6, 5); g.strokeStyle = 'rgba(40,224,255,.45)'; g.lineWidth = 1; g.stroke();
+    g.shadowColor = '#28e0ff'; g.shadowBlur = 10 + pul * 10; g.fillStyle = `rgba(40,224,255,${.55 + pul * .45})`;
+    g.beginPath(); g.arc(-12, 0, 2.6 + pul * .8, 0, 6.3); g.fill();
+    g.shadowColor = glow; g.shadowBlur = 12; g.fillStyle = 'rgba(8,20,24,.98)'; g.strokeStyle = 'rgba(61,255,168,.95)'; g.lineWidth = 1.4;
+    g.beginPath(); g.ellipse(4, 0, 7.5, 6.5, 0, 0, 6.3); g.fill(); g.stroke();
+    g.shadowColor = '#28e0ff'; g.shadowBlur = 6; g.fillStyle = '#bff8ff';
+    [[9, -2.2, 1.3], [9, 2.2, 1.3], [7.2, -3.8, .8], [7.2, 3.8, .8]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); });
+    g.restore(); g.shadowBlur = 0;
+  }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const on = spiderOn() && !document.hidden;
+    cv.style.display = on ? '' : 'none';
+    if (!on) return;
+    const moving = step(now);
+    idleFrames = moving ? 0 : idleFrames + 1;
+    if (!moving && idleFrames > 3 && now - lastFrame < 66) return;
+    lastFrame = now; draw(now);
+  }
+  requestAnimationFrame(loop);
+  return { B };
+})();
+
+/* ---------------- (2) KI-Netz im Cockpit ---------------- */
+function kinetPanel() {
+  return `<section class="panel s12 kinetp" style="--acc:var(--c)"><div class="ph"><h3>KI-Netz · dein Leben verbunden</h3><button class="more" data-act="spiderToggle">${spiderOn() ? 'Spinne schlafen legen' : 'Spinne wecken'}</button></div>
+  <div class="kinetwrap"><canvas id="kinet" aria-label="Netz deiner Lebensbereiche – tippe einen Knoten an, um ihn zu öffnen"></canvas><div class="kinettip" id="kinettip" hidden></div></div>
+  <div class="sub" style="margin-top:6px">Jeder Faden ist echt: Fächer, Trainingspläne, Projekte, Gewohnheiten, Ziele und Fälliges. Orange pulsiert, was dringend ist. Tippen öffnet den Bereich.</div></section>`;
+}
+function kinetData() {
+  const t = today(), sc = A.scores(), cut = (s, n = 16) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+  const live = n => /trader/i.test(n) ? LIVE.trader.data : /quoten/i.test(n) ? LIVE.quoten.data : null;
+  const areas = [
+    { k: 'school', n: 'Schule', c: '#5b8cff', s: sc.School, kids: S.subjects.map(s => { const ex = S.exams.filter(e => e.sid === s.id && e.date >= t).sort((a, b) => a.date.localeCompare(b.date))[0]; return { n: s.name, c: s.color, go: ['school', ex ? 'exams' : 'grades'], info: ex ? `Prüfung ${relDay(ex.date)}` : 'Ø ' + fmtGrade(A.subjAvg(s.id)), hot: ex && diffD(t, ex.date) <= 7 }; }) },
+    { k: 'fitness', n: 'Fitness', c: '#3dffa8', s: sc.Fitness, kids: S.plans.map(p => ({ n: p.name, go: ['fitness'], info: p.day ? 'Plan · ' + p.day : 'Plan', hot: p.day === DOW[dowN(t)] })) },
+    { k: 'projects', n: 'Projekte', c: '#a98bff', s: null, kids: S.projects.filter(p => p.status === 'active').map(p => { const L = live(p.name); return { n: p.name, c: p.color, go: ['projects'], info: L ? 'live verbunden' : pct(A.projPct(p)) + ' % Meilensteine', live: !!L }; }) },
+    { k: 'habits', n: 'Gewohnheiten', c: '#1fd1b2', s: sc.Habits, kids: S.habits.map(h => ({ n: h.name, go: ['habits'], info: A.habitDone(h, t) ? 'heute erledigt' : 'Serie ' + A.streak(h) + ' T.', done: A.habitDone(h, t) })) },
+    { k: 'finance', n: 'Finanzen', c: '#ffb547', s: sc.Finance, kids: S.savings.map(g => ({ n: g.name, go: ['finance'], info: pct(g.target ? g.saved / g.target : 0) + ' % gespart' })) },
+    { k: 'goals', n: 'Ziele', c: '#f17bd0', s: sc.Goals, kids: S.goals.filter(g => !g.done).map(g => ({ n: g.title, go: ['goals'], info: pct(A.goalPct(g)) + ' % erreicht' })) },
+    { k: 'daily', n: 'Alltag', c: '#28e0ff', s: sc.Tasks, kids: [...A.overdue(), ...A.dueToday()].map(x => ({ n: x.title, go: ['daily'], info: x.due < t ? 'überfällig' : 'heute fällig', hot: x.due < t })) },
+  ];
+  areas.forEach(a => { a.go = [a.k]; a.info = a.s == null ? 'noch keine Daten' : 'Bereichswert ' + Math.round(a.s); a.kids = a.kids.slice(0, 7).map(k => Object.assign(k, { n: cut(k.n) })); });
+  return areas;
+}
+const KN = { cv: null, nodes: [], hover: null, sel: null, pk: [], vis: true, io: null, raf: 0 };
+function kinetStart() {
+  const cv = $('#kinet'); if (!cv) { KN.cv = null; return; }
+  if (KN.cv === cv) return;
+  KN.cv = cv; KN.hover = KN.sel = null; KN.pk = [];
+  const wrap = cv.parentElement, w = wrap.clientWidth, h = w < 600 ? 330 : 380, dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  KN.w = w; KN.h = h; KN.dpr = dpr; const cs = getComputedStyle(document.documentElement); KN.fd = cs.getPropertyValue('--fd').trim() || 'sans-serif'; KN.fb = cs.getPropertyValue('--fb').trim() || 'sans-serif';
+  const areas = kinetData(), n = areas.length, cx = w / 2, cy = h / 2, rx = Math.min(w / 2 - 36, h * .95), ry = h / 2 - 30;
+  KN.cx = cx; KN.cy = cy; KN.rx = rx; KN.ry = ry; KN.n = n;
+  const nodes = [{ t: 'core', x: cx, y: cy, r: 16, c: '#3dffa8', n: 'LIFE//OS', info: 'Lebens-Index ' + (A.lifeIndex() == null ? '—' : Math.round(A.lifeIndex())), go: ['ai'] }];
+  areas.forEach((a, i) => {
+    const ang = -Math.PI / 2 + i / n * Math.PI * 2;
+    const an = { t: 'area', x: cx + Math.cos(ang) * rx * .46, y: cy + Math.sin(ang) * ry * .46, r: 7, c: a.c, n: a.n, info: a.info, s: a.s, go: a.go, ang, ph: Math.random() * 6 };
+    an.parent = 0; nodes.push(an); const ai = nodes.length - 1;
+    const m = a.kids.length, spread = Math.PI * 2 / n * .78;
+    a.kids.forEach((k, j) => {
+      const ka = ang + (m > 1 ? (j / (m - 1) - .5) * spread : 0), rr = j % 2 ? .97 : .8;
+      nodes.push(Object.assign({ t: 'kid', x: cx + Math.cos(ka) * rx * rr, y: cy + Math.sin(ka) * ry * rr, r: 3.6, c: k.c || a.c, parent: ai, ph: Math.random() * 6 }, k));
+    });
+    if (!m) nodes.push({ t: 'ghost', x: cx + Math.cos(ang) * rx * .85, y: cy + Math.sin(ang) * ry * .85, r: 2, c: a.c, parent: ai, n: 'Noch leer', info: 'Leg hier etwas an', go: a.go, ph: 0 });
+  });
+  KN.nodes = nodes;
+  if (KN.io) KN.io.disconnect();
+  KN.io = new IntersectionObserver(es => { KN.vis = es[0].isIntersecting; }); KN.io.observe(cv);
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const hit = (x, y) => { let best = null, bd = 26; KN.nodes.forEach(nd => { const d = Math.hypot(nd.dx - x, nd.dy - y); if (d < bd) { bd = d; best = nd; } }); return best; };
+  cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const [x, y] = pos(e); KN.hover = hit(x, y); cv.style.cursor = KN.hover ? 'pointer' : 'default'; tip(KN.hover); });
+  cv.addEventListener('pointerleave', () => { KN.hover = null; tip(KN.sel); });
+  cv.addEventListener('click', e => {
+    const [x, y] = pos(e), nd = hit(x, y);
+    if (!nd) { KN.sel = null; tip(null); return; }
+    const touch = !matchMedia('(hover:hover)').matches;
+    if (touch && KN.sel !== nd) { KN.sel = nd; tip(nd, true); burstAt(nd); return; }
+    const [m, sub] = nd.go || []; if (!m) return;
+    if (sub) SUB[m] = sub; ACT.go({ v: m });
+  });
+  cancelAnimationFrame(KN.raf); KN.raf = requestAnimationFrame(kinetLoop);
+}
+function burstAt(nd) { KN.pk.push({ ring: true, x: nd.dx, y: nd.dy, c: nd.c, t: 0 }); }
+function tip(nd, tapHint) {
+  const el = $('#kinettip'); if (!el) return;
+  if (!nd) { el.hidden = true; return; }
+  el.hidden = false; el.innerHTML = `<b style="color:${nd.c}">${esc(nd.n)}</b><span>${esc(nd.info || '')}</span>${tapHint && nd.go ? '<em>Nochmal tippen zum Öffnen</em>' : ''}`;
+  const L = Math.min(Math.max(nd.dx + 14, 8), KN.w - 190), T = nd.dy > KN.h - 70 ? nd.dy - 64 : nd.dy + 12; el.style.left = L + 'px'; el.style.top = T + 'px';
+}
+let knLast = 0;
+function kinetLoop(now) {
+  if (!KN.cv || !document.body.contains(KN.cv)) { KN.cv = null; return; }
+  KN.raf = requestAnimationFrame(kinetLoop);
+  const lvl = motionLevel(), animate = lvl !== 'off';
+  if (!KN.vis || document.hidden) return;
+  if (!animate && knLast) return;
+  if (now - knLast < 33) return; knLast = now;
+  const g = KN.cv.getContext('2d'), { w, h, cx, cy, rx, ry, n } = KN, T = now / 1000;
+  g.setTransform(KN.dpr, 0, 0, KN.dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const br = animate ? 1 + Math.sin(T * .8) * .012 : 1;
+  // Netz: Speichen + Ringe mit Durchhang
+  const sp = n * 2, ring = [.22, .4, .58, .76, .92, 1.06];
+  const P = (a, f) => [cx + Math.cos(a) * rx * f * br, cy + Math.sin(a) * ry * f * br];
+  g.lineWidth = 1;
+  for (let i = 0; i < sp; i++) { const a = -Math.PI / 2 + i / sp * Math.PI * 2, [x, y] = P(a, 1.1); g.strokeStyle = 'rgba(120,240,220,.07)'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); }
+  ring.forEach((f, ri) => {
+    g.strokeStyle = `rgba(40,224,255,${.05 + ri * .012})`; g.beginPath();
+    for (let i = 0; i <= sp; i++) {
+      const a0 = -Math.PI / 2 + (i - 1) / sp * Math.PI * 2, a1 = -Math.PI / 2 + i / sp * Math.PI * 2, [x1, y1] = P(a1, f);
+      if (i === 0) { g.moveTo(x1, y1); continue; }
+      const am = (a0 + a1) / 2, [qx, qy] = P(am, f * .9 + (animate ? Math.sin(T * 1.3 + i + ri) * .006 : 0)); g.quadraticCurveTo(qx, qy, x1, y1);
+    }
+    g.stroke();
+  });
+  // Knoten-Positionen mit leichtem Schweben
+  KN.nodes.forEach(nd => { const s = animate && nd.t !== 'core' ? 1 : 0; nd.dx = nd.x + Math.sin(T * .7 + (nd.ph || 0)) * 2.2 * s; nd.dy = nd.y + Math.cos(T * .6 + (nd.ph || 0)) * 2.2 * s; });
+  const act = KN.hover || KN.sel, hl = nd => act && (nd === act || nd.parent != null && KN.nodes[nd.parent] === act || act.parent != null && (KN.nodes[act.parent] === nd || nd === KN.nodes[0] && act.t === 'area'));
+  // Fäden
+  KN.nodes.forEach(nd => {
+    if (nd.parent == null) return; const p = KN.nodes[nd.parent], on = hl(nd) || (act && KN.nodes[nd.parent] === act);
+    g.strokeStyle = on ? nd.c : hexA(nd.c, nd.t === 'area' ? .45 : .22); g.lineWidth = on ? 1.8 : nd.t === 'area' ? 1.3 : .9;
+    if (on) { g.shadowColor = nd.c; g.shadowBlur = 8; }
+    g.beginPath(); g.moveTo(p.dx, p.dy); g.lineTo(nd.dx, nd.dy); g.stroke(); g.shadowBlur = 0;
+  });
+  // Datenimpulse: Kind → Bereich → Kern
+  if (animate && KN.pk.filter(p => !p.ring).length < 9 && Math.random() < .18) {
+    const kids = KN.nodes.filter(x => x.t === 'kid' || x.t === 'area'); const k = kids[Math.floor(Math.random() * kids.length)];
+    if (k) KN.pk.push({ a: k, b: KN.nodes[k.parent], t: 0, c: k.c, sp: .02 + Math.random() * .02 });
+  }
+  KN.pk = KN.pk.filter(p => {
+    if (p.ring) { p.t += .04; if (p.t >= 1) return false; g.strokeStyle = hexA(p.c, 1 - p.t); g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, 6 + p.t * 26, 0, 6.3); g.stroke(); return true; }
+    p.t += p.sp; if (p.t >= 1) { if (p.b && p.b.t === 'area') { KN.pk.push({ a: p.b, b: KN.nodes[0], t: 0, c: p.c, sp: .03 }); } else if (p.b && p.b.t === 'core') { KN.coreHit = now; } return false; }
+    const x = p.a.dx + (p.b.dx - p.a.dx) * p.t, y = p.a.dy + (p.b.dy - p.a.dy) * p.t;
+    g.fillStyle = p.c; g.shadowColor = p.c; g.shadowBlur = 10; g.beginPath(); g.arc(x, y, 2.2, 0, 6.3); g.fill(); g.shadowBlur = 0; return true;
+  });
+  // Knoten
+  const narrow = w < 600;
+  KN.nodes.forEach(nd => {
+    const on = act === nd, pul = .5 + .5 * Math.sin(T * 3 + (nd.ph || 0));
+    if (nd.t === 'core') {
+      const hit = KN.coreHit && now - KN.coreHit < 400 ? 1 - (now - KN.coreHit) / 400 : 0;
+      g.save(); g.translate(nd.dx, nd.dy);
+      g.strokeStyle = 'rgba(40,224,255,.5)'; g.setLineDash([3, 5]); g.lineWidth = 1; g.beginPath(); g.arc(0, 0, 27, T * .6, T * .6 + 6.3); g.stroke(); g.setLineDash([]);
+      g.rotate(-T * .3); g.shadowColor = '#3dffa8'; g.shadowBlur = 16 + hit * 20;
+      g.strokeStyle = '#28e0ff'; g.lineWidth = 1.3; g.beginPath(); range(6, i => { const a = i / 6 * Math.PI * 2; i ? g.lineTo(Math.cos(a) * 19, Math.sin(a) * 19) : g.moveTo(19, 0); }); g.closePath(); g.stroke();
+      g.fillStyle = `rgba(61,255,168,${.14 + hit * .3})`; g.strokeStyle = '#3dffa8'; g.beginPath(); range(6, i => { const a = i / 6 * Math.PI * 2 + .52; i ? g.lineTo(Math.cos(a) * 11, Math.sin(a) * 11) : g.moveTo(Math.cos(a) * 11, Math.sin(a) * 11); }); g.closePath(); g.fill(); g.stroke();
+      g.restore(); g.shadowBlur = 0;
+      g.fillStyle = '#e8fff6'; g.font = '600 10px ' + KN.fd; g.textAlign = 'center'; g.fillText('KI', nd.dx, nd.dy + 3.5);
+      return;
+    }
+    if (nd.t === 'area') {
+      g.shadowColor = nd.c; g.shadowBlur = on ? 18 : 10; g.fillStyle = '#071116'; g.strokeStyle = nd.c; g.lineWidth = 1.6;
+      g.beginPath(); g.arc(nd.dx, nd.dy, nd.r + (on ? 2 : 0), 0, 6.3); g.fill(); g.stroke(); g.shadowBlur = 0;
+      g.fillStyle = nd.c; g.beginPath(); g.arc(nd.dx, nd.dy, 2.6, 0, 6.3); g.fill();
+      if (nd.s != null) { g.strokeStyle = hexA(nd.c, .9); g.lineWidth = 2; g.beginPath(); g.arc(nd.dx, nd.dy, nd.r + 5, -Math.PI / 2, -Math.PI / 2 + nd.s / 100 * Math.PI * 2); g.stroke(); }
+      g.fillStyle = on ? '#fff' : 'rgba(220,240,240,.85)'; g.font = `500 ${narrow ? 10.5 : 11.5}px ` + KN.fb;
+      g.textAlign = 'center'; const below = nd.dy >= cy - 4; g.fillText(nd.n, nd.dx, nd.dy + (below ? 24 : -17));
+      return;
+    }
+    const r = nd.r * (on ? 1.6 : 1);
+    if (nd.hot) { g.strokeStyle = `rgba(255,181,71,${.35 + pul * .5})`; g.lineWidth = 1.4; g.beginPath(); g.arc(nd.dx, nd.dy, r + 3 + pul * 4, 0, 6.3); g.stroke(); }
+    if (nd.live) { g.strokeStyle = `rgba(61,255,168,${.3 + pul * .5})`; g.lineWidth = 1; g.beginPath(); g.arc(nd.dx, nd.dy, r + 4 + pul * 2, 0, 6.3); g.stroke(); }
+    g.shadowColor = nd.c; g.shadowBlur = on ? 14 : 6; g.fillStyle = nd.t === 'ghost' ? 'rgba(138,160,173,.5)' : nd.done ? nd.c : hexA(nd.c, .85);
+    g.beginPath(); g.arc(nd.dx, nd.dy, r, 0, 6.3); g.fill(); g.shadowBlur = 0;
+    if (!narrow && nd.t === 'kid') {
+      g.fillStyle = on ? '#fff' : 'rgba(170,195,200,.7)'; g.font = '400 10.5px ' + KN.fb;
+      const right = nd.dx >= cx; g.textAlign = Math.abs(nd.dx - cx) < 30 ? 'center' : right ? 'left' : 'right';
+      g.fillText(nd.n, nd.dx + (Math.abs(nd.dx - cx) < 30 ? 0 : right ? 8 : -8), nd.dy + (Math.abs(nd.dx - cx) < 30 ? (nd.dy > cy ? 15 : -9) : 3.5));
+    }
+  });
+}
+function hexA(hex, a) { const m = String(hex).match(/^#([0-9a-f]{6})$/i); if (!m) return hex; const n = parseInt(m[1], 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+addEventListener('resize', () => { if (KN.cv) { KN.cv = null; kinetStart(); } });
 /* =====================================================================
    DASHBOARD
    ===================================================================== */
@@ -1809,7 +2078,7 @@ V.dashboard = () => {
     <div class="s6"><div class="sub" style="margin-bottom:6px">Gewohnheits-Quote %</div>${chart((w, h) => lineChart(w, h, { series: [{ v: d14.map(d => { const x = A.habitDay(d); return x == null ? null : Math.round(x * 100); }), c: '#3dffa8', fill: true }], labels: d14.map(d => pd(d).getDate()), min: 0, max: 100 }), 150)}</div></div>
     <div class="kpis" style="margin-top:12px"><div class="kpi"><span>Erledigt diese Woche</span><b>${S.tasks.filter(x => x.done && x.doneAt >= weekStart(t)).length}</b></div><div class="kpi"><span>Offene Aufgaben</span><b>${A.openTasks().length}</b></div><div class="kpi"><span>Lernen · 7 T.</span><b>${sum(range(7, i => A.studyMin(addD(t, -i))))}<em> Min.</em></b></div><div class="kpi"><span>Gewohnh. · 7 T.</span><b>${A.habitPct(7) == null ? '—' : pct(A.habitPct(7)) + ' %'}</b></div></div>`, { span: 's7', acc: 'var(--c)' });
 
-  return `<div class="grid">${installHint()}${hero}${liveCockpitPanel()}${linksPanel()}${agenda}${tasks}${habits}${insights}${deadlines}${goals}${fit}${fin}${proj}${prod}${schoolMini()}</div>`;
+  return `<div class="grid">${installHint()}${hero}${kinetPanel()}${liveCockpitPanel()}${linksPanel()}${agenda}${tasks}${habits}${insights}${deadlines}${goals}${fit}${fin}${proj}${prod}${schoolMini()}</div>`;
 };
 function schoolMini() {
   const t = today(), ex = S.exams.filter(e => e.date >= t).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
