@@ -257,6 +257,16 @@ def reminders_tick(now=None):
             fire(f"tk|{tk.get('id')}|{tk['due']}|{tk['time']}|{lead}", "Erinnerung: " + (tk.get("title") or "Aufgabe"),
                  f"fällig {tk['time']}" + (f" · {subj_name(tk.get('sid'))}" if tk.get("sid") else ""), ["bell"], 4)
 
+    # Smart-Woche: geplante Blöcke
+    for tk in K("tasks", []):
+        pl = tk.get("plan") or {}
+        if tk.get("done") or tk.get("time") or not pl.get("d") or not pl.get("t"):
+            continue
+        st = at_time(pdate(pl["d"]), pl["t"]) if pdate(pl["d"]) else None
+        if st and st <= now < st + window:
+            fire(f"pl|{tk.get('id')}|{pl['d']}|{pl['t']}", "Jetzt dran: " + (tk.get("title") or "Aufgabe"),
+                 f"Geplant {pl['t']} · {tk.get('est') or 30} Min." + (f" · {subj_name(tk.get('sid'))}" if tk.get("sid") else ""), ["dart"], 4)
+
     fo = (K("meta", {}) or {}).get("focus") or {}
     at = fo.get("atMs")
     if isinstance(at, (int, float)) and 0 <= time.time() * 1000 - at < 20 * 60 * 1000:
@@ -1164,6 +1174,31 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": False, "error": str(e)}, 400)
         if not self.authed():
             return self._json({"error": "login"}, 401)
+        if path == "/api/parse":
+            try:
+                body = json.loads(self._body() or b"{}")
+            except ValueError:
+                return self._json({"ok": False, "error": "ungültig"}, 400)
+            text = (body.get("text") or "").strip()
+            try:
+                kind, item = parse_cmd(text)
+            except ValueError as e:
+                return self._json({"ok": False, "error": str(e)})
+            if kind == "brief":
+                return self._json({"ok": False, "error": "Das ist eine Frage – frag lieber Siri oder Claude."})
+            out = {"ok": True, "kind": kind, "item": item}
+            if body.get("commit"):
+                ADD_BY["by"] = "app"
+                try:
+                    with lock:
+                        res = claude_add(kind, item)
+                        save()
+                    out["saved"] = res.get("item") or res
+                except ValueError as e:
+                    return self._json({"ok": False, "error": str(e)})
+                finally:
+                    ADD_BY["by"] = "claude"
+            return self._json(out)
         if path == "/api/files":
             ct = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
             if ct not in FILE_TYPES:
