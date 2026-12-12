@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="LIFE//OS">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/icon-180.png?v=2">
+<link rel="icon" type="image/png" href="/favicon.png?v=2">
 <title>LIFE//OS</title>
 <meta name="claude:search" content="Ein persönliches Lebens-Betriebssystem auf Deutsch: eine dunkle Kommandozentrale mit Neon-Akzenten für Aufgaben, Kalender, Schulnoten und Prüfungen, Training und Basketball-Werte, Finanzen, Projekte, Gewohnheiten und Ziele. Man legt Einträge an, hakt sie ab, sieht Diagramme zum Fortschritt, sucht alles über ein Spotlight-Overlay und chattet mit einem eingebauten KI-Assistenten über die eigenen Daten. Wirkt wie ein futuristisches HUD, ein Trading-Terminal und eine Planer-App.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -824,6 +824,97 @@ a.si{text-decoration:none}
 .cs-sum{display:flex;justify-content:center;gap:22px;margin:14px 0 8px}.cs-sum span{display:grid;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
 .cs-sum b{font:300 34px var(--fm)}.cs-sum .g{color:var(--g)}.cs-sum .o{color:var(--o)}.cs-sum .r{color:var(--r)}
 .cs-end p{color:var(--dim);margin:6px 0 14px}.cs-end .btns{justify-content:center}
+
+/* ---------- Abi-Kern ---------- */
+.abiwrap{display:grid;grid-template-columns:minmax(260px,1fr) minmax(280px,1.1fr);gap:18px;align-items:start}
+@media (max-width:760px){.abiwrap{grid-template-columns:1fr}}
+.abistage{position:relative;height:340px;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 50%,rgba(40,224,255,.07),transparent 65%)}
+.abistage canvas{position:absolute;inset:0}
+.abistage.glitch{animation:aglitch .45s steps(4)}
+@keyframes aglitch{0%{transform:translate(3px,-2px);filter:hue-rotate(40deg)}25%{transform:translate(-4px,2px);filter:hue-rotate(-60deg) saturate(2)}50%{transform:translate(2px,3px)}75%{transform:translate(-2px,-1px);filter:none}100%{transform:none}}
+.abicore{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.abil{font:500 11px var(--fm);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.abin{font:200 clamp(54px,8vw,76px)/1 var(--fm);color:#eafffa;text-shadow:0 0 24px rgba(61,255,168,.7),0 0 60px rgba(40,224,255,.45);margin:4px 0;display:inline-block}
+.abin.roll{animation:aroll .42s cubic-bezier(.3,1.4,.5,1)}
+@keyframes aroll{0%{transform:translateY(0);filter:blur(0)}35%{transform:translateY(-26px) scaleY(1.3);filter:blur(5px);opacity:.3}36%{transform:translateY(26px) scaleY(1.3)}100%{transform:none;filter:none;opacity:1}}
+.abin.up{color:#b9ffdf}.abin.dn{color:#ffc2cc}
+.abie{font:12px var(--fm);color:var(--mute)}
+.abiblk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.abiblk div{display:grid;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(4,9,13,.6)}
+.abiblk span{font-size:11px;color:var(--mute)}.abiblk b{font:400 20px var(--fm)}.abiblk em{font:normal 10.5px var(--fm);color:var(--mute)}
+@media (max-width:480px){.abiblk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.abih{display:grid;gap:6px;margin-bottom:12px}.abih>b{font-weight:600;font-size:13px;color:var(--dim)}
+.lev{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--sc) 40%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 14%,transparent),transparent);animation:rowin .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i) * .1s);position:relative;overflow:hidden}
+.lev::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--sc) 30%,transparent),transparent);transform:translateX(-100%);animation:levs 2.6s ease-in-out infinite;animation-delay:calc(var(--i) * .4s)}
+@keyframes levs{60%,100%{transform:translateX(100%)}}
+.lev i{width:8px;height:8px;border-radius:50%;background:var(--sc);box-shadow:0 0 8px var(--sc)}.lev span{flex:1;font-size:14px}.lev em{font:normal 12px var(--fm);color:var(--g)}
+.abislid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 14px}
+.asl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;font-size:13px;color:var(--dim)}
+.asl span{display:flex;align-items:center;gap:6px}.asl span i{width:7px;height:7px;border-radius:50%;background:var(--sc)}.asl span em{font:normal 10px var(--fm);color:var(--c);border:1px solid var(--line2);border-radius:3px;padding:0 4px}
+.asl b{font:500 13px var(--fm);color:var(--ink);grid-row:1}
+.asl input{grid-column:1/-1;width:100%;accent-color:var(--sc);height:22px}
+.asl.mod b{color:var(--o)}
+
+/* ---------- Wochenrückblick ---------- */
+.recp{padding:0!important;overflow:hidden}
+.recbtn{width:100%;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:16px 18px;border:0;background:linear-gradient(100deg,rgba(169,139,255,.16),rgba(40,224,255,.08) 50%,rgba(61,255,168,.12));color:var(--ink);cursor:pointer;text-align:left;position:relative}
+.recbtn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.08) 50%,transparent 70%);background-size:250% 100%;animation:sheen 4s linear infinite;pointer-events:none}
+.rec-l{display:grid;margin-right:auto}.rec-l em{font:normal 11px var(--fm);letter-spacing:.14em;text-transform:uppercase;color:#cbbcff}.rec-l b{font:600 24px var(--fd);letter-spacing:.04em}.rec-l small{color:var(--mute);font-size:12px}
+.rec-m{display:grid;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.rec-m i{font:normal 400 18px var(--fm);color:var(--ink);text-transform:none;letter-spacing:0}
+.rec-play{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:24px;background:linear-gradient(90deg,#a98bff,#28e0ff);color:#041014;font-weight:700;box-shadow:0 0 24px rgba(169,139,255,.5);animation:cglow 2.4s ease-in-out infinite}
+.rec-play svg{width:15px;height:15px}
+.rec{position:fixed;inset:0;z-index:110;display:none;background:#010407;overflow:hidden;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.rec.on{display:block;animation:fade .3s}
+.rec canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rec[data-k=study]{background:radial-gradient(ellipse at 50% 100%,#04251f,#010407 60%)}
+.rec[data-k=cards]{background:radial-gradient(ellipse at 50% 30%,#170d33,#010407 65%)}
+.rec[data-k=tasks]{background:radial-gradient(ellipse at 50% 40%,#061d2b,#010407 65%)}
+.rec[data-k=court]{background:radial-gradient(ellipse at 70% 30%,#2a1405,#010407 60%)}
+.rec[data-k=live]{background:radial-gradient(ellipse at 50% 50%,#04211a,#010407 65%)}
+.rec[data-k=final]{background:radial-gradient(ellipse at 50% 42%,#062a24,#010407 62%)}
+.rec.shake .rec-stage{animation:rshake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes rshake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,3px) rotate(-.5deg)}40%,60%{transform:translate(7px,-3px) rotate(.5deg)}}
+.rec-bars{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:56px;display:flex;gap:4px;z-index:5}
+.rec-bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}.rec-bars b{display:block;height:100%;width:0;background:#fff;box-shadow:0 0 8px #fff}
+.rec-bars i.done b{width:100%!important}
+.rec-x{position:absolute;top:calc(2px + env(safe-area-inset-top));right:10px;z-index:6;color:#fff}
+.rec-tap{position:absolute;top:60px;bottom:0;width:32%;z-index:3}.rec-tap.l{left:0}.rec-tap.r{right:0;width:68%}
+.rec-stage{position:absolute;inset:0;display:grid;place-items:center;z-index:4;pointer-events:none}
+.rec-stage button{pointer-events:auto}
+.r-slide{width:min(760px,92vw);text-align:center;animation:rslide .7s cubic-bezier(.2,.9,.2,1)}
+@keyframes rslide{from{opacity:0;transform:scale(1.12);filter:blur(10px)}}
+.r-c{display:grid;justify-items:center;gap:10px}
+.r-k{font:600 13px var(--fm);letter-spacing:.32em;text-transform:uppercase;color:#9fffe0;animation:rk .6s ease-out .15s backwards}
+@keyframes rk{from{letter-spacing:1.2em;opacity:0}}
+.slam{display:inline-block;position:relative;font:800 clamp(64px,16vw,150px)/.95 var(--fd);letter-spacing:-.02em;color:#fff;text-shadow:0 0 30px rgba(61,255,168,.55);animation:slam .55s cubic-bezier(.2,1.8,.4,1) .45s backwards}
+.slam.xl{font-size:clamp(70px,17vw,168px)}.slam.xxl{font-size:clamp(110px,28vw,260px)}
+.slam.g{color:#7dffc4}.slam.r{color:#ff8098}.slam.o{color:#ffc977}
+.slam::before,.slam::after{content:attr(data-glitch);position:absolute;inset:0;mix-blend-mode:screen;opacity:.75;animation:rgb 2.4s steps(1) 1s infinite}
+.slam::before{color:#ff2d6f;transform:translate(-4px,0);clip-path:inset(0 0 55% 0)}.slam::after{color:#2de2ff;transform:translate(4px,0);clip-path:inset(45% 0 0 0)}
+@keyframes slam{0%{transform:scale(3.2) rotate(-6deg);opacity:0;filter:blur(18px)}60%{transform:scale(.92) rotate(1deg);opacity:1;filter:none}100%{transform:none}}
+@keyframes rgb{0%{transform:translate(-4px,0)}8%{transform:translate(6px,-2px)}16%{transform:translate(-2px,2px)}24%,100%{transform:translate(0,0)}}
+.r-s{font-size:clamp(15px,2.4vw,20px);color:#cfe;max-width:560px;animation:rk2 .6s ease-out 1s backwards}
+@keyframes rk2{from{opacity:0;transform:translateY(16px)}}
+.r-hint{font:12px var(--fm);color:rgba(255,255,255,.4);margin-top:30px;animation:rk2 .6s ease-out 2s backwards}
+.r-bars{display:flex;align-items:flex-end;gap:12px;height:150px;margin-top:16px}
+.r-bars div{display:grid;justify-items:center;gap:4px;width:54px;height:100%;align-content:end}
+.r-bars i{width:30px;height:var(--h);min-height:4px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 30%,transparent));box-shadow:0 0 20px var(--c);transform-origin:bottom;animation:rbar .8s cubic-bezier(.2,1.5,.4,1) var(--d) backwards}
+@keyframes rbar{from{transform:scaleY(0)}}
+.r-bars span{font-size:11px;color:#cde}.r-bars em{font:normal 11px var(--fm);color:#9fffe0}
+.r-rain{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.r-rain i{position:absolute;left:var(--x);top:-120px;width:150px;padding:10px;border-radius:10px;font:normal 11px var(--fb);color:#fff;text-align:left;background:linear-gradient(150deg,rgba(40,20,80,.85),rgba(8,10,25,.9));border:1px solid var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 50%,transparent);animation:rfall 3.6s cubic-bezier(.4,0,.6,1) var(--d) infinite;transform:rotate(var(--r))}
+@keyframes rfall{from{transform:translateY(0) rotate(var(--r))}to{transform:translateY(calc(100vh + 240px)) rotate(calc(var(--r) * -2))}}
+.r-row{display:flex;gap:26px;margin-top:10px;animation:rk2 .6s ease-out 1.2s backwards}.r-row div{display:grid;font-size:12px;color:#9ab;text-transform:uppercase;letter-spacing:.08em}.r-row b{font:300 34px var(--fm);color:#fff;letter-spacing:0}
+.r-checks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:420px;margin-top:14px}
+.r-checks i{width:22px;height:22px;border-radius:6px;border:2px solid #3dffa8;box-shadow:0 0 12px #3dffa8;animation:rchk .45s cubic-bezier(.2,1.8,.4,1) var(--d) backwards;position:relative}
+.r-checks i::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #3dffa8;border-width:0 3px 3px 0;transform:rotate(45deg)}
+@keyframes rchk{from{transform:scale(0) rotate(-90deg)}}
+.r-duo{display:grid;grid-template-columns:1fr 1fr;gap:28px;width:100%;margin-top:6px}.r-duo>div{display:grid;justify-items:center;gap:4px}.r-duo em{font:normal 12px var(--fm);letter-spacing:.2em;text-transform:uppercase;color:#9ab}.r-duo .slam{font-size:clamp(40px,8vw,84px)}.r-duo span{font-size:13px;color:#cde}
+@media (max-width:560px){.r-duo{grid-template-columns:1fr}}
+.r-c.fin{margin-top:22vh}
+.r-next{display:grid;gap:4px;margin-top:8px;font-size:13px;color:#cde;animation:rk2 .6s ease-out 1.6s backwards}.r-next b{font:600 11px var(--fm);letter-spacing:.2em;text-transform:uppercase;color:#9fffe0}.r-next span{display:flex;align-items:center;gap:6px;justify-content:center}.r-next i{width:7px;height:7px;border-radius:50%}
+.r-done{margin-top:14px;animation:rk2 .6s ease-out 2.2s backwards}
+.rec.paused .r-slide{filter:saturate(.5)}
 </style>
 <script>
 {
@@ -1762,7 +1853,7 @@ function spotItems(qRaw) {
     out.push({ g: 'Schnellaktion', t: `„${qRaw.trim()}“ als Aufgabe anlegen`, m: 'Heute fällig · Enter', ic: 'plus', c: '#3dffa8', run: () => { upsert('tasks', { title: qRaw.trim(), area: 'life', pri: 2, due: today(), done: false, created: today() }); render(); toast('Aufgabe hinzugefügt'); } });
     if (store.ai) out.push({ g: 'Schnellaktion', t: `KI fragen: „${qRaw.trim()}“`, m: 'Antwort im KI-Assistenten', ic: 'spark', c: '#a98bff', run: () => { ACT.go({ v: 'ai' }); setTimeout(() => aiSend(qRaw.trim()), 60); } });
   }
-  [['AI Trader Live-Stand', 'trend', () => ACT.goLive()], ['Quotenradar Live-Stand', 'ball', () => ACT.goLive()], ['Fokus-Modus starten', 'play', () => focusSheet()], ['Mitschrift hochladen', 'cam', () => docForm()], ['Neue Aufgabe', 'check', () => taskForm()], ['Neuer Termin', 'cal', () => eventForm()], ['Ausgabe eintragen', 'wallet', () => txForm({}, { type: 'out' })], ['Einnahme eintragen', 'wallet', () => txForm({}, { type: 'in' })], ['Workout eintragen', 'bolt', () => workoutEditor()], ['Neue Notiz', 'note', () => noteForm()], ['Lerneinheit eintragen', 'book', () => studyForm()], ['Note eintragen', 'trend', () => gradeForm()], ['Neues Ziel', 'target', () => goalForm()], ['Wurfeinheit eintragen', 'ball', () => shotForm()], ['Fokus-Timer', 'clock', go('school', 'study')], ['Backup kopieren', 'copy', () => ACT.exportData()]]
+  [['AI Trader Live-Stand', 'trend', () => ACT.goLive()], ['Quotenradar Live-Stand', 'ball', () => ACT.goLive()], ['Fokus-Modus starten', 'play', () => focusSheet()], ['Wochenrückblick abspielen', 'play', () => REC.open(recapWeek())], ['Abi-Kern öffnen', 'spark', () => { SUB.school = 'grades'; location.hash = '#school'; render(); }], ['Mitschrift hochladen', 'cam', () => docForm()], ['Neue Aufgabe', 'check', () => taskForm()], ['Neuer Termin', 'cal', () => eventForm()], ['Ausgabe eintragen', 'wallet', () => txForm({}, { type: 'out' })], ['Einnahme eintragen', 'wallet', () => txForm({}, { type: 'in' })], ['Workout eintragen', 'bolt', () => workoutEditor()], ['Neue Notiz', 'note', () => noteForm()], ['Lerneinheit eintragen', 'book', () => studyForm()], ['Note eintragen', 'trend', () => gradeForm()], ['Neues Ziel', 'target', () => goalForm()], ['Wurfeinheit eintragen', 'ball', () => shotForm()], ['Fokus-Timer', 'clock', go('school', 'study')], ['Backup kopieren', 'copy', () => ACT.exportData()]]
     .filter(a => has(a[0])).forEach(a => out.push({ g: 'Aktionen', t: a[0], ic: a[1], c: '#28e0ff', run: a[2] }));
   allLinks().filter(l => l.url && (has(l.name) || has(l.desc) || has('app') || has('website'))).forEach(l => out.push({ g: 'Apps', t: l.name, m: (l.desc ? l.desc + ' · ' : '') + hostOf(l.url), ic: l.icon || 'link', c: l.color, href: l.url }));
   allLinks().filter(l => !l.url && has(l.name)).forEach(l => out.push({ g: 'Apps', t: `${l.name} verknüpfen`, m: 'Adresse eintragen', ic: 'link', c: l.color, run: () => linkForm(l) }));
@@ -1831,6 +1922,7 @@ function motionAfter(fresh) {
   if (fresh && lvl !== 'off') { v.classList.add('fresh'); moFreshT = setTimeout(() => v.classList.remove('fresh'), 2400); } else v.classList.remove('fresh');
   slideInds(lvl !== 'off');
   if (typeof kinetStart === 'function') kinetStart();
+  if (typeof ABI !== 'undefined') ABI.start();
   if (lvl === 'off') return;
   if (fresh) {
     reveal();
@@ -3012,6 +3104,238 @@ const CS = (() => {
   return { open, close };
 })();
 /* =====================================================================
+   (1) ABI-KERN: Hochrechnung der Abiturnote (NRW, vereinfacht) als
+       rotierender 3D-Partikelkern + „Was wäre wenn“-Regler + Hebel.
+   (2) WOCHENRÜCKBLICK: Vollbild-Story deiner Woche mit Warp, Slams,
+       Bildschirmbeben, Flüssigkeit, Kartenregen, Basketball-Wurf und
+       dem finalen Netz.
+   ===================================================================== */
+
+/* ---------------- (1) Abi-Hochrechnung ---------------- */
+const trunc1 = x => Math.floor(x * 10 + 1e-9) / 10;
+function abiCalc(over = {}) {
+  const val = s => over[s.id] != null ? +over[s.id] : A.subjAvg(s.id);
+  const subs = S.subjects.filter(s => val(s) != null);
+  if (!subs.length) return null;
+  const lk = subs.filter(s => s.lk), gk = subs.filter(s => !s.lk);
+  const lkAvg = lk.length ? avg(lk.map(val)) : avg(subs.map(val)), gkAvg = gk.length ? avg(gk.map(val)) : lkAvg;
+  // Block I: 32 Grundkurse + 8 Leistungskurse (doppelt) → auf 40 Kurse normiert, max. 600
+  const E1 = Math.round((32 * gkAvg + 16 * lkAvg) * 40 / 48);
+  // Block II: 4 Abiturfächer × 5 (Prüfungspunkte ≈ aktueller Schnitt), max. 300
+  const cfg = S.meta.abi || {}, lkAll = S.subjects.filter(s => s.lk).slice(0, 2);
+  const f = [...lkAll, ...[cfg.f3, cfg.f4].map(id => S.subjects.find(s => s.id === id)).filter(Boolean)].slice(0, 4);
+  const slots = range(4, i => f[i] ? (val(f[i]) ?? (f[i].lk ? lkAvg : gkAvg)) : gkAvg);
+  const E2 = Math.round(sum(slots.map(v => v * 5)));
+  const E = E1 + E2, note = E < 300 ? null : Math.max(1, trunc1(17 / 3 - E / 180));
+  return { E1, E2, E, note, lkAvg, gkAvg, f, n: subs.length, subs, missing: S.subjects.length - subs.length };
+}
+function abiLevers(base, over) {
+  return S.subjects.filter(s => (over[s.id] ?? A.subjAvg(s.id)) != null).map(s => {
+    const v = over[s.id] ?? A.subjAvg(s.id), r = abiCalc(Object.assign({}, over, { [s.id]: Math.min(15, v + 1) }));
+    return { s, v, dE: r.E - base.E, dN: r.note != null && base.note != null ? r1(base.note - r.note) : 0 };
+  }).sort((a, b) => b.dE - a.dE).slice(0, 3);
+}
+const AB = { over: {}, last: null };
+function abiPanel() {
+  const r = abiCalc(AB.over), has = !!r;
+  const cfg = S.meta.abi || {}, gkOpts = S.subjects.filter(s => !s.lk);
+  return `<section class="panel s12 abip" style="--acc:var(--c)"><div class="ph"><h3>Abi-Kern · Hochrechnung</h3>${Object.keys(AB.over).length ? `<button class="btn sm" data-act="abiReset">Zurück zu echt</button>` : ''}<button class="btn sm" data-act="abiCfg">Abifächer</button></div>
+  <div class="abiwrap"><div class="abistage"><canvas id="abicv"></canvas><div class="abicore"><span class="abil">${has ? (Object.keys(AB.over).length ? 'Was wäre wenn' : 'Abi-Note') : 'Wartet auf Noten'}</span><b id="abin" class="abin">${has && r.note != null ? r.note.toFixed(1).replace('.', ',') : '–,–'}</b><span class="abie" id="abie">${has ? `${r.E} / 900 Punkte` : 'Noch keine Noten eingetragen'}</span></div></div>
+  <div class="abiside">${has ? `<div class="abiblk"><div><span>Block I</span><b>${r.E1}</b><em>/ 600</em></div><div><span>Block II</span><b>${r.E2}</b><em>/ 300</em></div><div><span>LK-Schnitt</span><b>${de(r.lkAvg, 1)}</b><em>Punkte</em></div><div><span>GK-Schnitt</span><b>${de(r.gkAvg, 1)}</b><em>Punkte</em></div></div>
+    <div class="abih"><b>Größter Hebel</b>${abiLevers(r, AB.over).map((l, i) => `<div class="lev" style="--sc:${l.s.color};--i:${i}"><i></i><span>${esc(l.s.name)} +1 Punkt</span><em>+${l.dE} Abipunkte${l.dN ? ` · ${String(l.dN).replace('.', ',')} besser` : ''}</em></div>`).join('')}</div>`
+    : `<div class="empty" style="text-align:left;padding:4px 0 10px">Sobald Noten drin sind, rechnet der Kern deine Abi-Note hoch – mit Block I (Kurse), Block II (Abifächer) und dem Fach, das dir am meisten bringt.</div>`}
+    <div class="abislid">${S.subjects.map(s => { const real = A.subjAvg(s.id), v = AB.over[s.id] ?? real; return `<label class="asl ${AB.over[s.id] != null ? 'mod' : ''}" style="--sc:${s.color}"><span><i></i>${esc(s.name)}${s.lk ? ' <em>LK</em>' : ''}${[cfg.f3, cfg.f4].includes(s.id) ? ' <em>Abi</em>' : ''}</span><input type="range" min="0" max="15" step="1" value="${v != null ? Math.round(v) : 0}" data-abi="${s.id}" ${v == null && !has ? '' : ''}><b>${v != null ? de(v, v % 1 ? 1 : 0) : '–'}</b></label>`; }).join('')}</div>
+    <div class="sub" style="margin-top:8px">Vereinfachte NRW-Hochrechnung aus deinen aktuellen Schnitten (Note = 5⅔ − E/180). Regler ändern nichts an deinen echten Noten.</div></div></div></section>`;
+}
+function abiCfg() {
+  const gk = S.subjects.filter(s => !s.lk), c = S.meta.abi || {};
+  form({ title: 'Abiturfächer', note: 'LKs (1. und 2. Abifach) kommen aus den Fächern mit LK-Markierung. Wähle hier dein 3. (schriftlich) und 4. (mündlich) Abifach.',
+    data: { f3: c.f3 || '', f4: c.f4 || '' }, fields: [{ k: 'f3', l: '3. Abifach', t: 'select', o: [['', '—'], ...gk.map(s => [s.id, s.name])] }, { k: 'f4', l: '4. Abifach', t: 'select', o: [['', '—'], ...gk.map(s => [s.id, s.name])] }],
+    onSave: v => { S.meta.abi = { f3: v.f3, f4: v.f4 }; save('meta'); render(); toast('Abifächer gespeichert'); } });
+}
+Object.assign(ACT, { abiCfg: () => abiCfg(), abiReset: () => { AB.over = {}; render(); ABI.pulse(0); } });
+document.addEventListener('input', e => {
+  const sl = e.target.closest && e.target.closest('[data-abi]'); if (!sl) return;
+  const sid = sl.dataset.abi, before = abiCalc(AB.over); AB.over[sid] = +sl.value;
+  const after = abiCalc(AB.over), lab = sl.parentElement.querySelector('b'); if (lab) lab.textContent = sl.value; sl.parentElement.classList.add('mod');
+  const n = $('#abin'), ee = $('#abie');
+  if (after && n) { const txt = after.note != null ? after.note.toFixed(1).replace('.', ',') : '–,–'; if (n.textContent !== txt) { n.classList.remove('roll', 'up', 'dn'); void n.offsetWidth; n.classList.add('roll', before && before.note != null && after.note != null && after.note < before.note ? 'up' : 'dn'); setTimeout(() => n.textContent = txt, 140); } if (ee) ee.textContent = `${after.E} / 900 Punkte`; }
+  ABI.pulse(before && after ? after.E - before.E : 0, S.subjects.findIndex(s => s.id === sid));
+  clearTimeout(AB.t); AB.t = setTimeout(() => { render(); }, 900);
+});
+const ABI = (() => {
+  let cv = null, g, W, H, raf = 0, pts = [], shock = [], ej = [], rot = 0, pulseT = 0, pulseDir = 0, hot = -1;
+  function build() {
+    const r = abiCalc(AB.over), subs = S.subjects, N = 640; pts = [];
+    for (let i = 0; i < N; i++) { const y = 1 - (i / (N - 1)) * 2, rr = Math.sqrt(1 - y * y), th = i * 2.399963; pts.push({ x: Math.cos(th) * rr, y, z: Math.sin(th) * rr, b: Math.min(subs.length - 1, Math.floor((i / N) * Math.max(1, subs.length))), ph: Math.random() * 6 }); }
+    return r;
+  }
+  function start() {
+    const c = $('#abicv'); if (!c) { cv = null; return; }
+    if (c === cv) return; cv = c; g = cv.getContext('2d');
+    const box = cv.parentElement, dpr = Math.min(devicePixelRatio || 1, 2); W = box.clientWidth; H = box.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    build(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  }
+  function pulse(dE, band = -1) {
+    pulseT = performance.now(); pulseDir = Math.sign(dE); hot = band;
+    shock.push({ t0: pulseT, c: dE > 0 ? '#3dffa8' : dE < 0 ? '#ff5a76' : '#28e0ff' });
+    if (motionLevel() === 'full') for (let i = 0; i < (dE ? 70 : 30); i++) { const a = Math.random() * 6.28, v = 1.5 + Math.random() * 4; ej.push({ x: W / 2, y: H / 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1, c: dE >= 0 ? (Math.random() < .5 ? '#3dffa8' : '#c9fff0') : '#ff5a76' }); }
+    if (dE < 0 && motionLevel() === 'full') { const st = $('.abistage'); st && (st.classList.remove('glitch'), void st.offsetWidth, st.classList.add('glitch')); }
+  }
+  function loop(now) {
+    if (!cv || !document.body.contains(cv)) { cv = null; return; }
+    raf = requestAnimationFrame(loop);
+    const lvl = motionLevel(); if (lvl === 'off' && rot) return;
+    const r = abiCalc(AB.over), subs = S.subjects, has = !!r, T = now / 1000;
+    rot += lvl === 'off' ? 0 : .0045 + (now - pulseT < 900 ? .03 * (1 - (now - pulseT) / 900) : 0);
+    g.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2, R = Math.min(W, H) * .34 * (1 + (now - pulseT < 600 ? Math.sin((now - pulseT) / 600 * Math.PI) * .08 : 0));
+    // Orbit-Ring mit Punktestand
+    const prog = has ? r.E / 900 : 0;
+    g.lineWidth = 2; g.strokeStyle = 'rgba(40,224,255,.12)'; g.beginPath(); g.ellipse(cx, cy, R * 1.42, R * 1.42 * .32, -.18, 0, 6.3); g.stroke();
+    g.strokeStyle = has ? '#28e0ff' : 'rgba(138,160,173,.4)'; g.shadowColor = '#28e0ff'; g.shadowBlur = 12; g.beginPath(); g.ellipse(cx, cy, R * 1.42, R * 1.42 * .32, -.18, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2); g.stroke(); g.shadowBlur = 0;
+    const oa = -Math.PI / 2 + T * .7; g.fillStyle = '#c9faff'; g.beginPath(); g.arc(cx + Math.cos(oa) * R * 1.42 * Math.cos(-.18) - Math.sin(oa) * R * 1.42 * .32 * Math.sin(-.18), cy + Math.cos(oa) * R * 1.42 * Math.sin(-.18) + Math.sin(oa) * R * 1.42 * .32 * Math.cos(-.18), 2.6, 0, 6.3); g.fill();
+    // Partikelkugel
+    const ca = Math.cos(rot), sa = Math.sin(rot), tilt = .35, ct = Math.cos(tilt), st2 = Math.sin(tilt);
+    const proj = pts.map(p => {
+      const s = subs[p.b], v = has && s ? (AB.over[s.id] ?? A.subjAvg(s.id)) : null, k = v == null ? .92 : .82 + (v / 15) * .36, hb = p.b === hot && now - pulseT < 1200 ? 1 + Math.sin((now - pulseT) / 1200 * Math.PI) * .25 : 1;
+      let x = p.x * k * hb, y = p.y * k * hb, z = p.z * k * hb; const x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y1 = y * ct - z1 * st2, z2 = y * st2 + z1 * ct;
+      return { sx: cx + x1 * R, sy: cy + y1 * R, z: z2, c: has && s && v != null ? s.color : '#5a7480', on: v != null, ph: p.ph };
+    }).sort((a, b) => a.z - b.z);
+    proj.forEach(q => { const d = (q.z + 1) / 2, tw = .6 + .4 * Math.sin(T * 2.2 + q.ph); g.globalAlpha = (.15 + d * .85) * (q.on ? 1 : .45) * tw; g.fillStyle = q.c; const s = .7 + d * 1.9; g.fillRect(q.sx - s / 2, q.sy - s / 2, s, s); });
+    g.globalAlpha = 1;
+    // Kern-Glühen
+    const grd = g.createRadialGradient(cx, cy, 0, cx, cy, R * .9); grd.addColorStop(0, has ? 'rgba(61,255,168,.18)' : 'rgba(90,116,128,.12)'); grd.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, R * .9, 0, 6.3); g.fill();
+    if (!has && lvl !== 'off') { const y = cy - R + ((T * .5) % 1) * R * 2; g.strokeStyle = 'rgba(40,224,255,.5)'; g.lineWidth = 1.5; g.beginPath(); const w = Math.sqrt(Math.max(0, R * R - (y - cy) ** 2)); g.moveTo(cx - w, y); g.lineTo(cx + w, y); g.stroke(); }
+    // Schockwellen + Auswurf
+    shock = shock.filter(s => { const k = (now - s.t0) / 900; if (k >= 1) return false; g.strokeStyle = s.c; g.globalAlpha = 1 - k; g.lineWidth = 3 * (1 - k) + .5; g.beginPath(); g.arc(cx, cy, R * (1 + k * 1.2), 0, 6.3); g.stroke(); g.globalAlpha = 1; return true; });
+    ej = ej.filter(p => (p.l -= .02) > 0); ej.forEach(p => { p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy *= .97; g.globalAlpha = p.l; g.fillStyle = p.c; g.fillRect(p.x - 1.3, p.y - 1.3, 2.6, 2.6); }); g.globalAlpha = 1;
+  }
+  return { start, pulse };
+})();
+
+/* ---------------- (2) Wochenrückblick ---------------- */
+function weekStats(ws) {
+  const we = addD(ws, 6), inW = d => d && d >= ws && d <= we;
+  const st = S.study.filter(s => inW(s.date)), min = sum(st.map(s => +s.min || 0));
+  const bySub = {}; st.forEach(s => bySub[s.sid] = (bySub[s.sid] || 0) + (+s.min || 0));
+  const log = S.meta.cardLog || {}, cards = sum(range(7, i => log[addD(ws, i)] || 0));
+  const tasks = S.tasks.filter(t => t.done && inW(t.doneAt)), hw = tasks.filter(t => t.area === 'school' && t.kind !== 'study');
+  const docs = S.docs.filter(d => inW(d.date)), pages = sum(docs.map(d => (d.pages || []).length));
+  const wo = S.workouts.filter(w => inW(w.date)), sh = S.shots.filter(s => inW(s.date)), made = sum(sh.map(s => +s.made || 0)), att = sum(sh.map(s => +s.att || 0));
+  const hDone = sum(range(7, i => S.habits.filter(h => A.habitDone(h, addD(ws, i))).length)), hPos = S.habits.length * 7;
+  const tr = LIVE.trader.data, qr = LIVE.quoten.data, m = tr ? mainAcc(tr) : null, curve = tr ? (tr.equity_curve || []).filter(x => inW(x.date)) : [];
+  const trW = curve.length > 1 ? (curve[curve.length - 1].equity - curve[0].equity) / curve[0].equity * 100 : null;
+  const exNext = S.exams.filter(e => e.date > we && e.date <= addD(we, 14)).sort((a, b) => a.date.localeCompare(b.date));
+  const score = Math.round(clamp(min / 300, 0, 1) * 30 + clamp(cards / 80, 0, 1) * 15 + clamp(tasks.length / 15, 0, 1) * 15 + clamp(wo.length / 3, 0, 1) * 20 + (hPos ? hDone / hPos : .5) * 10 + clamp(docs.length / 10, 0, 1) * 10);
+  return { ws, we, min, bySub, focus: st.filter(s => s.focus).length, cards, tasks: tasks.length, hw: hw.length, docs: docs.length, pages, wo: wo.length, made, att, hDone, hPos, m, trW, qr, exNext, score };
+}
+function recapWeek() { const t = today(); return dowN(t) >= 5 ? weekStart(t) : addD(weekStart(t), -7); }
+const kw = d => { const x = pd(d), j = new Date(Date.UTC(x.getFullYear(), x.getMonth(), x.getDate())); const dn = j.getUTCDay() || 7; j.setUTCDate(j.getUTCDate() + 4 - dn); const y0 = new Date(Date.UTC(j.getUTCFullYear(), 0, 1)); return Math.ceil(((j - y0) / 864e5 + 1) / 7); };
+function recapPanel() {
+  const ws = recapWeek(), s = weekStats(ws);
+  return `<section class="panel s12 recp" style="--acc:var(--p)"><button class="recbtn" data-act="recap" data-v="${ws}"><span class="rec-l"><em>Wochenrückblick</em><b>KW ${kw(ws)}</b><small>${fmtD(ws)} – ${fmtD(addD(ws, 6))}</small></span><span class="rec-m"><i>${fmtHM(s.min)}</i>gelernt</span><span class="rec-m"><i>${s.tasks}</i>erledigt</span><span class="rec-m"><i>${s.wo}</i>Trainings</span><span class="rec-play">${ic('play')}Abspielen</span></button></section>`;
+}
+const fmtHM = m => m >= 60 ? `${Math.floor(m / 60)} h ${pad(m % 60)}` : `${m} min`;
+ACT.recap = d => REC.open(d.v || recapWeek());
+
+const REC = (() => {
+  let root, cv, g, W, H, raf = 0, i = 0, t0 = 0, paused = false, pausedAt = 0, data = null, slides = [], stars = [], fx = [], warp = 0, holdT = 0, spWeb = null;
+  const DUR = 6200;
+  function mount() {
+    if (root) return;
+    root = document.createElement('div'); root.className = 'rec'; root.id = 'rec';
+    root.innerHTML = `<canvas></canvas><div class="rec-bars" id="recbars"></div><button class="xbtn rec-x" id="recx" aria-label="Schließen">${ic('x')}</button><div class="rec-stage" id="recstage"></div><div class="rec-tap l"></div><div class="rec-tap r"></div>`;
+    document.body.appendChild(root);
+    cv = root.querySelector('canvas'); g = cv.getContext('2d');
+    root.querySelector('#recx').onclick = close;
+    root.querySelector('.rec-tap.l').addEventListener('click', () => go(-1));
+    root.querySelector('.rec-tap.r').addEventListener('click', () => go(1));
+    root.addEventListener('pointerdown', () => { holdT = setTimeout(() => { paused = true; pausedAt = performance.now(); root.classList.add('paused'); }, 220); });
+    root.addEventListener('pointerup', () => { clearTimeout(holdT); if (paused) { t0 += performance.now() - pausedAt; paused = false; root.classList.remove('paused'); } });
+    document.addEventListener('keydown', e => { if (!root.classList.contains('on')) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+    addEventListener('resize', () => { if (root.classList.contains('on')) resize(); });
+  }
+  function resize() { const dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); stars = range(220, () => ({ x: (Math.random() - .5) * W, y: (Math.random() - .5) * H, z: Math.random() * W })); }
+  const slam = (v, cls = '') => `<b class="slam ${cls}" data-glitch="${esc(String(v))}">${esc(String(v))}</b>`;
+  function build(s) {
+    const subs = Object.entries(s.bySub).sort((a, b) => b[1] - a[1]), maxS = Math.max(1, ...subs.map(x => x[1]));
+    const tr = s.m, q = s.qr && s.qr.balance;
+    return [
+      { k: 'intro', html: `<div class="r-c"><span class="r-k">LIFE//OS · Wochenrückblick</span>${slam('KW ' + kw(s.ws), 'xl')}<span class="r-s">${fmtDL(s.ws)} – ${fmtDL(s.we)}</span><span class="r-hint">Tippen rechts = weiter · Halten = Pause</span></div>` },
+      { k: 'study', html: `<div class="r-c"><span class="r-k">Lernzeit</span>${slam(fmtHM(s.min), 'xl')}<span class="r-s">${s.focus ? `${s.focus} Fokus-Sessions · ` : ''}${s.min >= 300 ? 'Beast Mode.' : s.min >= 120 ? 'Solide Woche.' : s.min ? 'Da geht noch was.' : 'Diese Woche keine Lernzeit eingetragen.'}</span>
+        <div class="r-bars">${subs.slice(0, 6).map(([sid, m], k) => `<div style="--h:${Math.round(10 + m / maxS * 110)}px;--c:${subj(sid).color};--d:${.9 + k * .12}s"><i></i><span>${esc(subj(sid).name.slice(0, 8))}</span><em>${m}′</em></div>`).join('')}</div></div>` },
+      { k: 'cards', html: `<div class="r-c"><span class="r-k">Gedächtnis</span>${slam(s.cards, 'xl')}<span class="r-s">Karteikarten gelernt${S.cards.filter(mastered).length ? ` · ${S.cards.filter(mastered).length} sitzen fest` : ''}</span><div class="r-rain" id="rrain"></div></div>` },
+      { k: 'tasks', html: `<div class="r-c"><span class="r-k">Erledigt</span>${slam(s.tasks, 'xl')}<span class="r-s">Aufgaben abgehakt${s.hw ? ` · davon ${s.hw} Hausaufgaben` : ''}</span><div class="r-row"><div><b>${s.docs}</b>Mitschriften</div><div><b>${s.pages}</b>Seiten</div><div><b>${s.hPos ? Math.round(s.hDone / s.hPos * 100) + ' %' : '–'}</b>Gewohnheiten</div></div><div class="r-checks">${range(Math.min(s.tasks, 24), k => `<i style="--d:${.6 + k * .05}s"></i>`).join('')}</div></div>` },
+      { k: 'court', html: `<div class="r-c"><span class="r-k">Court</span>${slam(s.wo, 'xl')}<span class="r-s">${s.wo === 1 ? 'Training' : 'Trainings'}${s.att ? ` · Wurfquote ${Math.round(s.made / s.att * 100)} % (${s.made}/${s.att})` : ''}${!s.wo ? ' – nächste Woche wieder ran an den Korb.' : ''}</span></div>` },
+      { k: 'live', html: `<div class="r-c"><span class="r-k">Deine Systeme</span><div class="r-duo"><div><em>AI Trader</em>${tr ? slam((s.trW != null ? (s.trW >= 0 ? '+' : '') + de(s.trW, 2) : (tr.total_return_pct >= 0 ? '+' : '') + de(tr.total_return_pct || 0, 2)) + ' %', (s.trW ?? tr.total_return_pct) >= 0 ? 'g' : 'r') + `<span>${s.trW != null ? 'diese Woche' : 'gesamt'} · ${de(Math.round(tr.equity || 0), 0)} € Paper</span>` : '<span>keine Live-Daten</span>'}</div>
+        <div><em>Quotenradar</em>${q ? slam(Math.round(q.hit_pct) + ' %', q.hit_pct >= (q.expected_pct || 0) ? 'g' : 'o') + `<span>Trefferquote · erwartet ${Math.round(q.expected_pct || 0)} %</span>` : '<span>keine Live-Daten</span>'}</div></div></div>` },
+      { k: 'final', html: `<div class="r-c fin"><span class="r-k">Wochen-Score</span>${slam(s.score, 'xxl')}<span class="r-s">${s.score >= 80 ? 'Legendär. Genau so weiter.' : s.score >= 55 ? 'Starke Woche.' : s.score >= 30 ? 'Gute Basis – da ist noch Luft.' : 'Neue Woche, neues Netz.'}</span>${s.exNext.length ? `<div class="r-next"><b>Als Nächstes</b>${s.exNext.slice(0, 3).map(e => `<span><i style="background:${subj(e.sid).color}"></i>${esc(e.title)} · ${fmtDL(e.date)}</span>`).join('')}</div>` : ''}<button class="btn pri r-done" id="recdone">Fertig</button></div>` },
+    ];
+  }
+  function open(ws) {
+    if (motionLevel() === 'off') { const s = weekStats(ws); toast(`KW ${kw(ws)}: ${fmtHM(s.min)} gelernt · ${s.tasks} erledigt · ${s.wo} Trainings · Score ${s.score}`); return; }
+    mount(); resize(); data = weekStats(ws); slides = build(data);
+    root.querySelector('#recbars').innerHTML = slides.map(() => '<i><b></b></i>').join('');
+    root.classList.add('on'); document.documentElement.classList.add('focusing');
+    spWeb = makeSpider(g, { scale: () => clamp(Math.min(W, H) / 900, .55, .9), bounds: () => [0, 0, W, H], maxSpeed: 3 }); spWeb.reset(W / 2, H + 60, -Math.PI / 2);
+    i = -1; go(1); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  }
+  function close() { cancelAnimationFrame(raf); root.classList.remove('on', 'shake'); document.documentElement.classList.remove('focusing'); if (location.hash === '#recap') history.replaceState(null, '', '#dashboard'); }
+  function go(d) {
+    const n = i + d; if (n < 0) return; if (n >= slides.length) return close();
+    i = n; t0 = performance.now(); paused = false;
+    const st = root.querySelector('#recstage'), sl = slides[i];
+    st.innerHTML = `<div class="r-slide k-${sl.k}">${sl.html}</div>`;
+    root.dataset.k = sl.k;
+    [...root.querySelectorAll('#recbars i')].forEach((b, k) => { b.classList.toggle('done', k < i); b.classList.toggle('cur', k === i); });
+    const dn = st.querySelector('#recdone'); if (dn) dn.onclick = e => { e.stopPropagation(); close(); };
+    if (sl.k === 'intro') warp = 1;
+    if (sl.k === 'cards') rain(st.querySelector('#rrain'));
+    setTimeout(() => { root.classList.remove('shake'); void root.offsetWidth; root.classList.add('shake'); burst(W / 2, H * .42, sl.k === 'final' ? 140 : 70); }, sl.k === 'intro' ? 900 : 520);
+    if (sl.k === 'court') fx.push({ type: 'ball', t0: performance.now() + 300 });
+    if (sl.k === 'study') fx.push({ type: 'liquid', t0: performance.now(), lvl: clamp(data.min / 480, .06, .62) });
+    if (sl.k === 'final') fx.push({ type: 'web', t0: performance.now() });
+  }
+  function rain(el) {
+    if (!el) return; const qs = S.cards.slice(0, 18);
+    el.innerHTML = range(14, k => { const c = qs[k % Math.max(1, qs.length)]; return `<i style="--x:${Math.round(Math.random() * 100)}%;--r:${Math.round(Math.random() * 60 - 30)}deg;--d:${(k * .17).toFixed(2)}s;--c:${c ? subj(c.sid).color : '#a98bff'}">${c ? esc(c.q.slice(0, 40)) : '?'}</i>`; }).join('');
+  }
+  function burst(x, y, n) { for (let k = 0; k < n; k++) { const a = Math.random() * 6.28, v = 2 + Math.random() * 7; fx.push({ type: 'shard', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, r: Math.random() * 6, vr: (Math.random() - .5) * .3, l: 1, s: 3 + Math.random() * 7, c: ['#3dffa8', '#28e0ff', '#a98bff', '#ffb547', '#ff5a76'][k % 5] }); } fx.push({ type: 'ring', x, y, t0: performance.now() }); }
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    if (!paused && slides.length) { const p = (now - t0) / DUR; const bar = root.querySelectorAll('#recbars i')[i]; if (bar) bar.firstChild.style.width = Math.min(100, p * 100) + '%'; if (p >= 1 && slides[i].k !== 'final') go(1); }
+    g.clearRect(0, 0, W, H);
+    const k = slides[i] && slides[i].k, cx = W / 2, cy = H / 2;
+    // Sternenfeld / Warp
+    warp = Math.max(k === 'intro' ? .15 : .02, warp * .985);
+    const sp = 2 + warp * 60;
+    stars.forEach(s => { s.z -= sp; if (s.z < 1) { s.z = W; s.x = (Math.random() - .5) * W; s.y = (Math.random() - .5) * H; } const k2 = 280 / s.z, x = cx + s.x * k2, y = cy + s.y * k2, k3 = 280 / (s.z + sp * 3), x0 = cx + s.x * k3, y0 = cy + s.y * k3; g.strokeStyle = `rgba(${warp > .3 ? '160,255,240' : '200,230,255'},${Math.min(1, 1.2 - s.z / W)})`; g.lineWidth = Math.max(.5, 2 - s.z / W * 2); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y); g.stroke(); });
+    // Effekte
+    fx = fx.filter(f => {
+      if (f.type === 'shard') { f.vy += .12; f.x += f.vx; f.y += f.vy; f.r += f.vr; f.l -= .012; if (f.l <= 0) return false; g.save(); g.translate(f.x, f.y); g.rotate(f.r); g.globalAlpha = f.l; g.fillStyle = f.c; g.shadowColor = f.c; g.shadowBlur = 8; g.beginPath(); g.moveTo(0, -f.s); g.lineTo(f.s * .6, f.s * .5); g.lineTo(-f.s * .6, f.s * .5); g.closePath(); g.fill(); g.restore(); return true; }
+      if (f.type === 'ring') { const q = Math.max(0, (now - f.t0) / 800); if (q >= 1) return false; g.strokeStyle = `rgba(255,255,255,${1 - q})`; g.lineWidth = 6 * (1 - q); g.beginPath(); g.arc(f.x, f.y, q * Math.max(W, H) * .6, 0, 6.3); g.stroke(); return true; }
+      if (f.type === 'liquid') { if (k !== 'study') return false; const q = Math.min(1, (now - f.t0) / 2200), e = 1 - Math.pow(1 - q, 3), top = H - H * f.lvl * e, T = now / 1000; const grd = g.createLinearGradient(0, top, 0, H); grd.addColorStop(0, 'rgba(61,255,168,.55)'); grd.addColorStop(1, 'rgba(40,224,255,.12)'); g.fillStyle = grd; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 12) g.lineTo(x, top + Math.sin(x / 70 + T * 2.4) * 10 + Math.sin(x / 31 - T * 3.1) * 5); g.lineTo(W, H); g.closePath(); g.fill(); g.strokeStyle = 'rgba(200,255,240,.8)'; g.lineWidth = 2; g.beginPath(); for (let x = 0; x <= W; x += 12) { const y = top + Math.sin(x / 70 + T * 2.4) * 10 + Math.sin(x / 31 - T * 3.1) * 5; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+        for (let b = 0; b < 6; b++) { const bx = (b * 197 + T * 40) % W, by = H - ((T * 60 + b * 90) % (H - top + 1)); g.strokeStyle = 'rgba(220,255,250,.5)'; g.lineWidth = 1; g.beginPath(); g.arc(bx, by, 3 + b % 3, 0, 6.3); g.stroke(); } return true; }
+      if (f.type === 'ball') { if (k !== 'court') return false; const q = (now - f.t0) / 1500; if (q < 0) return true; const hx = W * .78, hy = H * .3, sx = W * .18, sy = H * .8, qq = Math.min(1, q), x = sx + (hx - sx) * qq, y = sy + (hy - sy) * qq - Math.sin(qq * Math.PI) * H * .38;
+        g.strokeStyle = '#ff7b3a'; g.lineWidth = 3; g.beginPath(); g.moveTo(hx - 34, hy); g.lineTo(hx + 34, hy); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1; for (let n = 0; n < 6; n++) { g.beginPath(); g.moveTo(hx - 30 + n * 12, hy); g.lineTo(hx - 22 + n * 9, hy + 34); g.stroke(); }
+        g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.strokeRect(hx - 52, hy - 72, 104, 66);
+        if (q < 1.25) { for (let n = 1; n < 12; n++) { const qn = Math.max(0, qq - n * .025), xn = sx + (hx - sx) * qn, yn = sy + (hy - sy) * qn - Math.sin(qn * Math.PI) * H * .38; g.fillStyle = `rgba(255,140,60,${.4 - n * .03})`; g.beginPath(); g.arc(xn, yn, 14 - n, 0, 6.3); g.fill(); }
+          const by = q > 1 ? hy + (q - 1) * 300 : y; g.fillStyle = '#ff8a3d'; g.shadowColor = '#ff8a3d'; g.shadowBlur = 20; g.beginPath(); g.arc(q > 1 ? hx : x, by, 16, 0, 6.3); g.fill(); g.shadowBlur = 0; g.strokeStyle = '#2a1206'; g.lineWidth = 1.5; g.beginPath(); g.arc(q > 1 ? hx : x, by, 16, 0, 6.3); g.moveTo((q > 1 ? hx : x) - 16, by); g.lineTo((q > 1 ? hx : x) + 16, by); g.stroke(); }
+        if (q > 1 && !f.swish) { f.swish = 1; burst(hx, hy + 10, 60); root.classList.remove('shake'); void root.offsetWidth; root.classList.add('shake'); }
+        return true; }
+      if (f.type === 'web') { if (k !== 'final') return false; const q = Math.min(1, (now - f.t0) / 2600), R = Math.min(W, H) * .42, N = 14, wy = H * .42; g.strokeStyle = 'rgba(120,240,220,.35)'; g.lineWidth = 1; g.beginPath(); for (let n = 0; n < N; n++) { const a = n / N * 6.283 - 1.57, l = R * Math.min(1, q * 2.2); g.moveTo(cx, wy); g.lineTo(cx + Math.cos(a) * l, wy + Math.sin(a) * l * .8); } g.stroke();
+        const turns = 9, steps = Math.floor(turns * N * Math.max(0, (q - .3) / .7)); g.strokeStyle = 'rgba(61,255,168,.6)'; g.beginPath(); for (let s2 = 0; s2 <= steps; s2++) { const a = (s2 % N) / N * 6.283 - 1.57, rr = R * (.95 - .75 * s2 / (turns * N)), x = cx + Math.cos(a) * rr, y = wy + Math.sin(a) * rr * .8; s2 ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+        const stat = [data.min, data.cards, data.tasks, data.wo, data.docs, data.hDone]; stat.forEach((v, n) => { if (!v || q < .4 + n * .08) return; const a = n / stat.length * 6.283 - 1.2, rr = R * (.45 + (n % 2) * .25), x = cx + Math.cos(a) * rr, y = wy + Math.sin(a) * rr * .8; g.fillStyle = ['#3dffa8', '#a98bff', '#28e0ff', '#ff8a3d', '#5b8cff', '#1fd1b2'][n]; g.shadowColor = g.fillStyle; g.shadowBlur = 16; g.beginPath(); g.arc(x, y, 5 + Math.sin(now / 300 + n) * 1.5, 0, 6.3); g.fill(); g.shadowBlur = 0; });
+        spWeb.update({ x: cx + Math.cos(now / 900) * R * .5 * (1 - q * .9), y: wy + Math.sin(now / 900) * R * .4 * (1 - q * .9), stop: 2, speed: 3 }, 1); spWeb.draw(now, { shadow: false, glow: 1.4 }); return true; }
+      return false;
+    });
+  }
+  return { open, close };
+})();
+addEventListener('hashchange', () => { if (location.hash === '#recap') REC.open(recapWeek()); });
+setTimeout(() => { if (location.hash === '#recap') REC.open(recapWeek()); }, 2600);
+/* =====================================================================
    DASHBOARD
    ===================================================================== */
 function greet() { const h = new Date().getHours(); return h < 5 ? 'Gute Nacht' : h < 11 ? 'Guten Morgen' : h < 14 ? 'Hallo' : h < 18 ? 'Guten Nachmittag' : 'Guten Abend'; }
@@ -3105,7 +3429,7 @@ V.dashboard = () => {
     <div class="s6"><div class="sub" style="margin-bottom:6px">Gewohnheits-Quote %</div>${chart((w, h) => lineChart(w, h, { series: [{ v: d14.map(d => { const x = A.habitDay(d); return x == null ? null : Math.round(x * 100); }), c: '#3dffa8', fill: true }], labels: d14.map(d => pd(d).getDate()), min: 0, max: 100 }), 150)}</div></div>
     <div class="kpis" style="margin-top:12px"><div class="kpi"><span>Erledigt diese Woche</span><b>${S.tasks.filter(x => x.done && x.doneAt >= weekStart(t)).length}</b></div><div class="kpi"><span>Offene Aufgaben</span><b>${A.openTasks().length}</b></div><div class="kpi"><span>Lernen · 7 T.</span><b>${sum(range(7, i => A.studyMin(addD(t, -i))))}<em> Min.</em></b></div><div class="kpi"><span>Gewohnh. · 7 T.</span><b>${A.habitPct(7) == null ? '—' : pct(A.habitPct(7)) + ' %'}</b></div></div>`, { span: 's7', acc: 'var(--c)' });
 
-  return `<div class="grid">${installHint()}${hero}${kinetPanel()}${liveCockpitPanel()}${linksPanel()}${agenda}${tasks}${habits}${insights}${deadlines}${goals}${fit}${fin}${proj}${prod}${schoolMini()}</div>`;
+  return `<div class="grid">${installHint()}${hero}${recapPanel()}${kinetPanel()}${liveCockpitPanel()}${linksPanel()}${agenda}${tasks}${habits}${insights}${deadlines}${goals}${fit}${fin}${proj}${prod}${schoolMini()}</div>`;
 };
 function schoolMini() {
   const t = today(), ex = S.exams.filter(e => e.date >= t).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
@@ -3382,7 +3706,7 @@ function schGrades() {
   const dist = buckets.map(b => gs.filter(g => isG ? Math.round(g.v) === b : Math.round(g.v) === b).length);
   // running overall average across time
   const run = []; gs.forEach((g, i) => { const sub = gs.slice(0, i + 1); run.push(r1(sum(sub.map(x => x.v * (+x.w || 1))) / sum(sub.map(x => +x.w || 1)))); });
-  return `<div class="grid">
+  return `<div class="grid">${abiPanel()}
   <section class="panel s5" style="--acc:var(--g)"><div class="ph"><h3>Fächer</h3><button class="btn sm" data-act="newSubject">${ic('plus')}Fach</button><button class="btn sm pri" data-act="newGrade">${ic('plus')}Note</button></div>${subjectBars()}</section>
   ${panel('Verlauf des Schnitts', chart((w, h) => lineChart(w, h, { series: [{ v: run, c: '#3dffa8', fill: true }], labels: gs.map(g => fmtD(g.date)), min: isG ? 1 : 0, max: isG ? 6 : 15, fmt: v => de(v) }), 200) + `<div class="sub" style="margin-top:6px">Gewichteter Schnitt nach jeder Note. ${isG ? 'Niedriger ist besser.' : 'Höher ist besser.'}</div>`, { span: 's7', acc: 'var(--c)' })}
   ${panel('Verteilung', chart((w, h) => barChart(w, h, { vals: dist, labels: buckets, c: buckets.map(b => gradeCol(b).replace('var(--g)', '#3dffa8').replace('var(--c)', '#28e0ff').replace('var(--o)', '#ffb547').replace('var(--r)', '#ff5a76')) }), 170), { span: 's5', acc: 'var(--p)' })}
