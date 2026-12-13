@@ -171,7 +171,41 @@ def subj_name(sid):
 def notify_settings():
     n = (K("meta", {}) or {}).get("notify") or {}
     return {"on": n.get("on", True), "lead": int(n.get("lead", 30) or 0), "digest": n.get("digest", True),
-            "hour": int(n.get("hour", 7) or 7), "evening": n.get("evening", True), "ehour": int(n.get("ehour", 20) or 20)}
+            "hour": int(n.get("hour", 7) or 7), "evening": n.get("evening", True), "ehour": int(n.get("ehour", 20) or 20),
+            "bday": n.get("bday", True), "bed": n.get("bed", True)}
+
+
+def bday_next(p, today):
+    """Nächster Geburtstag (date) und Alter, das die Person dann wird (oder None)."""
+    b = str(p.get("bday") or "")
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})$", b)
+    if not m:
+        return None, None
+    y, mo, da = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    for yy in (today.year, today.year + 1):
+        try:
+            d = date(yy, mo, da)
+        except ValueError:
+            d = date(yy, 3, 1)  # 29.02. in Nicht-Schaltjahren
+        if d >= today:
+            return d, (yy - y if not p.get("noyear") and y > 1900 else None)
+    return None, None
+
+
+def sleep_plan(day):
+    """Weckzeit und Schlafenszeit für die Nacht VOR Tag day. Gibt (bed_dt, wake_dt, grund) oder None."""
+    meta = K("meta", {}) or {}
+    goal = float(meta.get("sleepGoal") or 8)
+    ls = lessons_on(day)
+    if ls and ls[0].get("start"):
+        wake = at_time(day, ls[0]["start"]) - timedelta(minutes=int(meta.get("morningMin") or 60))
+        why = f'1. Stunde {ls[0]["start"]}'
+    else:
+        wf = meta.get("wakeFree") or ""
+        if not re.match(r"^\d{1,2}:\d{2}$", wf):
+            return None
+        wake, why = at_time(day, wf), "freier Tag"
+    return wake - timedelta(hours=goal), wake, why
 
 
 def week_letter(d):
@@ -226,6 +260,34 @@ def reminders_tick(now=None):
         sent_now.append((title, msg))
 
     window = timedelta(minutes=20)  # verpasste Erinnerungen (Neustart) noch kurz nachholen
+    td = now.date()
+    # Geburtstage: am Tag, am Vortag und eine Woche vorher (ab Briefing-Uhrzeit)
+    if S["bday"] and S["hour"] <= now.hour < 22:
+        for p in K("people", []):
+            d, age = bday_next(p, td)
+            if not d:
+                continue
+            n = (d - td).days
+            nm = p.get("name") or "Jemand"
+            gifts = [g.get("t") for g in p.get("gifts") or [] if not g.get("done") and g.get("t")]
+            gl = (" · Ideen: " + ", ".join(gifts[:3])) if gifts else ""
+            if n == 0:
+                fire(f"bd0|{p.get('id')}|{d}", f"Heute: {nm} hat Geburtstag", (f"{nm} wird {age}. " if age else "") + "Nicht vergessen zu gratulieren!", ["birthday"], 4,
+                     (SITE_URL.rstrip("/") + "/#people") if SITE_URL else None)
+            elif n == 1:
+                fire(f"bd1|{p.get('id')}|{d}", f"Morgen: {nm} hat Geburtstag", (f"wird {age}" if age else "Geburtstag morgen") + gl, ["gift"])
+            elif n == 7:
+                fire(f"bd7|{p.get('id')}|{d}", f"In einer Woche: {nm} hat Geburtstag", "Zeit fürs Geschenk" + gl, ["gift"])
+    # Schlafenszeit: 30 Min. vorher erinnern
+    if S["bed"]:
+        sp = sleep_plan(td + timedelta(days=1))
+        if sp:
+            bed, wake, why = sp
+            t = bed - timedelta(minutes=30)
+            if t <= now < t + window:
+                goal = float((K("meta", {}) or {}).get("sleepGoal") or 8)
+                fire(f"bed|{td}", f"In 30 Min. Schlafenszeit ({bed.strftime('%H:%M')})",
+                     f"Wecker {wake.strftime('%H:%M')} ({why}) – so schaffst du {goal:g} h Schlaf.", ["zzz"])
     for e in K("events", []):
         d = pdate(e.get("date"))
         start = at_time(d, e.get("time")) if d and e.get("time") else None
@@ -309,6 +371,9 @@ def reminders_tick(now=None):
 def briefing(d, morning=True):
     ev, tasks, exams, plans = day_items(d)
     lines = []
+    bd = [p.get("name") for p in K("people", []) if bday_next(p, d)[0] == d]
+    if bd:
+        lines.append("Geburtstag: " + ", ".join(bd))
     ls = lessons_on(d)
     if ls:
         w = week_letter(d)
@@ -511,7 +576,7 @@ def build_ics():
          "X-WR-CALNAME:LIFE//OS", "X-WR-TIMEZONE:Europe/Berlin", "REFRESH-INTERVAL;VALUE=DURATION:PT1H",
          "X-PUBLISHED-TTL:PT1H"]
 
-    def ev(uid, title, d, t1=None, t2=None, desc="", loc="", alarm=None):
+    def ev(uid, title, d, t1=None, t2=None, desc="", loc="", alarm=None, rrule=None):
         L.append("BEGIN:VEVENT")
         L.append(f"UID:{uid}@lifeos")
         L.append(f"DTSTAMP:{stamp}")
@@ -530,6 +595,8 @@ def build_ics():
             L.append("DESCRIPTION:" + ics_escape(desc))
         if loc:
             L.append("LOCATION:" + ics_escape(loc))
+        if rrule:
+            L.append("RRULE:" + rrule)
         if alarm is not None and alarm >= 0:
             L.extend(["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + ics_escape(title), f"TRIGGER:-PT{int(alarm)}M", "END:VALARM"])
         L.append("END:VEVENT")
@@ -550,6 +617,10 @@ def build_ics():
         d = pdate(t.get("due"))
         if d and not t.get("done"):
             ev("t" + str(t.get("id")), "☐ " + (t.get("title") or ""), d, t.get("time"), None, t.get("notes", ""))
+    for pp in K("people", []):
+        d, _ = bday_next(pp, date.today())
+        if d:
+            ev("b" + str(pp.get("id")), "Geburtstag: " + (pp.get("name") or ""), d, rrule="FREQ=YEARLY", alarm=9 * 60 * -1 + 24 * 60)
     for p in K("projects", []):
         for m in p.get("ms") or []:
             d = pdate(m.get("due"))
