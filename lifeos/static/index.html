@@ -2316,7 +2316,7 @@ function spotItems(qRaw) {
     out.push({ g: 'Schnellaktion', t: `„${qRaw.trim()}“ als Aufgabe anlegen`, m: 'Heute fällig · Enter', ic: 'plus', c: '#3dffa8', run: () => { upsert('tasks', { title: qRaw.trim(), area: 'life', pri: 2, due: today(), done: false, created: today() }); render(); toast('Aufgabe hinzugefügt'); } });
     if (store.ai) out.push({ g: 'Schnellaktion', t: `KI fragen: „${qRaw.trim()}“`, m: 'Antwort im KI-Assistenten', ic: 'spark', c: '#a98bff', run: () => { ACT.go({ v: 'ai' }); setTimeout(() => aiSend(qRaw.trim()), 60); } });
   }
-  [['AI Trader Live-Stand', 'trend', () => ACT.goLive()], ['Quotenradar Live-Stand', 'ball', () => ACT.goLive()], ['Tagesstart (J.A.R.V.I.S.)', 'spark', () => JV.open()], ['Tagesabschluss', 'moon', () => NX.open()], ['Sternenhimmel', 'moon', () => { location.hash = '#daily/stars'; }], ['Fokus-Modus starten', 'play', () => focusSheet()], ['Wochenrückblick abspielen', 'play', () => REC.open(recapWeek())], ['Abi-Kern öffnen', 'spark', () => { SUB.school = 'grades'; location.hash = '#school'; render(); }], ['Mitschrift hochladen', 'cam', () => docForm()], ['Neue Aufgabe', 'check', () => taskForm()], ['Neuer Termin', 'cal', () => eventForm()], ['Ausgabe eintragen', 'wallet', () => txForm({}, { type: 'out' })], ['Einnahme eintragen', 'wallet', () => txForm({}, { type: 'in' })], ['Workout eintragen', 'bolt', () => workoutEditor()], ['Neue Notiz', 'note', () => noteForm()], ['Lerneinheit eintragen', 'book', () => studyForm()], ['Note eintragen', 'trend', () => gradeForm()], ['Neues Ziel', 'target', () => goalForm()], ['Wurfeinheit eintragen', 'ball', () => shotForm()], ['Fokus-Timer', 'clock', go('school', 'study')], ['Backup kopieren', 'copy', () => ACT.exportData()]]
+  [['AI Trader Live-Stand', 'trend', () => ACT.goLive()], ['Quotenradar Live-Stand', 'ball', () => ACT.goLive()], ['Tagesstart (J.A.R.V.I.S.)', 'spark', () => JV.open()], ['Tagesabschluss', 'moon', () => NX.open()], ['Drache rufen', 'spark', () => { if (!dragonOn()) ACT.dragonToggle(); DRAGON.summon(); }], ['Sternenhimmel', 'moon', () => { location.hash = '#daily/stars'; }], ['Fokus-Modus starten', 'play', () => focusSheet()], ['Wochenrückblick abspielen', 'play', () => REC.open(recapWeek())], ['Abi-Kern öffnen', 'spark', () => { SUB.school = 'grades'; location.hash = '#school'; render(); }], ['Mitschrift hochladen', 'cam', () => docForm()], ['Neue Aufgabe', 'check', () => taskForm()], ['Neuer Termin', 'cal', () => eventForm()], ['Ausgabe eintragen', 'wallet', () => txForm({}, { type: 'out' })], ['Einnahme eintragen', 'wallet', () => txForm({}, { type: 'in' })], ['Workout eintragen', 'bolt', () => workoutEditor()], ['Neue Notiz', 'note', () => noteForm()], ['Lerneinheit eintragen', 'book', () => studyForm()], ['Note eintragen', 'trend', () => gradeForm()], ['Neues Ziel', 'target', () => goalForm()], ['Wurfeinheit eintragen', 'ball', () => shotForm()], ['Fokus-Timer', 'clock', go('school', 'study')], ['Backup kopieren', 'copy', () => ACT.exportData()]]
     .filter(a => has(a[0])).forEach(a => out.push({ g: 'Aktionen', t: a[0], ic: a[1], c: '#28e0ff', run: a[2] }));
   allLinks().filter(l => l.url && (has(l.name) || has(l.desc) || has('app') || has('website'))).forEach(l => out.push({ g: 'Apps', t: l.name, m: (l.desc ? l.desc + ' · ' : '') + hostOf(l.url), ic: l.icon || 'link', c: l.color, href: l.url }));
   allLinks().filter(l => !l.url && has(l.name)).forEach(l => out.push({ g: 'Apps', t: `${l.name} verknüpfen`, m: 'Adresse eintragen', ic: 'link', c: l.color, run: () => linkForm(l) }));
@@ -2374,7 +2374,7 @@ ACT.motion = d => { try { localStorage.setItem(MO_KEY, d.v); } catch (e) { } app
 function motionPanel() {
   const l = motionLevel(), rm = reducedMotion();
   return panel('Animationen', `<div class="seg" role="tablist" style="margin:0 0 8px">${[['full', 'Voll'], ['lite', 'Dezent'], ['off', 'Aus']].map(([v, n]) => `<button role="tab" class="${l === v ? 'on' : ''}" data-act="motion" data-v="${v}" ${rm ? 'disabled' : ''}>${n}</button>`).join('')}</div>
-    <div class="btns" style="justify-content:flex-start;margin:4px 0 10px"><button class="btn sm" data-act="spiderToggle" ${l !== 'full' ? 'disabled' : ''}>KI-Spinne: ${spiderOn() ? 'an' : 'aus'}</button></div>
+    <div class="btns" style="justify-content:flex-start;margin:4px 0 10px"><button class="btn sm" data-act="spiderToggle" ${l !== 'full' ? 'disabled' : ''}>KI-Spinne: ${spiderOn() ? 'an' : 'aus'}</button><button class="btn sm" data-act="dragonToggle" ${l === 'off' ? 'disabled' : ''}>KI-Drache: ${typeof dragonOn === 'function' && dragonOn() ? 'an' : 'aus'}</button></div>
     <div class="sub">${rm ? 'Dein Gerät hat „Bewegung reduzieren“ an – deshalb sind Animationen aus.' : 'Gilt nur für dieses Gerät. „Dezent“ spart Akku: ohne Hintergrund-Effekte, Neigung und Scan-Linie.'}</div>`, { span: 's6', acc: 'var(--p)' });
 }
 
@@ -5793,6 +5793,161 @@ function bodyCockpit() {
   if (!(h >= 5 && h < 13 && !slept) && !needE) return '';
   return `<section class="panel s12 bodyc"><div class="bodyc-in">${!slept && h < 13 ? `<button class="bodyc-sl" data-act="go" data-v="sleep">${ic('moon')}<span><b>Wie hast du geschlafen?</b><em>Nacht eintragen</em></span></button>` : ''}${needE ? `<div class="bodyc-en"><span>Energie gerade?</span><div>${EN.map(([col, l], i) => `<button data-act="enLog" data-v="${i + 1}" style="--c:${col}" title="${l}"><span class="enb"><i style="--lv:${(i + 1) * 20}%"></i></span></button>`).join('')}</div></div>` : ''}</div></section>`;
 }
+/* =====================================================================
+   KI-DRACHE – Neon-Drache aus 48 Segmenten, schlängelt durch die App.
+   - Kopf steuert mit begrenzter Wendigkeit + Schlängel-Welle,
+     Körper folgt als Kette (Abstands-Constraint)
+   - Schuppen-Chevrons, Rückenflossen, Hörner, glühende Augen,
+     wehende Barthaare (Verlet), Flammen-Schwanzflosse, Glut-Spur
+   - 4 Beine mit Zwei-Knochen-IK + Krallen, Laufphase = Strecke
+   - Erledigt/Speichern (lifeos:poi) → fliegt hin, kreist, Funkenregen
+   - Tippen nahe am Kopf → Rolle + Feueratem
+   ===================================================================== */
+const DGK = 'lifeos.dragon';
+const dragonOn = () => { let v = 'on'; try { v = localStorage.getItem(DGK) || 'on'; } catch (e) { } return v !== 'off' && motionLevel() !== 'off'; };
+const DRAGON = (() => {
+  const cv = document.createElement('canvas'); cv.id = 'dragon'; cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:34';
+  document.body.appendChild(cv);
+  const g = cv.getContext('2d');
+  let W = 0, H = 0, sc = 1;
+  const resize = () => { const dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); sc = W < 700 ? .8 : 1.2; };
+  resize(); addEventListener('resize', resize);
+  const N = 56, P = range(N, i => ({ x: -100 - i * 9, y: H * .3 })), WH = [range(16, () => ({ x: -100, y: H * .3, ox: -100, oy: H * .3 })), range(16, () => ({ x: -100, y: H * .3, ox: -100, oy: H * .3 }))];
+  let hx = -60, hy = H * .3, ang = 0, spd = 2.5, dist = 0, T = 0, prev = 0, mode = 'wander', mt = 0, wanderT = null, wanderUntil = 0, focus = null, roll = 0, breath = 0, jaw = 0, nextPuff = 0;
+  const parts = [], embers = [];
+  const SEG = () => 10 * sc;
+  const width = i => { const f = i / (N - 1); const base = 15 * sc; return base * (f < .06 ? .75 + f * 4 : f < .2 ? 1 : f < .3 ? 1.05 : Math.max(.12, 1 - (f - .3) * 1.25)); };
+  const hue = i => 186 + i / (N - 1) * 95; // cyan → violett
+  function newWander() { const m = 60; wanderT = { x: m + Math.random() * (W - 2 * m), y: m + Math.random() * (H - 2 * m) }; wanderUntil = T + 6 + Math.random() * 6; }
+  document.addEventListener('lifeos:poi', e => { focus = { x: e.detail.x, y: e.detail.y }; mode = 'go'; mt = T; });
+  addEventListener('pointerdown', e => { if (!dragonOn()) return; if (Math.hypot(e.clientX - hx, e.clientY - hy) < 48 * sc) { roll = 1; breath = 1.1; mode = 'wander'; burst(hx, hy, 40, 7); } }, { passive: true });
+  function burst(x, y, n, v = 4) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = v * (.3 + Math.random()); parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 1, h: 180 + Math.random() * 110, r: 1 + Math.random() * 2.2 }); } }
+  function target() {
+    if (mode === 'go' && focus) { if (Math.hypot(focus.x - hx, focus.y - hy) < 70 * sc) { mode = 'orbit'; mt = T; burst(focus.x, focus.y, 34, 5); } return { x: focus.x, y: focus.y, v: 7.5 }; }
+    if (mode === 'orbit' && focus) { if (T - mt > 2.2) { mode = 'wander'; newWander(); } const a = (T - mt) * 3.4; return { x: focus.x + Math.cos(a) * 64 * sc, y: focus.y + Math.sin(a) * 64 * sc, v: 6 }; }
+    if (!wanderT || T > wanderUntil || Math.hypot(wanderT.x - hx, wanderT.y - hy) < 40) newWander();
+    return { x: wanderT.x, y: wanderT.y, v: 2.4 };
+  }
+  function step(dt) {
+    T += dt / 60;
+    const tg = target(), want = Math.atan2(tg.y - hy, tg.x - hx);
+    let d = want - ang; d = Math.atan2(Math.sin(d), Math.cos(d));
+    const turn = (mode === 'wander' ? .045 : .11) * dt; ang += Math.max(-turn, Math.min(turn, d)) + Math.sin(T * 4.2) * .035 * dt;
+    spd += ((tg.v * (Math.abs(d) > 1.6 ? .6 : 1)) * sc * 1.15 - spd) * .05 * dt;
+    hx += Math.cos(ang) * spd * dt; hy += Math.sin(ang) * spd * dt; dist += spd * dt;
+    // weiche Ränder
+    const m = -30; if (hx < m) ang += .05 * dt; if (hx > W - m) ang += .05 * dt; if (hy < m || hy > H - m) ang += .05 * dt;
+    P[0].x = hx; P[0].y = hy;
+    const L = SEG();
+    for (let i = 1; i < N; i++) { const a = P[i - 1], b = P[i], dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || 1; b.x = a.x + dx / dd * L; b.y = a.y + dy / dd * L; }
+    // Barthaare (Verlet)
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    WH.forEach((w, k) => { const s = k ? 1 : -1, ax = hx + ca * 26 * sc - sa * s * 5 * sc, ay = hy + sa * 26 * sc + ca * s * 5 * sc; w[0].x = ax; w[0].y = ay;
+      for (let i = 1; i < w.length; i++) { const q = w[i], vx = (q.x - q.ox) * .9, vy = (q.y - q.oy) * .9; q.ox = q.x; q.oy = q.y; q.x += vx + Math.sin(T * 5 + i * .7 + k * 2) * .35 * sc; q.y += vy + Math.cos(T * 4 + i * .6) * .35 * sc; }
+      for (let it = 0; it < 2; it++) for (let i = 1; i < w.length; i++) { const a = w[i - 1], b = w[i], dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || 1, Lw = 6 * sc; b.x = a.x + dx / dd * Lw; b.y = a.y + dy / dd * Lw; } });
+    if (roll > 0) roll = Math.max(0, roll - .018 * dt);
+    if (T > nextPuff && mode === 'wander') { if (nextPuff) breath = .7; nextPuff = T + 22 + Math.random() * 20; }
+    if (breath > 0) { breath -= .016 * dt; jaw += (1 - jaw) * .2 * dt; for (let k = 0; k < 3 * dt; k++) { const a = ang + (Math.random() - .5) * .5, s = (6 + Math.random() * 6) * sc; parts.push({ x: hx + ca * 34 * sc, y: hy + sa * 34 * sc, vx: Math.cos(a) * s + Math.cos(ang) * spd, vy: Math.sin(a) * s + Math.sin(ang) * spd, l: 1, h: 170 + Math.random() * 120, r: 1.5 + Math.random() * 3, fire: 1 }); } }
+    else jaw += (0 - jaw) * .15 * dt;
+    if (Math.random() < .25 * dt) { const i = 8 + Math.floor(Math.random() * (N - 12)); embers.push({ x: P[i].x, y: P[i].y, vx: (Math.random() - .5) * .4, vy: -.2 - Math.random() * .4, l: 1, h: hue(i) }); }
+    for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .955; p.vy *= .955; p.l -= (p.fire ? .028 : .02) * dt; }
+    for (const p of embers) { p.x += p.vx * dt; p.y += p.vy * dt; p.l -= .012 * dt; }
+    for (const arr of [parts, embers]) { let j = 0; for (const p of arr) if (p.l > 0) arr[j++] = p; arr.length = j; if (arr.length > 600) arr.splice(0, arr.length - 600); }
+  }
+  function nrm(i) { const a = P[Math.max(0, i - 1)], b = P[Math.min(N - 1, i + 1)], dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || 1; return [dx / dd, dy / dd, -dy / dd, dx / dd]; }
+  function leg(i, side, ph, len) {
+    const [tx, ty, nx, ny] = nrm(i), w = width(i), sx = P[i].x + nx * side * w * .8, sy = P[i].y + ny * side * w * .8;
+    const sw = Math.sin(ph), lift = Math.max(0, Math.cos(ph));
+    const fx = sx + nx * side * len * .85 - tx * sw * len * .55, fy = sy + ny * side * len * .85 - ty * sw * len * .55;
+    const mx = (sx + fx) / 2, my = (sy + fy) / 2, dd = Math.hypot(fx - sx, fy - sy), bend = Math.sqrt(Math.max(0, len * len * .36 - dd * dd / 4)) + lift * 4 * sc;
+    const kx = mx + nx * side * 0 - tx * bend, ky = my + ny * side * 0 - ty * bend;
+    g.beginPath(); g.moveTo(sx, sy); g.lineTo(kx, ky); g.lineTo(fx, fy); g.stroke();
+    const fa = Math.atan2(fy - ky, fx - kx); for (let c = -1; c <= 1; c++) { g.beginPath(); g.moveTo(fx, fy); g.lineTo(fx + Math.cos(fa + c * .5) * 6 * sc, fy + Math.sin(fa + c * .5) * 6 * sc); g.stroke(); }
+  }
+  function wing(i, side) {
+    const [tx, ty, nx, ny] = nrm(i), w = width(i), rx = P[i].x + nx * side * w * .6, ry = P[i].y + ny * side * w * .6;
+    const flap = Math.sin(T * (3 + spd * .5)), open = .55 + flap * .45;
+    const out = Math.atan2(ny * side, nx * side), back = Math.atan2(ty, tx);
+    const mix = (a, b, f) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * f;
+    const armA = mix(out, back, .25 - flap * .15), arm = 44 * sc * (.75 + open * .25);
+    const wx = rx + Math.cos(armA) * arm, wy = ry + Math.sin(armA) * arm;
+    const tips = [0, 1, 2].map(k => { const len = [74, 86, 62][k] * sc * (.7 + open * .3), a = mix(armA, back, .25 + k * .3); return [wx + Math.cos(a) * len, wy + Math.sin(a) * len]; });
+    const j = Math.min(N - 1, i + 10), [, , nx2, ny2] = nrm(j), ex = P[j].x + nx2 * side * width(j) * .5, ey = P[j].y + ny2 * side * width(j) * .5;
+    const grd = g.createLinearGradient(rx, ry, tips[1][0], tips[1][1]); grd.addColorStop(0, 'hsla(196,100%,60%,.30)'); grd.addColorStop(1, 'hsla(285,100%,65%,.07)');
+    g.fillStyle = grd; g.beginPath(); g.moveTo(rx, ry); g.lineTo(wx, wy);
+    tips.forEach(([x, y], k) => { const nxt = k < 2 ? tips[k + 1] : [ex, ey], cx = (x + nxt[0]) / 2 + (wx - (x + nxt[0]) / 2) * .3, cy = (y + nxt[1]) / 2 + (wy - (y + nxt[1]) / 2) * .3; g.lineTo(x, y); g.quadraticCurveTo(cx, cy, nxt[0], nxt[1]); });
+    g.closePath(); g.fill();
+    g.strokeStyle = 'hsla(190,100%,74%,.9)'; g.lineWidth = 2.4 * sc; g.beginPath(); g.moveTo(rx, ry); g.lineTo(wx, wy); g.stroke();
+    g.lineWidth = 1.3 * sc; tips.forEach(([x, y], k) => { g.strokeStyle = `hsla(${210 + k * 30},100%,74%,.75)`; g.beginPath(); g.moveTo(wx, wy); g.lineTo(x, y); g.stroke(); });
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(wx, wy, 2.2 * sc, 0, 6.283); g.fill();
+  }
+  function draw(full) {
+    g.clearRect(0, 0, W, H); g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const p of embers) { g.globalAlpha = p.l * .7; g.fillStyle = `hsl(${p.h},100%,68%)`; g.fillRect(p.x, p.y, 1.8, 1.8); }
+    g.globalAlpha = 1;
+    const ag = g.createLinearGradient(P[0].x, P[0].y, P[N - 1].x, P[N - 1].y); ag.addColorStop(0, 'hsl(186,100%,60%)'); ag.addColorStop(1, 'hsl(285,100%,60%)');
+    for (const [lw, al] of full ? [[64, .045], [32, .08]] : [[32, .07]]) { g.globalAlpha = al; g.strokeStyle = ag; g.lineWidth = lw * sc; g.beginPath(); P.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.stroke(); }
+    g.globalAlpha = 1;
+    const Lx = [], Ly = [], Rx = [], Ry = [], rollW = roll ? Math.cos(roll * Math.PI * 2) : 1;
+    for (let i = 0; i < N; i++) { const [, , nx, ny] = nrm(i), w = width(i) * (.35 + .65 * Math.abs(rollW)); Lx[i] = P[i].x + nx * w; Ly[i] = P[i].y + ny * w; Rx[i] = P[i].x - nx * w; Ry[i] = P[i].y - ny * w; }
+    wing(8, 1); wing(8, -1);
+    const ph = dist / (26 * sc);
+    [[13, 0], [31, Math.PI]].forEach(([i, o]) => { g.strokeStyle = `hsla(${hue(i)},100%,68%,.85)`; g.lineWidth = 3 * sc; leg(i, 1, ph + o, 26 * sc); leg(i, -1, ph + o + Math.PI, 26 * sc); });
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(4,12,26,.55)'; g.beginPath(); for (let i = 0; i < N; i++) i ? g.lineTo(Lx[i], Ly[i]) : g.moveTo(Lx[i], Ly[i]); for (let i = N - 1; i >= 0; i--) g.lineTo(Rx[i], Ry[i]); g.closePath(); g.fill();
+    g.globalCompositeOperation = 'lighter';
+    for (let i = N - 2; i >= 0; i--) { g.fillStyle = `hsla(${hue(i)},100%,55%,${.1 + (1 - i / N) * .14})`; g.beginPath(); g.moveTo(Lx[i], Ly[i]); g.lineTo(Lx[i + 1], Ly[i + 1]); g.lineTo(Rx[i + 1], Ry[i + 1]); g.lineTo(Rx[i], Ry[i]); g.closePath(); g.fill(); }
+    if (full) g.shadowBlur = 12;
+    g.lineWidth = 2 * sc;
+    for (const [X, Y] of [[Lx, Ly], [Rx, Ry]]) for (let i = 0; i < N - 1; i++) { g.strokeStyle = `hsla(${hue(i)},100%,70%,${.95 - i / N * .5})`; if (full) g.shadowColor = g.strokeStyle; g.beginPath(); g.moveTo(X[i], Y[i]); g.lineTo(X[i + 1], Y[i + 1]); g.stroke(); }
+    g.shadowBlur = 0;
+    for (let i = 3; i < N - 3; i += 2) { const [tx, ty, nx, ny] = nrm(i), w = width(i) * .78, c = P[i], pulse = .5 + .5 * Math.sin(T * 6 - i * .45);
+      g.strokeStyle = `hsla(${hue(i)},100%,${68 + pulse * 22}%,${.3 + pulse * .5})`; g.lineWidth = 1.4 * sc; g.beginPath(); g.moveTo(c.x + nx * w - tx * 5 * sc, c.y + ny * w - ty * 5 * sc); g.lineTo(c.x + tx * 3 * sc, c.y + ty * 3 * sc); g.lineTo(c.x - nx * w - tx * 5 * sc, c.y - ny * w - ty * 5 * sc); g.stroke(); }
+    const pp = (T * 22) % (N + 20) - 10;
+    for (let i = 0; i < N - 1; i++) { const e = Math.exp(-((i - pp) ** 2) / 10); g.strokeStyle = `hsla(${hue(i)},100%,${75 + e * 20}%,${.25 + e * .75})`; g.lineWidth = (1 + e * 2.5) * sc; g.beginPath(); g.moveTo(P[i].x, P[i].y); g.lineTo(P[i + 1].x, P[i + 1].y); g.stroke(); }
+    for (let i = 5; i < N - 8; i += 2) { const [tx, ty] = nrm(i), c = P[i], h = (7 + 4 * Math.sin(T * 5 - i * .35)) * sc * (1 - i / N);
+      g.fillStyle = `hsla(${hue(i) + 20},100%,72%,.6)`; g.beginPath(); g.moveTo(c.x + ty * 2.4 * sc, c.y - tx * 2.4 * sc); g.lineTo(c.x + tx * (8 * sc + h), c.y + ty * (8 * sc + h)); g.lineTo(c.x - ty * 2.4 * sc, c.y + tx * 2.4 * sc); g.closePath(); g.fill(); }
+    { const i = N - 1, [tx, ty] = nrm(i), c = P[i];
+      for (let k = -3; k <= 3; k++) { const fl = (28 + 9 * Math.sin(T * 7 + k)) * sc, a = Math.atan2(ty, tx) + k * .24 + Math.sin(T * 3) * .15; g.strokeStyle = `hsla(${hue(i) + k * 8},100%,68%,.6)`; g.lineWidth = 2.4 * sc; g.beginPath(); g.moveTo(c.x, c.y); g.quadraticCurveTo(c.x + Math.cos(a + .45) * fl * .6, c.y + Math.sin(a + .45) * fl * .6, c.x + Math.cos(a) * fl, c.y + Math.sin(a) * fl); g.stroke(); } }
+    for (let m = 0; m < 7; m++) { const i = 2 + m, [tx, ty, nx, ny] = nrm(i), side = m % 2 ? 1 : -1, c = P[i], len = 13 - m, w0 = width(i) * .6;
+      g.strokeStyle = `hsla(${290 + m * 6},100%,72%,.6)`; g.lineWidth = 1.7 * sc; g.beginPath(); g.moveTo(c.x + nx * side * w0, c.y + ny * side * w0);
+      for (let j = 1; j <= len; j++) { const off = w0 + j * 1.6 * sc + Math.sin(T * 7 - j * .55 + m) * j * .9 * sc; g.lineTo(c.x + tx * j * 5 * sc + nx * side * off, c.y + ty * j * 5 * sc + ny * side * off); } g.stroke(); }
+    WH.forEach(w => { for (let i = 1; i < w.length; i++) { g.strokeStyle = `hsla(${186 + i * 5},100%,76%,${.9 * (1 - i / w.length)})`; g.lineWidth = 1.7 * sc * (1 - i / w.length * .6); g.beginPath(); g.moveTo(w[i - 1].x, w[i - 1].y); g.lineTo(w[i].x, w[i].y); g.stroke(); } });
+    const ca = Math.cos(ang), sa = Math.sin(ang), K = 1.55, H2 = (x, y) => [hx + ca * x * K * sc - sa * y * K * sc, hy + sa * x * K * sc + ca * y * K * sc];
+    const head = [[-10, -10], [2, -11], [10, -8], [18, -6], [24, -4], [27, -1], [27, 1], [10, 3], [-10, 10]], jawP = [[10, 3], [25, 4 + jaw * 10], [12, 9], [-8, 10]];
+    const poly = (pts, close) => { g.beginPath(); pts.forEach(([x, y], q) => { const [X, Y] = H2(x, y); q ? g.lineTo(X, Y) : g.moveTo(X, Y); }); if (close) g.closePath(); };
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(4,14,28,.92)'; poly(head, 1); g.fill(); poly(jawP, 1); g.fill();
+    g.globalCompositeOperation = 'lighter';
+    if (jaw > .05) { const [mx, my] = H2(18, 4 + jaw * 4), r = 16 * sc * jaw, mg = g.createRadialGradient(mx, my, 0, mx, my, r); mg.addColorStop(0, 'rgba(255,255,255,.9)'); mg.addColorStop(.4, 'rgba(40,224,255,.6)'); mg.addColorStop(1, 'rgba(40,224,255,0)'); g.fillStyle = mg; g.beginPath(); g.arc(mx, my, r, 0, 6.283); g.fill(); }
+    if (full) { g.shadowBlur = 18; g.shadowColor = '#28e0ff'; }
+    g.strokeStyle = 'hsla(186,100%,74%,.95)'; g.lineWidth = 2 * sc; poly(head, 1); g.stroke(); poly(jawP, 0); g.stroke();
+    g.lineWidth = 1 * sc; g.strokeStyle = 'rgba(255,255,255,.75)'; for (let q = 0; q < 4; q++) { const [a1, b1] = H2(14 + q * 3, 2.5), [a2, b2] = H2(15 + q * 3, 5 + jaw * 2); g.beginPath(); g.moveTo(a1, b1); g.lineTo(a2, b2); g.stroke(); }
+    g.strokeStyle = 'hsla(200,100%,75%,.6)'; for (const s2 of [-1, 1]) { poly([[0, s2 * 9], [12, s2 * 7.5], [20, s2 * 5]], 0); g.stroke(); }
+    g.strokeStyle = 'hsla(280,100%,78%,.95)'; if (full) g.shadowColor = '#a98bff';
+    for (const s2 of [-1, 1]) { const [a1, b1] = H2(-4, s2 * 8), [a2, b2] = H2(-18, s2 * 17), [a3, b3] = H2(-34, s2 * 15), [c1, d1] = H2(-20, s2 * 15.5), [c2, d2] = H2(-24, s2 * 24);
+      g.lineWidth = 2.6 * sc; g.beginPath(); g.moveTo(a1, b1); g.quadraticCurveTo(a2, b2, a3, b3); g.stroke(); g.lineWidth = 1.8 * sc; g.beginPath(); g.moveTo(c1, d1); g.lineTo(c2, d2); g.stroke(); }
+    g.shadowColor = '#ffffff';
+    for (const s2 of [-1, 1]) { const [nx2, ny2] = H2(25, s2 * 2.2); g.fillStyle = 'rgba(61,255,168,.85)'; g.beginPath(); g.arc(nx2, ny2, 1.2 * sc, 0, 6.283); g.fill(); }
+    for (const s2 of [-1, 1]) { const [ex, ey] = H2(9, s2 * 6.2), fl = .75 + .25 * Math.sin(T * 9 + s2); g.fillStyle = `rgba(255,255,255,${fl})`; g.beginPath(); g.ellipse(ex, ey, 3.6 * sc, 2 * sc, ang, 0, 6.283); g.fill(); g.fillStyle = 'rgb(61,255,168)'; g.beginPath(); g.ellipse(ex, ey, 1.9 * sc, 1.1 * sc, ang, 0, 6.283); g.fill();
+      if (full) { g.strokeStyle = `rgba(200,255,240,${.35 * fl})`; g.lineWidth = .8; g.beginPath(); g.moveTo(ex - 9 * sc, ey); g.lineTo(ex + 9 * sc, ey); g.moveTo(ex, ey - 6 * sc); g.lineTo(ex, ey + 6 * sc); g.stroke(); } }
+    g.shadowBlur = 0;
+    for (const p of parts) { g.globalAlpha = Math.max(0, p.l); g.fillStyle = p.fire ? `hsl(${p.h},100%,${55 + p.l * 35}%)` : `hsl(${p.h},100%,70%)`; g.beginPath(); g.arc(p.x, p.y, p.r * (p.fire ? (1.6 - p.l) * 1.8 + .4 : 1), 0, 6.283); g.fill(); }
+    g.globalAlpha = 1;
+    if (roll > 0) { g.strokeStyle = `rgba(40,224,255,${roll * .6})`; g.lineWidth = 2; g.beginPath(); g.arc(hx, hy, (1 - roll) * 160 * sc, 0, 6.283); g.stroke(); }
+    g.restore();
+  }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const on = dragonOn() && !document.hidden && !document.documentElement.classList.contains('focusing');
+    cv.style.display = on ? '' : 'none';
+    if (!on) { prev = 0; return; }
+    const dt = prev ? clamp((now - prev) / 16.67, .2, 3) : 1; prev = now;
+    step(dt); draw(motionLevel() === 'full');
+  }
+  requestAnimationFrame(loop);
+  return { summon: () => { focus = { x: W / 2, y: H / 2 }; mode = 'go'; mt = T; setTimeout(() => { breath = 1.1; }, 1200); }, get head() { return { x: hx, y: hy }; } };
+})();
+ACT.dragonToggle = () => { const on = dragonOn(); try { localStorage.setItem(DGK, on ? 'off' : 'on'); } catch (e) { } toast(on ? 'Drache schläft' : 'Drache ist wach'); render(); };
 /* =====================================================================
    HABITS & PERSONAL DEVELOPMENT
    ===================================================================== */
