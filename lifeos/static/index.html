@@ -1290,6 +1290,90 @@ html:not(.mo-off) .rdsolld{animation:rdpulse 1.8s ease-in-out infinite}@keyframe
 .hqbars i{display:block;height:var(--h);border-radius:3px;background:var(--pc);box-shadow:0 0 6px color-mix(in srgb,var(--pc) 50%,transparent);transform-origin:bottom;animation:hqgrow .6s cubic-bezier(.2,1.3,.4,1) backwards;animation-delay:calc(.2s + var(--i) * .03s)}
 @keyframes hqgrow{from{transform:scaleY(0)}}
 @media (max-width:560px){.hqrow{grid-template-columns:90px 1fr 52px;gap:8px}}
+
+/* ---- Personen ---- */
+.pav{display:inline-grid;place-items:center;flex:none;border-radius:50%;font-family:var(--fd);font-weight:700;color:#04110a;background:radial-gradient(circle at 30% 25%,#fff,var(--pc) 45%,color-mix(in srgb,var(--pc) 55%,#000));box-shadow:0 0 16px color-mix(in srgb,var(--pc) 45%,transparent),inset 0 -3px 8px rgba(0,0,0,.25)}
+.pempty-in{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:30px 10px}.pempty-in>svg{width:46px;height:46px;color:var(--g);filter:drop-shadow(0 0 12px var(--g))}.pempty-in h3{margin:0;font:600 22px var(--fd)}.pempty-in p{max-width:460px}
+.pwheel{display:grid;place-items:center}.pwheel svg{width:100%;max-width:440px;overflow:visible}
+.pwrim{fill:none;stroke:rgba(255,181,71,.35);stroke-width:1.5}.pwin{fill:rgba(255,255,255,.015);stroke:rgba(255,255,255,.06)}
+.pwtick{stroke:rgba(255,255,255,.18);stroke-width:1}.pwmon{font:600 10.5px var(--fm);fill:var(--mute)}.pwmon.cur{fill:var(--o)}
+html:not(.mo-off) .pwspin{transform-origin:180px 180px;animation:pwin 1.1s cubic-bezier(.2,.9,.3,1) backwards}@keyframes pwin{from{transform:rotate(-120deg) scale(.7);opacity:0}}
+.pwhand{stroke:var(--o);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 4px var(--o))}
+html:not(.mo-off) .pwhand{transform-origin:180px 180px;animation:pwhand 1.4s .2s cubic-bezier(.3,1.2,.4,1) backwards}@keyframes pwhand{from{transform:rotate(calc(-1 * var(--deg)))}}
+.pwhub{fill:var(--o)}
+.pwarc{fill:none;stroke:var(--o);stroke-width:3;stroke-linecap:round;stroke-dasharray:3 5;opacity:.75;filter:drop-shadow(0 0 4px var(--o))}
+html:not(.mo-off) .pwarc{animation:pwarc 1s linear infinite}@keyframes pwarc{to{stroke-dashoffset:-16}}
+.pwdot{cursor:pointer}.pwdot circle{fill:var(--c);filter:drop-shadow(0 0 5px var(--c))}
+html:not(.mo-off) .pwdot{animation:nxpop .5s cubic-bezier(.2,1.6,.4,1) backwards;animation-delay:calc(.5s + var(--i) * .05s);transform-box:fill-box;transform-origin:center}
+.pwdot .pwring{fill:none;stroke:var(--c);stroke-width:1.5}
+html:not(.mo-off) .pwdot.hot .pwring{animation:pwping 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pwping{from{transform:scale(1);opacity:1}to{transform:scale(3);opacity:0}}
+.pwdot text{font:600 11px var(--fb);fill:var(--ink)}
+.pwc1{font:700 40px var(--fm);fill:var(--o);filter:drop-shadow(0 0 10px rgba(255,181,71,.6))}.pwc2{font:500 12px var(--fb);fill:var(--dim)}
+.bdrow{animation:tpin .45s cubic-bezier(.2,1.3,.4,1) backwards;animation-delay:calc(var(--i) * .06s);cursor:pointer}.bdrow .m svg{width:12px;height:12px;vertical-align:-1px;margin:0 2px 0 4px}
+.bdcd{display:grid;justify-items:center;min-width:46px;padding:4px 6px;border-radius:10px;border:1px solid var(--line)}.bdcd b{font:700 17px var(--fm);line-height:1.1}.bdcd em{font-style:normal;font-size:10px;color:var(--dim)}
+.bdcd.hot{border-color:rgba(255,181,71,.55);background:rgba(255,181,71,.1)}.bdcd.hot b{color:var(--o)}
+.pradar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px}
+.prd{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;animation:tpin .45s backwards;animation-delay:calc(var(--i) * .06s)}
+.prd .main{flex:1;min-width:0;cursor:pointer}.prd .main b{display:block}.prd .main span{font-size:12px;color:var(--dim)}
+.prbar{position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:6px}.prbar i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:linear-gradient(90deg,var(--g),var(--o),var(--r));box-shadow:0 0 8px rgba(255,138,61,.5)}.prbar s{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;opacity:.6}
+.prd .btns{flex-wrap:nowrap}
+.pfilter{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
+.pcardp{cursor:pointer;animation:nxpop .5s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--i) * .04s);transition:transform .25s,box-shadow .25s}.pcardp:hover{transform:translateY(-3px);box-shadow:0 10px 30px color-mix(in srgb,var(--pc) 20%,transparent)}
+.pcp-h{display:flex;align-items:center;gap:12px}.pcp-h b{display:block;font:600 16px var(--fd)}.pcp-h span{font-size:12px}
+.pcp-m{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:12px;color:var(--dim)}.pcp-m span{display:inline-flex;align-items:center;gap:4px}.pcp-m svg{width:13px;height:13px}.pcp-m .warn{color:var(--o)}
+.phero{background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--pc) 16%,transparent),transparent 60%),var(--pan)!important}
+.phero-in{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.phero h2{margin:2px 0 6px;font:600 28px var(--fd)}
+.pmeta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--dim)}.pmeta span{display:inline-flex;align-items:center;gap:5px}.pmeta svg{width:14px;height:14px}.pmeta .warn{color:var(--o)}
+.bdparty{position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--pc) 60%,transparent)!important;background:radial-gradient(120% 160% at 10% 50%,color-mix(in srgb,var(--pc) 22%,transparent),transparent 65%),linear-gradient(135deg,#0d1235,#140d2a)!important;min-height:150px}
+.bdconf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bdp-in{position:relative;display:flex;gap:18px;align-items:center;flex-wrap:wrap}.bdp-in h2{margin:2px 0 6px;font:700 clamp(24px,4vw,34px) var(--fd);text-shadow:0 0 24px var(--pc)}.bdp-in h2 em{font-style:normal;font-size:.55em;color:var(--pc);vertical-align:middle;margin-left:6px}
+html:not(.mo-off) .bdp-in .pav{animation:bdbounce 1.6s ease-in-out infinite}@keyframes bdbounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+.bdp-in .btns{justify-content:flex-start;margin-top:8px}.bdp-in a.btn{text-decoration:none}
+.bdmini{padding:10px 14px!important}.bdm-in{display:flex;align-items:center;gap:10px}.bdm-in>svg{width:18px;height:18px;color:var(--o);flex:none}.bdm-l{display:flex;flex-wrap:wrap;gap:6px}
+/* ---- Schlaf & Energie ---- */
+.slnight{position:relative;overflow:hidden;background:linear-gradient(135deg,#040a1d,#0b1638 55%,#1a1140)!important;border-color:rgba(143,125,255,.35)!important}
+.sln-sky i{position:absolute;left:var(--x);top:var(--y);width:2px;height:2px;border-radius:50%;background:#fff;opacity:.25;animation:ngtw 3.4s var(--d) ease-in-out infinite}
+.sln-in{position:relative;display:flex;align-items:center;gap:20px}.sln-t{flex:1;min-width:0}.sln-t h2{margin:2px 0 4px;font:600 clamp(22px,3.6vw,30px) var(--fd)}.sln-t h2 b{color:#b9a8ff;text-shadow:0 0 18px rgba(143,125,255,.8);font-family:var(--fm)}.sln-t p{margin:0;color:#a9b6d8;font-size:13.5px}.sln-t p b{color:#fff}
+.sln-moon{width:72px;height:72px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#dbe8ff 55%,#a9bce6);box-shadow:0 0 34px rgba(200,220,255,.5),0 0 90px rgba(143,125,255,.35);position:relative;animation:ngfl 6s ease-in-out infinite}.sln-moon::after{content:'';position:absolute;inset:-2px -2px -2px 22px;border-radius:50%;background:#0b1638;transform:translate(12px,-8px)}
+.sln-cd{position:relative;height:22px;border-radius:11px;background:rgba(255,255,255,.06);overflow:hidden;margin-top:10px;max-width:460px}.sln-cd i{position:absolute;inset:0 auto 0 0;width:var(--p);background:linear-gradient(90deg,#3dffa8,#28e0ff,#8f7dff);opacity:.7;animation:nxbar 1.4s cubic-bezier(.2,.8,.2,1) backwards}.sln-cd span{position:relative;font:600 11.5px/22px var(--fm);padding-left:10px}
+.sln-cfg{position:absolute;top:0;right:0}.sln-cd.late i{background:linear-gradient(90deg,#8f7dff,#ff5a76)}
+@media (max-width:560px){.sln-moon{width:48px;height:48px}.sln-moon::after{inset:-2px -2px -2px 14px}}
+.sldial{display:grid;place-items:center}.sldial svg{width:100%;max-width:300px;touch-action:none;user-select:none;-webkit-user-select:none}
+.sld-track{fill:none;stroke:rgba(255,255,255,.06);stroke-width:26}.sld-tick{stroke:rgba(255,255,255,.22);stroke-width:1}.sld-h{font:600 10px var(--fm);fill:var(--mute)}
+.sld-arc{fill:none;stroke-width:26;stroke-linecap:round;filter:drop-shadow(0 0 10px rgba(143,125,255,.55))}
+html:not(.mo-off) #sldial:not(.dragging) .sld-arc{animation:sldarc 1.2s cubic-bezier(.2,.8,.2,1) backwards}@keyframes sldarc{from{stroke-dasharray:0 2000}to{stroke-dasharray:2000 0}}
+.sld-k{cursor:grab}.sld-k circle:first-child{fill:#0b1430;stroke:#b9a8ff;stroke-width:2;filter:drop-shadow(0 0 8px #8f7dff)}.sld-k.sun circle:first-child{stroke:#ffd27a;filter:drop-shadow(0 0 8px #ffb547)}
+.sld-moon{fill:#dbe4ff}.sld-sun{fill:#ffd27a}.sld-ray{stroke:#ffd27a;stroke-width:1.6;stroke-linecap:round}
+#sldial.dragging .sld-k{cursor:grabbing}#sldial.dragging .sld-k circle:first-child{stroke-width:3}
+.sld-dur{font:700 30px var(--fm)}.sld-sub{font:500 12px var(--fm);fill:var(--dim)}
+.slq{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 12px}.slq button{background:none;border:0;padding:4px;cursor:pointer;color:rgba(255,255,255,.2);transition:.25s cubic-bezier(.2,1.5,.4,1)}.slq button svg{width:22px;height:22px}
+.slq button.on,.slq button:has(~ button.on){color:#b9a8ff;filter:drop-shadow(0 0 6px #8f7dff)}.slq button.on{transform:scale(1.2)}.slq span{margin-left:8px;font-size:12.5px;color:var(--dim);min-width:80px}
+.slsave{display:flex;margin:0 auto}
+.enbat{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.enbat button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:1px solid var(--line);border-radius:14px;padding:12px 4px 8px;cursor:pointer;color:var(--dim);transition:.2s;animation:nxpop .5s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--i) * .06s)}
+.enbat button:hover{border-color:var(--c);color:var(--c);box-shadow:0 0 16px color-mix(in srgb,var(--c) 30%,transparent)}.enbat em{font-style:normal;font-size:11.5px;font-weight:600}
+.enb{position:relative;width:24px;height:40px;border:2px solid currentColor;border-radius:5px;display:block;color:var(--c)}.enb::before{content:'';position:absolute;top:-6px;left:6px;width:8px;height:4px;border-radius:2px 2px 0 0;background:currentColor}
+.enb i{position:absolute;left:2px;right:2px;bottom:2px;height:calc(var(--lv) - 4px);border-radius:2px;background:var(--c);box-shadow:0 0 10px var(--c)}
+html:not(.mo-off) .enb i{animation:enfill 1s cubic-bezier(.2,.9,.3,1) backwards}@keyframes enfill{from{height:0}}
+.enb.zap{animation:enzap .6s}@keyframes enzap{30%{transform:scale(1.35);filter:brightness(2)}}
+.entl{position:relative;height:110px;margin-top:16px;border-bottom:1px solid var(--line)}.entl-axis span{position:absolute;bottom:-18px;transform:translateX(-50%);font:600 10px var(--fm);color:var(--mute)}
+.entl>i{position:absolute;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);animation:nxpop .5s cubic-bezier(.2,1.6,.4,1) backwards}
+.enbest{display:flex;gap:10px;align-items:center;margin-top:28px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(61,255,168,.12),transparent);border:1px solid rgba(61,255,168,.3)}.enbest>svg{width:20px;height:20px;color:var(--g);flex:none}.enbest b{display:block;font-size:14px}.enbest span{font-size:12px;color:var(--dim)}
+.enp .sub[style*="margin-top:12px"]{margin-top:28px!important}
+.sltl{position:relative;margin-top:18px}.sltl-ax{position:relative;height:16px;margin-left:56px}.sltl-ax span{position:absolute;transform:translateX(-50%);font:600 10px var(--fm);color:var(--mute)}
+.sltl-r{display:flex;align-items:center;gap:8px;height:22px;animation:tpin .4s backwards;animation-delay:calc(var(--i) * .035s)}.sltl-r em{width:48px;flex:none;font:600 10.5px var(--fm);font-style:normal;color:var(--dim);text-align:right}
+.sltl-b{position:relative;flex:1;height:14px;border-radius:7px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 calc(12.5% - 1px),rgba(255,255,255,.08) calc(12.5% - 1px) 12.5%)}
+.sltl-b i{position:absolute;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,#8f7dff,var(--c));box-shadow:0 0 10px color-mix(in srgb,var(--c) 45%,transparent);cursor:pointer;display:flex;align-items:center;justify-content:center;transform-origin:left;animation:slbar .8s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(.2s + var(--i) * .04s)}
+@keyframes slbar{from{transform:scaleX(0)}}.sltl-b i b{font:700 9.5px var(--fm);color:#04110a;white-space:nowrap}
+.enchart{width:100%;height:auto;display:block;overflow:visible}.engr{stroke:rgba(255,255,255,.07);stroke-dasharray:3 4}.enax{font:600 10px var(--fm);fill:var(--mute)}
+.enline{fill:none;stroke:var(--g);stroke-width:2.5;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--g))}
+html:not(.mo-off) .enline{stroke-dasharray:1200;animation:endraw 1.6s cubic-bezier(.3,.8,.3,1) backwards}@keyframes endraw{from{stroke-dashoffset:1200}}
+.endot{fill:#04110a;stroke:var(--g);stroke-width:2}.enhi{fill:rgba(61,255,168,.08);stroke:rgba(61,255,168,.35);stroke-dasharray:3 3;rx:6}.enhil{font:700 9.5px var(--fm);fill:var(--g)}
+.cordot{fill:var(--c);filter:drop-shadow(0 0 5px var(--c));animation:nxpop .5s cubic-bezier(.2,1.6,.4,1) backwards;animation-delay:calc(var(--i) * .05s);transform-box:fill-box;transform-origin:center}
+.bodyc{padding:10px 12px!important}.bodyc-in{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bodyc-sl{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;border:1px solid rgba(143,125,255,.4);background:linear-gradient(90deg,rgba(143,125,255,.15),transparent);color:var(--ink);cursor:pointer;text-align:left}.bodyc-sl>svg{width:20px;height:20px;color:#b9a8ff}.bodyc-sl b{display:block;font-size:13.5px}.bodyc-sl em{font-style:normal;font-size:11.5px;color:var(--dim)}
+.bodyc-en{display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end;flex-wrap:wrap}.bodyc-en>span{font-size:13px;color:var(--dim)}.bodyc-en>div{display:flex;gap:6px}
+.bodyc-en button{background:none;border:1px solid var(--line);border-radius:10px;padding:6px 8px;cursor:pointer;color:var(--c)}.bodyc-en .enb{width:14px;height:24px;border-width:1.5px;border-radius:3px}.bodyc-en .enb::before{left:3px;width:5px;top:-4px;height:3px}
 </style>
 <script>
 {
@@ -1341,7 +1425,7 @@ const wtL = t => WT_DE[t] || t;
 const WCOL = { Strength: '#3dffa8', Basketball: '#ffb547', Run: '#28e0ff', Plyometrics: '#a98bff', Mobility: '#1fd1b2', Other: '#8aa0ad' };
 
 /* ---------- state ---------- */
-const KEYS = ['meta', 'tasks', 'events', 'notes', 'routines', 'rlog', 'subjects', 'timetable', 'grades', 'exams', 'study', 'exercises', 'plans', 'workouts', 'metrics', 'shots', 'tx', 'budget', 'savings', 'holdings', 'projects', 'habits', 'hlog', 'books', 'goals', 'miles', 'vision', 'chat', 'links', 'docs', 'cards', 'journal'];
+const KEYS = ['meta', 'tasks', 'events', 'notes', 'routines', 'rlog', 'subjects', 'timetable', 'grades', 'exams', 'study', 'exercises', 'plans', 'workouts', 'metrics', 'shots', 'tx', 'budget', 'savings', 'holdings', 'projects', 'habits', 'hlog', 'books', 'goals', 'miles', 'vision', 'chat', 'links', 'docs', 'cards', 'journal', 'people', 'sleep', 'energy'];
 const OBJ_KEYS = ['meta', 'rlog', 'budget', 'hlog'];
 function blank() {
   const o = {};
@@ -1489,6 +1573,8 @@ const IC = {
   pin: '<path d="M9 4h6l-1 5 4 3v2H6v-2l4-3z"/><path d="M12 14v6"/>',
   img: '<rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="9" cy="10" r="1.8"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',
   left: '<path d="m15 5-7 7 7 7"/>', right: '<path d="m9 5 7 7-7 7"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
   moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   phone: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
   ext: '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5.5H4.5V6H10"/>',
@@ -1770,8 +1856,10 @@ const MODS = [
   { id: 'daily', n: 'Alltag', ic: 'cal', sub: 'Planer · Kalender · Aufgaben · Notizen' },
   { id: 'school', n: 'Schule', ic: 'book', sub: 'Stundenplan · Prüfungen · Noten' },
   { id: 'fitness', n: 'Fitness', ic: 'bolt', sub: 'Training · Basketball · Rekorde' },
+  { id: 'sleep', n: 'Schlaf & Energie', ic: 'moon', sub: 'Schlafplan · Energie · Hochphasen' },
   { id: 'finance', n: 'Finanzen', ic: 'wallet', sub: 'Ist · Geplant · Hypothetisch' },
   { id: 'projects', n: 'Projekte', ic: 'layers', sub: 'Meilensteine · Umsatz' },
+  { id: 'people', n: 'Personen', ic: 'users', sub: 'Geburtstage · Kontakt · Geschenke' },
   { id: 'habits', n: 'Gewohnheiten', ic: 'repeat', sub: 'Konstanz · Schlaf · Lesen' },
   { id: 'goals', n: 'Ziele', ic: 'target', sub: 'Meilensteine · Jahr · Vision' },
   { id: 'ai', n: 'KI-Assistent', ic: 'spark', sub: 'Analyse deiner Daten' },
@@ -1779,7 +1867,7 @@ const MODS = [
 ];
 const V = {}; // view renderers
 const ACT = {}; // click actions
-const SUB = { daily: 'today', school: 'overview', fitness: 'overview', finance: 'overview', projects: 'hq', habits: 'today', goals: 'goals' };
+const SUB = { daily: 'today', school: 'overview', fitness: 'overview', finance: 'overview', projects: 'hq', habits: 'today', goals: 'goals', people: 'overview' };
 let route = 'dashboard';
 
 function navHTML() {
@@ -2049,7 +2137,7 @@ function installHint() {
 ACT.hideInstall = () => { S.meta.hideInstall = true; save('meta'); render(); };
 
 /* ---------- Benachrichtigungen & Kalender (Einstellungen) ---------- */
-function notifyCfg() { return Object.assign({ on: true, lead: 30, digest: true, hour: 7, evening: true, ehour: 20 }, S.meta.notify || {}); }
+function notifyCfg() { return Object.assign({ on: true, lead: 30, digest: true, hour: 7, evening: true, ehour: 20, bday: true, bed: true }, S.meta.notify || {}); }
 function notifyPanel() {
   if (!SV.on) return panel('Erinnerungen & Kalender', `<p class="sub" style="margin:0">Push-Erinnerungen und das Kalender-Abo gibt es in der eigenen LIFE//OS-App auf deinem Server.</p>`, { span: 's6', acc: 'var(--o)' });
   const N = notifyCfg(), C = SV.cfg || {};
@@ -2058,7 +2146,7 @@ function notifyPanel() {
   const hrs = range(24, h => [h, pad(h) + ':00']);
   return panel('Erinnerungen & Kalender', `
     <div class="fgrid">${tog('on', 'Push-Erinnerungen an')}${num('lead', 'Standard vor Terminen', [[0, 'Zum Start'], [10, '10 Min.'], [15, '15 Min.'], [30, '30 Min.'], [60, '1 Std.'], [120, '2 Std.']])}
-    ${tog('digest', 'Morgen-Briefing')}${num('hour', 'Briefing um', hrs.slice(5, 11))}${tog('evening', 'Vorschau auf morgen')}${num('ehour', 'Vorschau um', hrs.slice(17, 23))}</div>
+    ${tog('digest', 'Morgen-Briefing')}${num('hour', 'Briefing um', hrs.slice(5, 11))}${tog('evening', 'Vorschau auf morgen')}${num('ehour', 'Vorschau um', hrs.slice(17, 23))}${tog('bday', 'Geburtstage (Woche vorher, Vortag, am Tag)')}${tog('bed', 'Schlafenszeit (30 Min. vorher)')}</div>
     <div class="sub" style="margin-top:14px"><b style="color:var(--ink)">Push aufs iPhone:</b> In der App <b>ntfy</b> auf + tippen und dieses Thema abonnieren:</div>
     <div class="cmd"><code>${esc(C.ntfy_topic || 'nicht eingerichtet')}</code>${C.ntfy_topic ? `<button class="btn sm" data-act="liveCopy" data-v="${esc(C.ntfy_topic)}">${ic('copy')}Kopieren</button><button class="btn sm" data-act="pushTest">Test senden</button>` : ''}</div>
     ${C.cal_url ? `<div class="sub" style="margin-top:14px"><b style="color:var(--ink)">Im iPhone-Kalender anzeigen:</b> Termine, Prüfungen, Aufgaben und Meilensteine als Kalender-Abo (mit Erinnerung).</div>
@@ -2237,6 +2325,7 @@ function spotItems(qRaw) {
     S.tasks.filter(x => has(x.title) || has(x.notes)).sort((a, b) => a.done - b.done).slice(0, 6).forEach(x => out.push({ g: 'Aufgaben', t: x.title, m: (x.done ? 'Erledigt' : x.due ? relDay(x.due) : 'Ohne Datum') + ' · ' + (AREAS[x.area]?.[0] || ''), ic: 'check', c: AREAS[x.area]?.[1], run: () => taskForm(x) }));
     S.events.filter(e => e.date >= addD(today(), -7) && (has(e.title) || has(e.loc))).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5).forEach(e => out.push({ g: 'Termine', t: e.title, m: fmtDL(e.date) + (e.time ? ' · ' + e.time : ''), ic: 'cal', c: '#28e0ff', run: () => eventForm(e) }));
     S.notes.filter(n => has(n.title) || has(n.body)).slice(0, 5).forEach(n => out.push({ g: 'Notizen', t: n.title || 'Ohne Titel', m: (n.body || '').slice(0, 70), ic: 'note', c: '#1fd1b2', run: () => noteForm(n) }));
+    S.people.filter(p => has(p.name)).slice(0, 4).forEach(p => out.push({ g: 'Personen', t: p.name, m: relOf(p.rel)[1] + (bdNext(p) ? ' · Geburtstag in ' + bdNext(p).n + ' T.' : ''), ic: 'users', c: p.color, run: () => ACT.openPerson({ id: p.id }) }));
     S.projects.filter(p => has(p.name) || has(p.desc)).slice(0, 4).forEach(p => out.push({ g: 'Projekte', t: p.name, m: PST[p.status][0] + ' · ' + pct(A.projPct(p)) + ' %', ic: 'layers', c: p.color, run: () => ACT.openProject({ id: p.id }) }));
     S.goals.filter(g => has(g.title)).slice(0, 4).forEach(g => out.push({ g: 'Ziele', t: g.title, m: pct(A.goalPct(g)) + ' % erreicht', ic: 'target', c: '#a98bff', run: () => goalForm(g) }));
     S.exams.filter(e => has(e.title)).slice(0, 4).forEach(e => out.push({ g: 'Prüfungen', t: e.title, m: fmtDL(e.date) + ' · ' + relDay(e.date), ic: 'book', c: '#ffb547', run: () => examForm(e) }));
@@ -2291,7 +2380,7 @@ function motionPanel() {
 
 /* ---------- nach jedem Rendern ---------- */
 let moRoute = '', moFreshT = null, moIO = null;
-function motionAfter(fresh) { if (typeof nowAfter === 'function') nowAfter(); if (typeof skyStart === 'function') skyStart(); if (typeof hqStart === 'function') hqStart();
+function motionAfter(fresh) { if (typeof nowAfter === 'function') nowAfter(); if (typeof skyStart === 'function') skyStart(); if (typeof hqStart === 'function') hqStart(); if (typeof bdConfStart === 'function') bdConfStart();
   const v = $('#view'), lvl = motionLevel();
   clearTimeout(moFreshT);
   if (fresh && lvl !== 'off') { v.classList.add('fresh'); moFreshT = setTimeout(() => v.classList.remove('fresh'), 2400); } else v.classList.remove('fresh');
@@ -4633,7 +4722,7 @@ V.dashboard = () => {
     <div class="s6"><div class="sub" style="margin-bottom:6px">Gewohnheits-Quote %</div>${chart((w, h) => lineChart(w, h, { series: [{ v: d14.map(d => { const x = A.habitDay(d); return x == null ? null : Math.round(x * 100); }), c: '#3dffa8', fill: true }], labels: d14.map(d => pd(d).getDate()), min: 0, max: 100 }), 150)}</div></div>
     <div class="kpis" style="margin-top:12px"><div class="kpi"><span>Erledigt diese Woche</span><b>${S.tasks.filter(x => x.done && x.doneAt >= weekStart(t)).length}</b></div><div class="kpi"><span>Offene Aufgaben</span><b>${A.openTasks().length}</b></div><div class="kpi"><span>Lernen · 7 T.</span><b>${sum(range(7, i => A.studyMin(addD(t, -i))))}<em> Min.</em></b></div><div class="kpi"><span>Gewohnh. · 7 T.</span><b>${A.habitPct(7) == null ? '—' : pct(A.habitPct(7)) + ' %'}</b></div></div>`, { span: 's7', acc: 'var(--c)' });
 
-  return `<div class="grid">${installHint()}${quickBar()}${nowCard()}${topStrip()}${nightCard()}${hero}${readyPanel('s12', 2)}${missionPanel()}${recapPanel()}${kinetPanel()}${liveCockpitPanel()}${linksPanel()}${agenda}${tasks}${habits}${insights}${deadlines}${goals}${fit}${fin}${proj}${prod}${schoolMini()}</div>`;
+  return `<div class="grid">${installHint()}${quickBar()}${nowCard()}${bdayCockpit()}${bodyCockpit()}${topStrip()}${nightCard()}${hero}${readyPanel('s12', 2)}${missionPanel()}${recapPanel()}${kinetPanel()}${liveCockpitPanel()}${linksPanel()}${agenda}${tasks}${habits}${insights}${deadlines}${goals}${fit}${fin}${proj}${prod}${schoolMini()}</div>`;
 };
 function schoolMini() {
   const t = today(), ex = S.exams.filter(e => e.date >= t).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
@@ -5445,6 +5534,264 @@ function hqStart() {
   const pick = e => { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = null, bd = 1e9; HQ.hits.forEach(h => { const d = Math.hypot(h.x - x, h.y - y); if (d < h.r && d < bd) { bd = d; best = h; } }); return best; };
   cv.onclick = e => { const h = pick(e); if (!h) return; if (h.idea) { ACT.openProject({ id: h.id }); return; } ACT.hqSel({ id: h.id }); if (innerWidth < 900) { const dk = $('#hqdock'); dk && dk.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
   cv.onpointermove = e => { const h = pick(e); cv.style.cursor = h ? 'pointer' : 'default'; HQ.hover = h ? h.id : null; };
+}
+/* =====================================================================
+   PERSONEN & GEBURTSTAGE
+   - Jahresrad: alle Geburtstage als Lichtpunkte um ein Jahr, Zeiger auf
+     heute, nächste Geburtstage leuchten mit Countdown-Bogen
+   - Heute-Geburtstag: Feier-Karte mit Konfetti + Gratulieren per
+     WhatsApp/SMS
+   - Kontakt-Radar: wen du mal wieder melden wolltest
+   - Geschenkideen, Notizen, Kontakt-Logbuch pro Person
+   ===================================================================== */
+const REL = [['family', 'Familie', '#ffb547'], ['friend', 'Freund:in', '#3dffa8'], ['school', 'Schule', '#5b8cff'], ['team', 'Team / Verein', '#28e0ff'], ['work', 'Projekte / Arbeit', '#a98bff'], ['other', 'Sonstige', '#9aa9b2']];
+const relOf = k => REL.find(r => r[0] === k) || REL[5];
+function bdNext(p, from = today()) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.bday || ''); if (!m) return null;
+  const y0 = +from.slice(0, 4);
+  for (const yy of [y0, y0 + 1]) { let d = `${yy}-${m[2]}-${m[3]}`; if (m[2] === '02' && m[3] === '29' && !(yy % 4 === 0 && (yy % 100 || yy % 400 === 0))) d = `${yy}-03-01`; if (d >= from) return { d, n: diffD(from, d), age: !p.noyear && +m[1] > 1900 ? yy - +m[1] : null }; }
+  return null;
+}
+const initials = n => (n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const avatar = (p, sz = 42) => `<span class="pav" style="--pc:${p.color || relOf(p.rel)[2]};width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .38)}px">${esc(initials(p.name))}</span>`;
+function contactDue(p) { if (!+p.every) return null; const last = p.last || p.created || today(), since = diffD(last, today()); return { since, every: +p.every, over: since - +p.every, p: Math.min(1.5, since / +p.every) }; }
+function waLink(p, txt) { const ph = (p.phone || '').replace(/[^\d+]/g, '').replace(/^00/, '+').replace(/^0(?=\d)/, '+49'); return ph ? `https://wa.me/${ph.replace('+', '')}?text=${encodeURIComponent(txt)}` : `https://wa.me/?text=${encodeURIComponent(txt)}`; }
+
+V.people = () => {
+  if (SUB.prid && byId('people', SUB.prid)) return personDetail(byId('people', SUB.prid));
+  return seg('people', [['overview', 'Übersicht'], ['all', `Alle · ${S.people.length}`]]) + (SUB.people === 'all' ? peopleAll() : peopleOverview());
+};
+function peopleOverview() {
+  const t = today(), withBd = S.people.map(p => ({ p, b: bdNext(p) })).filter(x => x.b).sort((a, b) => a.b.n - b.b.n);
+  const todayB = withBd.filter(x => x.b.n === 0), soon = withBd.filter(x => x.b.n > 0 && x.b.n <= 60).slice(0, 8);
+  const due = S.people.map(p => ({ p, c: contactDue(p) })).filter(x => x.c && x.c.over >= 0).sort((a, b) => b.c.over - a.c.over);
+  if (!S.people.length) return `<div class="grid"><section class="panel s12 pempty"><div class="pempty-in">${ic('users')}<h3>Deine Leute</h3><p class="sub">Trag Familie, Freunde und Team ein – mit Geburtstag bekommst du Erinnerungen (heute, morgen, eine Woche vorher) und sie stehen im Kalender-Abo.</p><button class="btn pri" data-act="newPerson">${ic('plus')}Erste Person</button></div></section></div>`;
+  return `<div class="grid">
+  ${todayB.map(x => bdayParty(x)).join('')}
+  <section class="panel s8 pwheelp"><div class="ph"><h3>Geburtstags-Jahresrad</h3><span class="sub">${withBd.length} Geburtstage</span></div>${bdayWheel(withBd)}</section>
+  <section class="panel s4"><div class="ph"><h3>Nächste Geburtstage</h3><button class="btn sm" data-act="newPerson">${ic('plus')}Person</button></div><div class="list">${soon.map((x, i) => `<div class="row bdrow" data-act="openPerson" data-id="${x.p.id}" style="--i:${i}">${avatar(x.p, 36)}<div class="main"><div class="t">${esc(x.p.name)}</div><div class="m">${fmtDL(x.b.d)}${x.b.age ? ` · wird ${x.b.age}` : ''}${(x.p.gifts || []).filter(g => !g.done).length ? ` · ${ic('gift')}${(x.p.gifts || []).filter(g => !g.done).length}` : ''}</div></div><span class="bdcd ${x.b.n <= 7 ? 'hot' : ''}"><b>${x.b.n}</b><em>${x.b.n === 1 ? 'Tag' : 'Tage'}</em></span></div>`).join('') || '<div class="empty">Keine Geburtstage in den nächsten 60 Tagen.</div>'}</div></section>
+  <section class="panel s12"><div class="ph"><h3>Kontakt-Radar</h3><span class="sub">bei wem du dich laut deinem Rhythmus mal wieder melden wolltest</span></div>${due.length ? `<div class="pradar">${due.map((x, i) => `<div class="prd" style="--i:${i};--pc:${x.p.color || relOf(x.p.rel)[2]}">${avatar(x.p, 40)}<div class="main" data-act="openPerson" data-id="${x.p.id}"><b>${esc(x.p.name)}</b><span>zuletzt vor ${x.c.since} Tagen · Rhythmus ${x.c.every} T.</span><div class="prbar"><i style="width:${Math.min(100, x.c.p / 1.5 * 100)}%"></i><s style="left:${100 / 1.5}%"></s></div></div><div class="btns">${x.p.phone ? `<a class="btn sm" href="${esc(waLink(x.p, 'Hey ' + x.p.name.split(' ')[0] + ', '))}" target="_blank" rel="noopener">${ic('send')}</a>` : ''}<button class="btn sm pri" data-act="pContact" data-id="${x.p.id}">${ic('check')}Kontakt</button></div></div>`).join('')}</div>` : `<div class="empty">Alles im grünen Bereich${S.people.some(p => +p.every) ? '' : ' – leg bei Personen einen Kontakt-Rhythmus fest (z. B. alle 14 Tage), dann erscheint hier, wer dran ist'}.</div>`}</section>
+  </div>`;
+}
+function bdayParty(x) {
+  const p = x.p, fn = p.name.split(' ')[0], txt = `Alles Gute zum Geburtstag, ${fn}! 🎉`, done = (p.log || []).some(l => l.date === today() && l.bd);
+  return `<section class="panel s12 bdparty" style="--pc:${p.color || relOf(p.rel)[2]}"><canvas class="bdconf"></canvas><div class="bdp-in">${avatar(p, 74)}<div><span class="ngtag" style="color:var(--pc)">Heute Geburtstag</span><h2>${esc(p.name)}${x.b.age ? ` <em>wird ${x.b.age}</em>` : ''}</h2>
+    ${(p.gifts || []).filter(g => !g.done).length ? `<p class="sub">Geschenkideen: ${(p.gifts || []).filter(g => !g.done).map(g => esc(g.t)).join(' · ')}</p>` : ''}
+    <div class="btns"><a class="btn pri" href="${esc(waLink(p, txt))}" target="_blank" rel="noopener" data-act="pCongrats" data-id="${p.id}">${ic('send')}Per WhatsApp gratulieren</a>${p.phone ? `<a class="btn" href="sms:${esc(p.phone)}&body=${encodeURIComponent(txt)}" data-act="pCongrats" data-id="${p.id}">${ic('phone')}SMS</a>` : ''}<button class="btn ${done ? 'on' : ''}" data-act="pCongrats" data-id="${p.id}">${ic('check')}${done ? 'Gratuliert' : 'Erledigt'}</button></div></div></div></section>`;
+}
+function bdayWheel(withBd) {
+  const t = today(), y = +t.slice(0, 4), doy = d => diffD(`${d.slice(0, 4)}-01-01`, d) / (((+d.slice(0, 4)) % 4 ? 365 : 366)), ang = f => f * 360 - 90;
+  const R = 150, C = 180, mon = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+  const pt = (f, r) => [C + Math.cos(ang(f) * Math.PI / 180) * r, C + Math.sin(ang(f) * Math.PI / 180) * r];
+  const tf = doy(t), [hx, hy] = pt(tf, R - 6);
+  const next = withBd[0], nf = next ? doy(next.b.d) : null, arc = next && next.b.n > 0 ? (() => { const a0 = tf, a1 = next.b.d.slice(0, 4) > t.slice(0, 4) ? nf + 1 : nf, [x0, y0] = pt(a0, R + 16), [x1, y1] = pt(a1, R + 16); return `<path class="pwarc" d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R + 16} ${R + 16} 0 ${a1 - a0 > .5 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}"/>`; })() : '';
+  const placed = {};
+  const dots = withBd.map((x, i) => { const f = doy(x.b.d), key = x.b.d.slice(5), k = placed[key] = (placed[key] || 0) + 1, [dx, dy] = pt(f, R - 4 - (k - 1) * 13), c = x.p.color || relOf(x.p.rel)[2], hot = x.b.n <= 14;
+        return `<g class="pwdot ${hot ? 'hot' : ''} ${x.b.n === 0 ? 'now' : ''}" data-act="openPerson" data-id="${x.p.id}" style="--i:${i};--c:${c}"><circle cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="${hot ? 6 : 4.5}"/>${hot ? `<circle class="pwring" cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="6"/>` : ''}<title>${esc(x.p.name)} · ${fmtD(x.b.d)}</title></g>`; }).join('');
+  return `<div class="pwheel"><svg viewBox="-40 -20 440 400">
+    <defs><radialGradient id="pwg"><stop offset="0" stop-color="rgba(255,181,71,.16)"/><stop offset="1" stop-color="rgba(255,181,71,0)"/></radialGradient></defs>
+    <circle cx="${C}" cy="${C}" r="${R + 30}" fill="url(#pwg)"/>
+    <g class="pwspin">${range(12, i => { const [a, b] = pt(i / 12, R - 22), [c2, d2] = pt(i / 12, R + 6), [mx, my] = pt((i + .5) / 12, R - 34); return `<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c2.toFixed(1)}" y2="${d2.toFixed(1)}" class="pwtick"/><text x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" text-anchor="middle" class="pwmon ${i === +t.slice(5, 7) - 1 ? 'cur' : ''}">${mon[i]}</text>`; }).join('')}
+    <circle cx="${C}" cy="${C}" r="${R}" class="pwrim"/><circle cx="${C}" cy="${C}" r="${R - 48}" class="pwin"/></g>
+    ${arc}
+    <line x1="${C}" y1="${C}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" class="pwhand" style="--deg:${(tf * 360).toFixed(1)}deg"/><circle cx="${C}" cy="${C}" r="5" class="pwhub"/>
+    ${dots}
+    <text x="${C}" y="${C - 8}" text-anchor="middle" class="pwc1">${next ? (next.b.n === 0 ? 'Heute' : next.b.n) : '–'}</text><text x="${C}" y="${C + 14}" text-anchor="middle" class="pwc2">${next ? (next.b.n === 0 ? esc(next.p.name.split(' ')[0]) : `Tage bis ${esc(next.p.name.split(' ')[0])}`) : 'keine Geburtstage'}</text>
+  </svg></div>`;
+}
+function peopleAll() {
+  const f = SUB.prel || 'all', l = S.people.filter(p => f === 'all' || p.rel === f).sort((a, b) => a.name.localeCompare(b.name));
+  return `<div class="pfilter">${[['all', 'Alle'], ...REL.map(r => [r[0], r[1]])].map(([k, n]) => `<button class="chip ${f === k ? 'on' : ''}" data-act="pRel" data-v="${k}">${n}</button>`).join('')}<span style="flex:1"></span><button class="btn pri sm" data-act="newPerson">${ic('plus')}Person</button></div>
+  <div class="grid">${l.map((p, i) => { const b = bdNext(p), c = contactDue(p); return `<section class="panel s4 pcardp" style="--pc:${p.color || relOf(p.rel)[2]};--i:${i}" data-act="openPerson" data-id="${p.id}"><div class="pcp-h">${avatar(p, 48)}<div><b>${esc(p.name)}</b><span style="color:${relOf(p.rel)[2]}">${relOf(p.rel)[1]}</span></div></div>
+    <div class="pcp-m">${b ? `<span>${ic('gift')}${fmtD(b.d)} · ${b.n === 0 ? '<b style="color:var(--o)">heute</b>' : `in ${b.n} T.`}</span>` : '<span class="muted">kein Geburtstag</span>'}${c ? `<span class="${c.over >= 0 ? 'warn' : ''}">${ic('clock')}vor ${c.since} T. Kontakt</span>` : p.last ? `<span>${ic('clock')}Kontakt ${relDay(p.last)}</span>` : ''}</div></section>`; }).join('') || '<section class="panel s12"><div class="empty">Niemand in dieser Gruppe.</div></section>'}</div>`;
+}
+function personDetail(p) {
+  const b = bdNext(p), c = contactDue(p), r = relOf(p.rel), gifts = p.gifts || [], log = (p.log || []).slice().reverse();
+  return `<div class="btns" style="margin-bottom:14px"><button class="btn sm" data-act="closePerson">${ic('left')}Alle Personen</button><span style="flex:1"></span><button class="btn sm" data-act="editPerson" data-id="${p.id}">${ic('edit')}Bearbeiten</button></div>
+  <div class="grid"><section class="panel s12 phero" style="--pc:${p.color || r[2]}"><div class="phero-in">${avatar(p, 86)}<div style="flex:1;min-width:0"><span class="ngtag" style="color:${r[2]}">${r[1]}</span><h2>${esc(p.name)}</h2>
+    <div class="pmeta">${b ? `<span>${ic('gift')}${fmtD(b.d)}${b.age ? ` · wird ${b.age}` : ''} · ${b.n === 0 ? 'heute!' : `in ${b.n} Tagen`}</span>` : ''}${p.phone ? `<span>${ic('phone')}${esc(p.phone)}</span>` : ''}${c ? `<span class="${c.over >= 0 ? 'warn' : ''}">${ic('clock')}Kontakt vor ${c.since} T. · Rhythmus ${c.every} T.</span>` : ''}</div>
+    <div class="btns" style="justify-content:flex-start;margin-top:12px">${p.phone ? `<a class="btn sm" href="${esc(waLink(p, ''))}" target="_blank" rel="noopener">${ic('send')}WhatsApp</a><a class="btn sm" href="tel:${esc(p.phone)}">${ic('phone')}Anrufen</a>` : ''}<button class="btn sm pri" data-act="pContact" data-id="${p.id}">${ic('check')}Kontakt gehabt</button></div></div></div></section>
+  ${panel('Geschenkideen', `<div class="list">${gifts.map(g => `<div class="row">${ckBtn(g.done, 'pGift', p.id, `data-g="${g.id}"`)}<div class="main"><div class="t" style="${g.done ? 'color:var(--mute);text-decoration:line-through' : ''}">${esc(g.t)}</div></div><button class="ibtn" data-act="pGiftDel" data-id="${p.id}" data-g="${g.id}" aria-label="Löschen">${ic('x')}</button></div>`).join('') || '<div class="empty">Noch keine Idee – schreib sie auf, sobald sie dir einfällt.</div>'}</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><input id="pgin" placeholder="Neue Idee (Enter)" data-enter="pGiftAdd" data-id="${p.id}"><button class="ibtn pri" data-act="pGiftAdd" data-id="${p.id}" aria-label="Hinzufügen">${ic('plus')}</button></div>`, { span: 's6', acc: 'var(--o)' })}
+  ${panel('Kontakt-Logbuch', `<div class="hqlog">${log.slice(0, 8).map(l => `<div><em>${relDay(l.date)}</em><span>${l.bd ? '🎂 Gratuliert' : esc(l.t || 'Kontakt')}</span></div>`).join('') || '<div class="muted" style="font-size:13px">Noch keine Einträge.</div>'}</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><input id="plin" placeholder="z. B. Telefoniert, Kino … (Enter)" data-enter="pLog" data-id="${p.id}"><button class="ibtn pri" data-act="pLog" data-id="${p.id}" aria-label="Eintragen">${ic('plus')}</button></div>`, { span: 's6', acc: p.color || r[2] })}
+  ${p.notes ? panel('Notizen', `<p style="margin:0;white-space:pre-wrap;line-height:1.55">${esc(p.notes)}</p>`, { span: 's12' }) : ''}</div>`;
+}
+function personForm(p = {}) {
+  const pal = ['#3dffa8', '#28e0ff', '#a98bff', '#ffb547', '#ff5a76', '#5b8cff', '#1fd1b2'];
+  form({ title: p.id ? 'Person bearbeiten' : 'Neue Person', data: Object.assign({ rel: 'friend', color: pal[S.people.length % pal.length], every: '' }, p),
+    fields: [{ k: 'name', l: 'Name', req: 1, w: 1 }, { k: 'rel', l: 'Beziehung', t: 'select', o: REL.map(r => [r[0], r[1]]) }, { k: 'bday', l: 'Geburtstag', t: 'date' }, { k: 'noyear', l: 'Geburtsjahr unbekannt', t: 'check' }, { k: 'phone', l: 'Handynummer (für WhatsApp)', ph: '+49 …' }, { k: 'every', l: 'Melden alle …', t: 'select', o: [['', '— kein Rhythmus —'], ['7', '7 Tage'], ['14', '14 Tage'], ['30', '30 Tage'], ['60', '2 Monate'], ['90', '3 Monate']] }, { k: 'color', l: 'Farbe', t: 'color' }, { k: 'notes', l: 'Notizen', t: 'textarea', w: 1, rows: 3 }],
+    onSave: v => { const o = upsert('people', Object.assign(p.id ? { id: p.id } : { created: today(), gifts: [], log: [] }, v)); if (!p.id) SUB.prid = o.id; },
+    onDelete: p.id ? () => { SUB.prid = null; remove('people', p.id, 'Person'); } : null });
+}
+Object.assign(ACT, {
+  newPerson: () => personForm(), editPerson: d => personForm(byId('people', d.id)),
+  openPerson: d => { SUB.prid = d.id; if (route !== 'people') ACT.go({ v: 'people' }); else render(); scrollTo(0, 0); },
+  closePerson: () => { SUB.prid = null; render(); },
+  pRel: d => { SUB.prel = d.v; render(); },
+  pContact: (d, el) => { const p = byId('people', d.id); p.last = today(); p.log = p.log || []; p.log.push({ id: uid(), date: today(), t: 'Kontakt' }); save('people'); if (el) { const r = el.getBoundingClientRect(); document.dispatchEvent(new CustomEvent('lifeos:poi', { detail: { x: r.left + r.width / 2, y: r.top } })); } toast(`Kontakt mit ${p.name.split(' ')[0]} vermerkt`); render(); },
+  pCongrats: (d, el, e) => { const p = byId('people', d.id); p.log = p.log || []; if (!p.log.some(l => l.date === today() && l.bd)) { p.log.push({ id: uid(), date: today(), bd: true }); p.last = today(); save('people'); } if (el.tagName !== 'A') { toast('Als gratuliert markiert'); render(); } else setTimeout(render, 600); },
+  pGift: d => { const p = byId('people', d.id), g = p.gifts.find(x => x.id === d.g); g.done = !g.done; save('people'); render(); },
+  pGiftDel: d => { const p = byId('people', d.id); p.gifts = p.gifts.filter(x => x.id !== d.g); save('people'); render(); },
+  pGiftAdd: d => { const inp = $('#pgin'), v = inp.value.trim(); if (!v) { inp.focus(); return; } const p = byId('people', d.id); p.gifts = p.gifts || []; p.gifts.push({ id: uid(), t: v, done: false }); save('people'); render(); $('#pgin') && $('#pgin').focus(); },
+  pLog: d => { const inp = $('#plin'), v = inp.value.trim(); if (!v) { inp.focus(); return; } const p = byId('people', d.id); p.log = p.log || []; p.log.push({ id: uid(), date: today(), t: v }); p.last = today(); save('people'); render(); },
+});
+/* Konfetti für die Geburtstagskarte */
+function bdConfStart() {
+  $$('.bdconf').forEach(cv => { if (cv._on) return; cv._on = 1; const g = cv.getContext('2d'), DPR = Math.min(2, devicePixelRatio || 1); let W, H;
+    const fit = () => { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); }; fit();
+    const col = ['#3dffa8', '#28e0ff', '#ffb547', '#ff5a76', '#a98bff', '#fff'], P = range(motionLevel() === 'full' ? 90 : 30, () => ({ x: Math.random() * W, y: -Math.random() * H, vx: (Math.random() - .5) * .6, vy: .6 + Math.random() * 1.4, r: Math.random() * 6.3, vr: (Math.random() - .5) * .2, w: 4 + Math.random() * 5, h: 2 + Math.random() * 3, c: col[Math.floor(Math.random() * col.length)] }));
+    const balloons = range(3, i => ({ x: W * (.62 + i * .13), y: H + 40 + i * 60, c: col[i + 1], s: .4 + Math.random() * .3, p: Math.random() * 6 }));
+    const fr = () => { if (!cv.isConnected) return; requestAnimationFrame(fr); if (document.hidden || motionLevel() === 'off') return; g.clearRect(0, 0, W, H);
+      for (const b of balloons) { b.y -= b.s; if (b.y < -60) b.y = H + 60; const x = b.x + Math.sin(b.y / 40 + b.p) * 10; g.strokeStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.moveTo(x, b.y + 22); g.quadraticCurveTo(x + 6, b.y + 40, x, b.y + 60); g.stroke(); const gr = g.createRadialGradient(x - 6, b.y - 8, 2, x, b.y, 22); gr.addColorStop(0, '#fff'); gr.addColorStop(.3, b.c); gr.addColorStop(1, b.c + '88'); g.fillStyle = gr; g.beginPath(); g.ellipse(x, b.y, 17, 21, 0, 0, 6.3); g.fill(); }
+      for (const q of P) { q.x += q.vx + Math.sin(q.y / 30) * .3; q.y += q.vy; q.r += q.vr; if (q.y > H + 10) { q.y = -10; q.x = Math.random() * W; } g.save(); g.translate(q.x, q.y); g.rotate(q.r); g.fillStyle = q.c; g.globalAlpha = .85; g.fillRect(-q.w / 2, -q.h / 2, q.w, q.h * Math.abs(Math.cos(q.r * 2))); g.restore(); } };
+    requestAnimationFrame(fr); });
+}
+function bdayCockpit() {
+  const up = S.people.map(p => ({ p, b: bdNext(p) })).filter(x => x.b && x.b.n <= 7).sort((a, b) => a.b.n - b.b.n);
+  if (!up.length) return '';
+  const t0 = up.filter(x => x.b.n === 0);
+  if (t0.length) return t0.map(bdayParty).join('');
+  return `<section class="panel s12 bdmini"><div class="bdm-in">${ic('gift')}<div class="bdm-l">${up.map(x => `<button class="chip" data-act="openPerson" data-id="${x.p.id}">${esc(x.p.name.split(' ')[0])} · ${x.b.n === 1 ? 'morgen' : `in ${x.b.n} T.`}${x.b.age ? ` (${x.b.age})` : ''}</button>`).join('')}</div></div></section>`;
+}
+/* =====================================================================
+   SCHLAF & ENERGIE
+   - Heute-Nacht-Plan: Weckzeit aus der 1. Stunde von morgen, Bettzeit
+     aus deinem Schlafziel (Push 30 Min. vorher vom Server)
+   - Schlaf-Zifferblatt: Mond (Bett) und Sonne (Aufstehen) ziehen,
+     leuchtender Bogen, Dauer in der Mitte
+   - Energie-Check: 5 Batteriestufen, ein Tipp
+   - Auswertung: Schlaf-Zeitstrahl 14 Nächte, Schlafschuld,
+     Regelmäßigkeit, Energiekurve über den Tag + beste Lernzeit,
+     Zusammenhang Schlafdauer ↔ Energie
+   ===================================================================== */
+const SLP = { bed: null, wake: null, q: 0, drag: null };
+const EN = [['#ff5a76', 'Leer'], ['#ffb547', 'Müde'], ['#c9d6dd', 'Okay'], ['#28e0ff', 'Gut'], ['#3dffa8', 'Voll da']];
+const slDur = (b, w) => { let d = hm2m(w) - hm2m(b); if (d <= 0) d += 1440; return d; };
+const fmtH = m => `${Math.floor(m / 60)} h${m % 60 ? ' ' + pad(m % 60) : ''}`;
+function sleepCfg() { return { goal: +(S.meta.sleepGoal || 8), prep: +(S.meta.morningMin || 60), free: S.meta.wakeFree || '09:00' }; }
+function nightPlan(day = addD(today(), 1)) {
+  const c = sleepCfg(), ls = lessonsOn(day), first = ls[0];
+  const wake = first ? m2hm((hm2m(first.start) - c.prep + 1440) % 1440) : c.free;
+  const bed = m2hm((hm2m(wake) - c.goal * 60 + 1440 * 2) % 1440);
+  return { day, wake, bed, why: first ? `1. Stunde ${first.start} (${subj(first.sid).name})` : holidayOn(day) ? 'Ferien' : 'kein Unterricht', school: !!first };
+}
+function sleepStats(n = 14) {
+  const t = today(), c = sleepCfg(), days = range(n, i => addD(t, i - n + 1)), by = {};
+  S.sleep.forEach(s => by[s.date] = s);
+  const rows = days.map(d => { const s = by[d]; return s ? Object.assign({ d, dur: slDur(s.bed, s.wake) }, s) : { d }; });
+  const have = rows.filter(r => r.dur), l7 = have.filter(r => r.d > addD(t, -7));
+  const avg = l7.length ? sum(l7.map(r => r.dur)) / l7.length : null, debt = l7.length ? sum(l7.map(r => c.goal * 60 - r.dur)) : null;
+  const bm = have.map(r => { let m = hm2m(r.bed); if (m < 12 * 60) m += 1440; return m; }), mean = bm.length ? sum(bm) / bm.length : 0;
+  const sd = bm.length > 2 ? Math.sqrt(sum(bm.map(x => (x - mean) ** 2)) / bm.length) : null;
+  const reg = sd == null ? null : Math.max(0, Math.round(100 - sd * 1.1));
+  const q = have.filter(r => r.q), aq = q.length ? sum(q.map(r => +r.q)) / q.length : null;
+  return { rows, have, avg, debt, sd, reg, aq, meanBed: bm.length ? m2hm(Math.round(mean) % 1440) : null };
+}
+function energyCurve() {
+  const pts = S.energy.filter(e => e.time), byH = range(18, () => []);
+  pts.forEach(e => { const h = +e.time.slice(0, 2) - 6; if (h >= 0 && h < 18) byH[h].push(+e.v); });
+  const avg = byH.map(a => a.length ? sum(a) / a.length : null);
+  let best = null; if (pts.length >= 15) for (let h = 0; h < 16; h++) { const v = [...byH[h], ...byH[h + 1]]; if (v.length < 3) continue; const s = sum(v) / v.length; if (!best || s > best.s + .001) best = { h: h + 6, s }; }
+  return { n: pts.length, avg, best };
+}
+function sleepEnergyCorr() {
+  const pairs = S.sleep.map(s => { const es = S.energy.filter(e => e.date === s.date); return es.length ? [slDur(s.bed, s.wake) / 60, sum(es.map(e => +e.v)) / es.length] : null; }).filter(Boolean);
+  if (pairs.length < 5) return { pairs, r: null };
+  const mx = sum(pairs.map(p => p[0])) / pairs.length, my = sum(pairs.map(p => p[1])) / pairs.length;
+  const cov = sum(pairs.map(p => (p[0] - mx) * (p[1] - my))), vx = sum(pairs.map(p => (p[0] - mx) ** 2)), vy = sum(pairs.map(p => (p[1] - my) ** 2));
+  return { pairs, r: vx && vy ? cov / Math.sqrt(vx * vy) : null };
+}
+V.sleep = () => {
+  const t = today(), np = nightPlan(), c = sleepCfg(), st = sleepStats(), ec = energyCurve(), co = sleepEnergyCorr(), last = S.sleep.find(s => s.date === t);
+  if (SLP.bed == null) { const ref = last || S.sleep.slice().sort((a, b) => b.date.localeCompare(a.date))[0]; SLP.bed = ref ? ref.bed : np.bed; SLP.wake = ref ? ref.wake : np.wake; SLP.q = last ? +last.q || 0 : 0; }
+  const now = hm2m(nowHM()), toBed = (hm2m(np.bed) - now + 1440) % 1440, bM = hm2m(np.bed), wM = hm2m(np.wake), inSleep = bM < wM ? now >= bM && now < wM : now >= bM || now < wM;
+  const todayE = S.energy.filter(e => e.date === t).sort((a, b) => a.time.localeCompare(b.time));
+  return `<div class="grid">
+  <section class="panel s12 slnight"><div class="sln-sky">${range(24, i => `<i style="--x:${(i * 41) % 100}%;--y:${(i * 29) % 100}%;--d:${(i % 6) * .5}s"></i>`).join('')}</div><div class="sln-in">
+    <div class="sln-moon"></div><div class="sln-t"><span class="ngtag">Heute Nacht</span><h2>Ins Bett um <b>${np.bed}</b></h2><p>Wecker <b>${np.wake}</b> · ${esc(np.why)} · Ziel ${c.goal} h${np.school ? ` · ${c.prep} Min. für den Morgen` : ''}</p>
+    <div class="sln-cd ${inSleep ? 'late' : ''}"><i style="--p:${inSleep ? 100 : Math.max(0, Math.min(100, 100 - toBed / (16 * 60) * 100)).toFixed(1)}%"></i><span>${inSleep ? 'Schlafenszeit – ab ins Bett' : `noch ${fmtH(toBed)} bis Schlafenszeit`}</span></div></div>
+    <button class="btn sm sln-cfg" data-act="sleepCfg">${ic('cog')}</button></div></section>
+  <section class="panel s6 sldialp"><div class="ph"><h3>${last ? 'Letzte Nacht' : 'Wie hast du geschlafen?'}</h3><span class="sub">Mond = ins Bett · Sonne = aufgestanden</span></div>
+    ${sleepDial()}
+    <div class="slq">${range(5, i => `<button data-act="slQ" data-v="${i + 1}" class="${SLP.q === i + 1 ? 'on' : ''}" style="--i:${i}" aria-label="Qualität ${i + 1}">${ic('moon')}</button>`).join('')}<span>${SLP.q ? ['Unruhig', 'Mäßig', 'Okay', 'Gut', 'Tief & fest'][SLP.q - 1] : 'Qualität'}</span></div>
+    <button class="btn pri slsave" data-act="slSave">${ic('check')}${last ? 'Aktualisieren' : 'Nacht speichern'}</button></section>
+  <section class="panel s6 enp"><div class="ph"><h3>Energie-Check</h3><span class="sub">${todayE.length ? `${todayE.length}× heute` : 'Wie fühlst du dich gerade?'}</span></div>
+    <div class="enbat">${EN.map(([col, l], i) => `<button data-act="enLog" data-v="${i + 1}" style="--c:${col};--i:${i}"><span class="enb"><i style="--lv:${(i + 1) * 20}%"></i></span><em>${l}</em></button>`).join('')}</div>
+    <div class="entl"><div class="entl-axis">${[6, 9, 12, 15, 18, 21].map(h => `<span style="left:${((h - 6) / 17 * 100).toFixed(1)}%">${h}</span>`).join('')}</div>${todayE.map(e => { const h = hm2m(e.time) / 60; return `<i style="left:${Math.max(0, Math.min(100, (h - 6) / 17 * 100)).toFixed(1)}%;--c:${EN[e.v - 1][0]};bottom:${(e.v - 1) * 18 + 6}px" title="${e.time} · ${EN[e.v - 1][1]}"></i>`; }).join('')}</div>
+    ${ec.best ? `<div class="enbest">${ic('bolt')}<div><b>Deine Hochphase: ${ec.best.h}–${ec.best.h + 2} Uhr</b><span>Plane schwere Fächer und Klausur-Lernen in dieses Fenster.</span></div></div>` : `<div class="sub" style="margin-top:12px">${ec.n < 15 ? `Noch ${15 - ec.n} Checks bis zur Auswertung deiner Hochphase (verteilt über den Tag).` : 'Für die Hochphase fehlen noch Checks zu ähnlichen Uhrzeiten – mach sie mal öfter vormittags, mittags und abends.'}</div>`}</section>
+  <section class="panel s12"><div class="ph"><h3>Die letzten 14 Nächte</h3><span class="sub">Balken = Bett bis Aufstehen · grün ab ${c.goal} h</span></div>
+    <div class="slkpi plkpi"><div><b>${st.avg ? fmtH(Math.round(st.avg)) : '–'}</b><span>Ø Schlaf (7 T.)</span></div><div class="${st.debt > 120 ? 'warn' : ''}"><b>${st.debt == null ? '–' : (st.debt > 0 ? fmtH(Math.round(st.debt)) : '0 h')}</b><span>Schlafschuld (7 T.)</span></div><div><b>${st.reg == null ? '–' : st.reg}</b><span>Regelmäßigkeit${st.sd != null ? ` · ±${Math.round(st.sd)} Min.` : ''}</span></div><div><b>${st.meanBed || '–'}</b><span>Ø ins Bett</span></div></div>
+    ${sleepTimeline(st)}</section>
+  <section class="panel s6"><div class="ph"><h3>Energiekurve</h3><span class="sub">Durchschnitt pro Uhrzeit aus ${ec.n} Checks</span></div>${energyChart(ec)}</section>
+  <section class="panel s6"><div class="ph"><h3>Schlaf ↔ Energie</h3><span class="sub">Schlafdauer vs. Ø Energie am selben Tag</span></div>${corrChart(co)}</section>
+  </div>`;
+};
+function sleepDial() {
+  const C = 130, R = 96, a = m => (m / 1440) * 360 - 90, P = (m, r = R) => [C + Math.cos(a(m) * Math.PI / 180) * r, C + Math.sin(a(m) * Math.PI / 180) * r];
+  const b = hm2m(SLP.bed), w = hm2m(SLP.wake), dur = slDur(SLP.bed, SLP.wake), [bx, by] = P(b), [wx, wy] = P(w), large = dur > 720 ? 1 : 0, goal = sleepCfg().goal * 60;
+  const col = dur >= goal ? '#3dffa8' : dur >= goal - 60 ? '#ffb547' : '#ff5a76';
+  return `<div class="sldial"><svg viewBox="0 0 260 260" id="sldial">
+    <defs><linearGradient id="slg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f7dff"/><stop offset="1" stop-color="${col}"/></linearGradient></defs>
+    <circle cx="${C}" cy="${C}" r="${R}" class="sld-track"/>
+    ${range(24, h => { const [x1, y1] = P(h * 60, R - 22), [x2, y2] = P(h * 60, R - (h % 6 ? 26 : 32)), [tx, ty] = P(h * 60, R - 44); return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="sld-tick"/>${h % 6 === 0 ? `<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" text-anchor="middle" class="sld-h">${h}</text>` : ''}`; }).join('')}
+    <path class="sld-arc" stroke="url(#slg)" d="M${bx.toFixed(1)} ${by.toFixed(1)} A${R} ${R} 0 ${large} 1 ${wx.toFixed(1)} ${wy.toFixed(1)}"/>
+    <g class="sld-k" data-k="bed" transform="translate(${bx.toFixed(1)} ${by.toFixed(1)})"><circle r="17"/><path d="M4 3.5A7 7 0 1 1-3-4a5.5 5.5 0 0 0 7 7.5z" class="sld-moon"/></g>
+    <g class="sld-k sun" data-k="wake" transform="translate(${wx.toFixed(1)} ${wy.toFixed(1)})"><circle r="17"/><circle r="5" class="sld-sun"/>${range(8, i => { const an = i * Math.PI / 4; return `<line x1="${(Math.cos(an) * 8).toFixed(1)}" y1="${(Math.sin(an) * 8).toFixed(1)}" x2="${(Math.cos(an) * 11).toFixed(1)}" y2="${(Math.sin(an) * 11).toFixed(1)}" class="sld-ray"/>`; }).join('')}</g>
+    <text x="${C}" y="${C - 4}" text-anchor="middle" class="sld-dur" style="fill:${col}">${fmtH(dur)}</text><text x="${C}" y="${C + 18}" text-anchor="middle" class="sld-sub">${SLP.bed} – ${SLP.wake}</text>
+  </svg></div>`;
+}
+function sleepTimeline(st) {
+  const H0 = 20 * 60, span = 16 * 60, goal = sleepCfg().goal * 60, pos = m => { let x = m; if (x < 12 * 60) x += 1440; return (x - H0) / span * 100; };
+  return `<div class="sltl"><div class="sltl-ax">${[20, 22, 0, 2, 4, 6, 8, 10, 12].map((h, i) => `<span style="left:${(i * 2 / 16 * 100).toFixed(2)}%">${pad(h)}</span>`).join('')}</div>
+  ${st.rows.map((r, i) => `<div class="sltl-r" style="--i:${i}"><em>${DOW[dowN(r.d)]} ${pd(r.d).getDate()}.</em><div class="sltl-b">${r.dur ? `<i style="left:${Math.max(0, pos(hm2m(r.bed))).toFixed(1)}%;width:${(r.dur / span * 100).toFixed(1)}%;--c:${r.dur >= goal ? '#3dffa8' : r.dur >= goal - 60 ? '#ffb547' : '#ff5a76'}" data-act="slEdit" data-id="${r.id}"><b>${fmtH(r.dur)}</b></i>` : '<s></s>'}</div></div>`).join('')}</div>`;
+}
+function energyChart(ec) {
+  if (ec.n < 3) return '<div class="empty">Mach ein paar Energie-Checks über den Tag verteilt – dann entsteht hier deine Kurve.</div>';
+  const W = 340, H = 150, pts = ec.avg.map((v, i) => v == null ? null : [10 + i / 17 * (W - 20), H - 18 - (v - 1) / 4 * (H - 36)]);
+  const seq = pts.filter(Boolean), path = seq.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const area = seq.length > 1 ? `${path} L${seq[seq.length - 1][0].toFixed(1)} ${H - 18} L${seq[0][0].toFixed(1)} ${H - 18} Z` : '';
+  const bx = ec.best ? 10 + (ec.best.h - 6) / 17 * (W - 20) : null;
+  return `<svg class="enchart" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="eng" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(61,255,168,.45)"/><stop offset="1" stop-color="rgba(61,255,168,0)"/></linearGradient></defs>
+    ${bx != null ? `<rect x="${bx.toFixed(1)}" y="6" width="${(2 / 17 * (W - 20)).toFixed(1)}" height="${H - 24}" class="enhi"/><text x="${(bx + 4).toFixed(1)}" y="18" class="enhil">Hochphase</text>` : ''}
+    ${[1, 3, 5].map(v => `<line x1="10" x2="${W - 10}" y1="${H - 18 - (v - 1) / 4 * (H - 36)}" y2="${H - 18 - (v - 1) / 4 * (H - 36)}" class="engr"/>`).join('')}
+    <path d="${area}" fill="url(#eng)" class="enarea"/><path d="${path}" class="enline"/>${seq.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" class="endot"/>`).join('')}
+    ${[6, 9, 12, 15, 18, 21].map(h => `<text x="${(10 + (h - 6) / 17 * (W - 20)).toFixed(1)}" y="${H - 3}" text-anchor="middle" class="enax">${h}</text>`).join('')}</svg>`;
+}
+function corrChart(co) {
+  if (co.pairs.length < 3) return `<div class="empty">Braucht ein paar Tage mit Schlaf-Eintrag und Energie-Checks (${co.pairs.length}/5).</div>`;
+  const W = 340, H = 150, xs = co.pairs.map(p => p[0]), x0 = Math.min(5, ...xs), x1 = Math.max(10, ...xs), X = v => 24 + (v - x0) / (x1 - x0) * (W - 34), Y = v => H - 20 - (v - 1) / 4 * (H - 34);
+  const verdict = co.r == null ? 'Noch zu wenig Daten für eine Aussage (ab 5 Tagen).' : co.r > .3 ? `Deutlicher Zusammenhang (r = ${co.r.toFixed(2)}): mehr Schlaf, mehr Energie.` : co.r < -.3 ? `Gegenläufig (r = ${co.r.toFixed(2)}) – eher ungewöhnlich, mehr Daten sammeln.` : `Kaum Zusammenhang bisher (r = ${co.r.toFixed(2)}).`;
+  return `<svg class="enchart" viewBox="0 0 ${W} ${H}">${[6, 7, 8, 9].filter(h => h >= x0 && h <= x1).map(h => `<line x1="${X(h).toFixed(1)}" x2="${X(h).toFixed(1)}" y1="8" y2="${H - 20}" class="engr"/><text x="${X(h).toFixed(1)}" y="${H - 5}" text-anchor="middle" class="enax">${h} h</text>`).join('')}
+    ${co.pairs.map((p, i) => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="5" class="cordot" style="--i:${i};--c:${EN[Math.round(p[1]) - 1][0]}"/>`).join('')}</svg><p class="sub" style="margin:6px 0 0">${verdict}</p>`;
+}
+/* Ziehen der Zifferblatt-Griffe */
+document.addEventListener('pointerdown', e => { const k = e.target.closest && e.target.closest('#sldial .sld-k'); if (!k) return; e.preventDefault(); SLP.drag = k.dataset.k; k.closest('svg').classList.add('dragging'); });
+document.addEventListener('pointermove', e => {
+  if (!SLP.drag) return; const svg = $('#sldial'); if (!svg) { SLP.drag = null; return; } e.preventDefault();
+  const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 260 - 130, y = (e.clientY - r.top) / r.height * 260 - 130;
+  let an = Math.atan2(y, x) * 180 / Math.PI + 90; if (an < 0) an += 360; const m = Math.round(an / 360 * 1440 / 5) * 5 % 1440, v = m2hm(m);
+  if (SLP[SLP.drag] !== v) { SLP[SLP.drag] = v; const wrap = svg.parentElement; wrap.innerHTML = sleepDial(); $('#sldial').classList.add('dragging'); navigator.vibrate && m % 60 === 0 && navigator.vibrate(4); }
+}, { passive: false });
+document.addEventListener('pointerup', () => { if (SLP.drag) { SLP.drag = null; const s = $('#sldial'); s && s.classList.remove('dragging'); } });
+document.addEventListener('touchmove', e => { if (SLP.drag) e.preventDefault(); }, { passive: false });
+function sleepToHabit(date, dur) { const h = S.habits.find(x => x.kind === 'num' && /sleep|schlaf/i.test(x.name)); if (!h) return; S.hlog[date] = S.hlog[date] || {}; S.hlog[date][h.id] = Math.round(dur / 6) / 10; save('hlog'); }
+Object.assign(ACT, {
+  slQ: d => { SLP.q = +d.v; $$('.slq button').forEach(b => b.classList.toggle('on', +b.dataset.v === SLP.q)); const s = $('.slq span'); if (s) s.textContent = ['Unruhig', 'Mäßig', 'Okay', 'Gut', 'Tief & fest'][SLP.q - 1]; },
+  slSave: (d, el) => { const t = today(), ex = S.sleep.find(s => s.date === t), dur = slDur(SLP.bed, SLP.wake); upsert('sleep', Object.assign(ex ? { id: ex.id } : {}, { date: t, bed: SLP.bed, wake: SLP.wake, q: SLP.q || null, _at: Date.now() })); sleepToHabit(t, dur);
+    const r = el && el.getBoundingClientRect(); r && document.dispatchEvent(new CustomEvent('lifeos:poi', { detail: { x: r.left + r.width / 2, y: r.top } })); toast(`${fmtH(dur)} Schlaf gespeichert`); },
+  slEdit: d => { const s = byId('sleep', d.id); if (!s) return; form({ title: 'Nacht bearbeiten', data: s, fields: [{ k: 'date', l: 'Aufgewacht am', t: 'date', req: 1 }, { k: 'bed', l: 'Ins Bett', t: 'time', req: 1 }, { k: 'wake', l: 'Aufgestanden', t: 'time', req: 1 }, { k: 'q', l: 'Qualität (1–5)', t: 'number', min: 1, max: 5 }], onSave: v => { upsert('sleep', Object.assign({ id: s.id }, v)); sleepToHabit(v.date, slDur(v.bed, v.wake)); }, onDelete: () => remove('sleep', s.id, 'Nacht') }); },
+  enLog: (d, el) => { const v = +d.v; S.energy.push({ id: uid(), date: today(), time: nowHM(), v, _at: Date.now() }); if (S.energy.length > 3000) S.energy = S.energy.slice(-3000); save('energy');
+    if (el) { const b = el.querySelector('.enb'); b && b.classList.add('zap'); const r = el.getBoundingClientRect(); document.dispatchEvent(new CustomEvent('lifeos:poi', { detail: { x: r.left + r.width / 2, y: r.top + 10 } })); }
+    toast(`Energie: ${EN[v - 1][1]}`); setTimeout(render, 650); },
+  sleepCfg: () => { const c = sleepCfg(); form({ title: 'Schlaf-Einstellungen', data: { goal: c.goal, prep: c.prep, free: c.free }, fields: [{ k: 'goal', l: 'Schlafziel (Stunden)', t: 'number', min: 5, max: 11, step: '0.5' }, { k: 'prep', l: 'Zeit morgens bis zur 1. Stunde (Min.)', t: 'number', min: 15, max: 180 }, { k: 'free', l: 'Aufstehen an freien Tagen', t: 'time' }], note: 'Die Weckzeit = 1. Stunde minus Morgenzeit. Die Bettzeit = Weckzeit minus Schlafziel. 30 Minuten vorher kommt ein Push (abschaltbar unter System → Erinnerungen).', onSave: v => { S.meta.sleepGoal = +v.goal || 8; S.meta.morningMin = +v.prep || 60; S.meta.wakeFree = v.free || '09:00'; save('meta'); render(); } }); },
+});
+/* Cockpit: kurzer Körper-Check */
+function bodyCockpit() {
+  const t = today(), h = +nowHM().slice(0, 2), slept = S.sleep.some(s => s.date === t), lastE = S.energy.filter(e => e.date === t).sort((a, b) => b.time.localeCompare(a.time))[0];
+  const needE = h >= 8 && h < 22 && (!lastE || hm2m(nowHM()) - hm2m(lastE.time) >= 180);
+  if (!(h >= 5 && h < 13 && !slept) && !needE) return '';
+  return `<section class="panel s12 bodyc"><div class="bodyc-in">${!slept && h < 13 ? `<button class="bodyc-sl" data-act="go" data-v="sleep">${ic('moon')}<span><b>Wie hast du geschlafen?</b><em>Nacht eintragen</em></span></button>` : ''}${needE ? `<div class="bodyc-en"><span>Energie gerade?</span><div>${EN.map(([col, l], i) => `<button data-act="enLog" data-v="${i + 1}" style="--c:${col}" title="${l}"><span class="enb"><i style="--lv:${(i + 1) * 20}%"></i></span></button>`).join('')}</div></div>` : ''}</div></section>`;
 }
 /* =====================================================================
    HABITS & PERSONAL DEVELOPMENT
