@@ -130,7 +130,10 @@ def test_execution_short_stop_loss_same_bar_conservative(env):
         assert pos.exit_reason == "Stop-Loss erreicht"
         assert pos.exit_price > 102.0  # stop + adverse slippage on the buy-back
         assert pos.pnl_eur < 0
-        expected = pos.qty * (pos.entry_price * 0.9 - pos.exit_price * 0.9) - pos.entry_fee_eur - pos.exit_fee_eur
+        carry = pos.exit_rationale["carry_eur"]
+        assert carry > 0  # shorts pay funding for the 130 s they were open
+        expected = (pos.qty * (pos.entry_price * 0.9 - pos.exit_price * 0.9) - pos.entry_fee_eur - pos.exit_fee_eur
+                    - carry)
         assert abs(pos.pnl_eur - expected) < 1e-9
 
 
@@ -345,3 +348,28 @@ def test_fixed_fees_veto_small_positions(env, monkeypatch):
         g = s.get(Signal, small)
         assert "ev_account" in [c["key"] for c in g.risk_notes["checks"] if not c["ok"]]
         assert s.get(Signal, big).risk_notes["sizing"]["ev_r_account"] > 0.05
+
+
+def test_short_carry_accrues_and_is_charged(env):
+    """A short held 24 h pays 3 x 0.02 % funding on its entry value; equity shows it while still open."""
+    ref, md, p = env
+    ex, pid = open_position(md, side="short", entry=100.0, sl=102.0, tp=96.0)
+    with session_scope() as s:
+        pos = s.get(Position, pid)
+        notional = pos.qty * pos.entry_price * pos.fx_entry
+        eq0 = account_snapshot(s, get_account(s, "PAPER"))["equity"]
+    ref[0] = T0 + 24 * 3600
+    with session_scope() as s:
+        snap = account_snapshot(s, get_account(s, "PAPER"))
+        assert abs(snap["carry_open"] - notional * 0.0006) < 1e-6
+        assert abs((eq0 - snap["equity"]) - notional * 0.0006) < 1e-6  # price unchanged -> only funding
+    p.add_bar("AAAUSDT", T0 + 24 * 3600, 100.0, 100.5, 95.0, 96.0)
+    p.set_price("AAAUSDT", 96.0)
+    ref[0] = T0 + 24 * 3600 + 70
+    ex.monitor("PAPER")
+    with session_scope() as s:
+        pos = s.get(Position, pid)
+        assert pos.status == "closed"
+        assert pos.exit_rationale["carry_eur"] > notional * 0.0006 - 1e-9
+        assert abs(pos.gross_pnl_eur - pos.entry_fee_eur - pos.exit_fee_eur - pos.exit_rationale["carry_eur"]
+                   - pos.pnl_eur) < 1e-9

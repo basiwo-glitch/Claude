@@ -28,7 +28,7 @@ import numpy as np
 from app.config import get_settings
 from app.data.base import TF_SECONDS
 from app.data.binance import BinanceProvider
-from app.engine.costs import round_trip_cost_frac
+from app.engine.costs import carry_frac_per_hour, round_trip_cost_frac
 from app.indicators import compute
 from app.strategies import STRATEGIES
 from app.strategies.base import daily_trend_at, htf_allows
@@ -93,7 +93,8 @@ def main() -> int:
                 for side, raw in (("long", lo), ("short", sh)):
                     for vname, trail, filt in VARIANTS:
                         arr = raw & htf_allows(trend, side) if filt else raw
-                        hs = strat.replay(ind, side, cost, entries=arr, trail=trail)
+                        hs = strat.replay(ind, side, cost, entries=arr, trail=trail,
+                                          carry_per_hour=carry_frac_per_hour("crypto", side, st))
                         results.setdefault((sname, vname), []).extend(hs.r_values)
                         results.setdefault(("GESAMT", vname), []).extend(hs.r_values)
             used.append(t.symbol)
@@ -221,10 +222,13 @@ def _search(markets: list[dict], asset_class: str, st) -> tuple[dict, dict]:
                                             arr = raw & htf_allows(trend, side) if filt else raw
                                             if ok_time is not None:
                                                 arr = arr & ok_time
-                                            tr = s.replay(ind, side, cost, entries=arr, end=split, trail=trail)
+                                            carry = carry_frac_per_hour(asset_class, side, st)
+                                            tr = s.replay(ind, side, cost, entries=arr, end=split, trail=trail,
+                                                          carry_per_hour=carry)
                                             te_arr = arr.copy()
                                             te_arr[:split] = False
-                                            te = s.replay(ind, side, cost, entries=te_arr, trail=trail)
+                                            te = s.replay(ind, side, cost, entries=te_arr, trail=trail,
+                                                          carry_per_hour=carry)
                                             train.setdefault(key, []).extend(tr.r_values)
                                             test.setdefault(key, []).extend(te.r_values)
     return train, test

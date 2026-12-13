@@ -126,7 +126,7 @@ class Strategy:
         return out
 
     def replay(self, ind: Indicators, side: str, cost_frac: float, entries: np.ndarray | None = None,
-               end: int | None = None, trail: bool = False) -> HistoryStats:
+               end: int | None = None, trail: bool = False, carry_per_hour: float = 0.0) -> HistoryStats:
         """Replay the rule over history. cost_frac = round-trip costs as fraction of price.
 
         Entry at the signal bar's close, exits checked on subsequent bars; when stop and
@@ -135,6 +135,7 @@ class Strategy:
         ``end`` are ignored (no look-ahead).
         """
         o, h, l, c = ind.o, ind.h, ind.l, ind.c  # noqa: E741
+        times = ind.candles.t
         n = len(c) if end is None else end
         if entries is None:
             lo, sh = self.entries(ind)
@@ -190,6 +191,8 @@ class Strategy:
                 else:
                     continue  # unresolved
             r -= cost_frac * e / risk
+            if carry_per_hour:  # funding / borrow fee for the real (calendar) holding time
+                r -= carry_per_hour * max(0.0, float(times[exit_j] - times[i])) / 3600 * e / risk
             rs.append(float(r))
             busy_until = exit_j
         st.n = len(rs)

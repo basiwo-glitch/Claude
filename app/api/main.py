@@ -338,7 +338,10 @@ def _pos_dict(p: Position) -> dict:
     d["exit_rationale"] = p.exit_rationale
     d["notional_eur"] = p.qty * p.entry_price * p.fx_entry
     if p.status == "open":
-        d["unrealized_eur"] = unrealized_pnl_eur(p)
+        from app.engine.costs import carry_eur
+
+        d["carry_eur"] = carry_eur(p, now())
+        d["unrealized_eur"] = unrealized_pnl_eur(p) - d["carry_eur"]
     return d
 
 
@@ -448,6 +451,9 @@ def performance(_=Depends(require_auth)):
                                "enabled": r.enabled if r else True,
                                "disabled_reason": r.disabled_reason if r else None,
                                "disabled_by": r.disabled_by if r else None, "metrics": by[name]})
+        from app.engine.costs import carry_summary
+
+        carry = carry_summary(trades)
         snaps = (s.query(EquitySnapshot.ts, EquitySnapshot.equity).filter(EquitySnapshot.account == acct)
                  .order_by(EquitySnapshot.ts).all())
         step = max(1, len(snaps) // 1500)
@@ -464,7 +470,7 @@ def performance(_=Depends(require_auth)):
         total["max_drawdown_pct_equity"] = max_drawdown([acc.starting_capital] + eq)[0]
         rep = s.query(Report).filter(Report.account == acct).order_by(Report.created_at.desc()).first()
         return clean({"total": total, "strategies": strategies, "equity_curve": curve, "drawdown_curve": ddc,
-                      "starting_capital": acc.starting_capital,
+                      "starting_capital": acc.starting_capital, "short_carry": carry,
                       "report": {"created_at": rep.created_at, "findings": rep.body.get("findings", []),
                                  "ranking": rep.body.get("ranking", []),
                                  "strategy_changes": rep.body.get("strategy_changes", [])} if rep else None})

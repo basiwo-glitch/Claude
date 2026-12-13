@@ -268,6 +268,8 @@
       kpi("Max. Drawdown", pct(-(t.max_drawdown_pct_equity || 0), 2, false), "auf Equity-Basis", "neg"),
       kpi("Netto-G&V", eur(t.net_pnl_eur || 0), t.trades ? `Ø ${eur(t.expectancy_eur)} · ${num(t.expectancy_r, 2)} R` : "", cls(t.net_pnl_eur)),
       kpi("Kosten", eur((t.fees_eur || 0) + (t.slippage_eur || 0)), `Gebühren ${eur(t.fees_eur || 0)} · Slippage ${eur(t.slippage_eur || 0)}`),
+      ...(p.short_carry ? [kpi("Short-Finanzierung", eur(p.short_carry.charged_eur || 0),
+        p.short_carry.past_trades ? `ältere ${p.short_carry.past_trades} Shorts hätten ca. ${eur(p.short_carry.past_estimate_eur)} gekostet` : "Funding / Leihgebühr, im G&V enthalten")] : []),
     ].join("");
     Charts.drawLine($("#eq-big"), p.equity_curve.map((x) => ({ x: x.t, y: x.equity })), { base: p.starting_capital, fmt: (v) => num(v, 0) + " €" });
     Charts.drawLine($("#dd-big"), p.drawdown_curve.map((x) => ({ x: x.t, y: x.dd })), { color: "#ff5f56", fmt: (v) => num(v, 1) + " %", fillTo: 0, empty: "Drawdown" });

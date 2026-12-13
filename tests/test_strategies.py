@@ -163,3 +163,18 @@ def test_session_filter_blocks_hours():
     winter = datetime(2026, 12, 12, 15, 0, tzinfo=timezone.utc).timestamp()
     summer = datetime(2026, 7, 12, 15, 0, tzinfo=timezone.utc).timestamp()
     assert list(berlin_hours(np.array([winter, summer]))) == [16, 17]
+
+
+def test_replay_charges_short_carry_by_holding_time():
+    from app.data.synthetic import SyntheticProvider
+    from app.engine.costs import carry_frac_per_hour
+    from app.indicators import compute
+    from app.strategies import STRATEGIES
+
+    ind = compute(SyntheticProvider(symbols=["SYNX"]).candles("SYNX", "1h", 1000).closed())
+    s = STRATEGIES["trend"]
+    a = s.replay(ind, "short", 0.002)
+    b = s.replay(ind, "short", 0.002, carry_per_hour=carry_frac_per_hour("crypto", "short"))
+    assert a.r_values and len(a.r_values) == len(b.r_values)
+    assert all(y < x for x, y in zip(a.r_values, b.r_values))
+    assert carry_frac_per_hour("crypto", "long") == 0.0

@@ -53,9 +53,14 @@ def account_snapshot(s: Session, acc: Account) -> dict:
     opens = s.query(Position).filter(Position.account == acc.name, Position.status == "open").all()
     mv = sum(position_value_eur(p) for p in opens)
     gross = sum(abs(position_value_eur(p)) for p in opens)
-    unreal = sum(unrealized_pnl_eur(p) for p in opens)
-    equity = acc.cash + mv
-    return {"equity": equity, "cash": acc.cash, "unrealized": unreal, "gross_exposure": gross,
+    # funding / borrow fees accrued on open shorts are already a cost, even before closing
+    from app.engine.costs import carry_eur
+
+    t = now()
+    carry = sum(carry_eur(p, t) for p in opens)
+    unreal = sum(unrealized_pnl_eur(p) for p in opens) - carry
+    equity = acc.cash + mv - carry
+    return {"equity": equity, "cash": acc.cash, "unrealized": unreal, "gross_exposure": gross, "carry_open": carry,
             "open_positions": len(opens), "positions": opens}
 
 

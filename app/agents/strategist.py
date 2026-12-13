@@ -23,7 +23,7 @@ from app.agents.base import Agent
 from app.agents.technical import MarketAnalysis, _jsonable
 from app.config import get_settings
 from app.db import Position, Signal, StrategyState, session_scope
-from app.engine.costs import round_trip_cost_frac
+from app.engine.costs import carry_frac_per_hour, round_trip_cost_frac
 from app.strategies import STRATEGIES, get_strategy
 from app.data.base import TF_SECONDS
 from app.strategies.base import HistoryStats, daily_trend_at, htf_allows, wilson
@@ -131,7 +131,8 @@ class StrategyAnalyst(Agent):
                             continue
                         arr = raw & htf_allows(trend, side) if trend is not None else raw
                         # the model replays exactly what will be traded (same filter, same stop management)
-                        hs = strat.replay(ind, side, cost, entries=arr, trail=use_trail)
+                        hs = strat.replay(ind, side, cost, entries=arr, trail=use_trail,
+                                          carry_per_hour=carry_frac_per_hour(a.asset_class, side, self.st))
                         hist[(sname, side, a.asset_class)].append(hs)
                         per_symbol[(sname, side, a.symbol)] = hs
                         if raw[-1] and not arr[-1]:

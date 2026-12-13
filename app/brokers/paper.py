@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.brokers.base import Broker, Fill
 from app.config import get_settings
 from app.db import Account, Order, Position, now
-from app.engine.costs import fee_eur, slippage_bps
+from app.engine.costs import carry_eur, fee_eur, slippage_bps
 
 
 class DuplicateOrder(Exception):
@@ -83,7 +83,11 @@ class PaperBroker(Broker):
         else:
             acc.cash -= notional + fill.fee_eur
             gross = pos.qty * (pos.entry_price * pos.fx_entry - fill.price * fx)
-        fees = pos.entry_fee_eur + fill.fee_eur
+        # funding (crypto) / borrow fee (stocks) for the time a short was open
+        carry = carry_eur(pos, fill.ts)
+        acc.cash -= carry
+        fees = pos.entry_fee_eur + fill.fee_eur + carry
+        exit_rationale = {**(exit_rationale or {}), "carry_eur": carry}
         pos.status = "closed"
         pos.exit_price = fill.price
         pos.exit_ref_price = fill.ref_price

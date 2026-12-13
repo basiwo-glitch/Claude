@@ -128,6 +128,10 @@ class Settings:
     stock_fee_fixed_eur: float = field(default_factory=lambda: _float("STOCK_FEE_FIXED_EUR", 1.0))
     crypto_slippage_bps: float = field(default_factory=lambda: _float("CRYPTO_SLIPPAGE_BPS", 3.0))
     stock_slippage_bps: float = field(default_factory=lambda: _float("STOCK_SLIPPAGE_BPS", 4.0))
+    # Shorts cost money while they are open: crypto shorts need futures/margin (funding),
+    # stock shorts need borrowed shares (borrow fee). Conservative defaults, adjustable in .env.
+    short_funding_pct_8h: float = field(default_factory=lambda: _float("SHORT_FUNDING_PCT_8H", 0.02))
+    stock_borrow_pct_year: float = field(default_factory=lambda: _float("STOCK_BORROW_PCT_YEAR", 3.0))
 
     # --- risk -----------------------------------------------------------------
     risk_per_trade_pct: float = field(default_factory=lambda: _float("RISK_PER_TRADE_PCT", 0.5))

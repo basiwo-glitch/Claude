@@ -30,6 +30,42 @@ def slippage_bps(asset_class: str, quote_volume_24h: float | None, notional_eur:
     return base * mult + impact
 
 
+def carry_frac_per_hour(asset_class: str, side: str, st: Settings | None = None) -> float:
+    """Holding cost of a position per hour as a fraction of its entry value (only shorts pay)."""
+    st = st or get_settings()
+    if side != "short":
+        return 0.0
+    if asset_class == "stock":
+        return st.stock_borrow_pct_year / 100 / (365 * 24)
+    return st.short_funding_pct_8h / 100 / 8
+
+
+def carry_eur(pos, until_ts: float, st: Settings | None = None) -> float:
+    """Accrued funding / borrow cost of a position from entry until `until_ts`."""
+    rate = carry_frac_per_hour(pos.asset_class, pos.side, st)
+    if rate <= 0 or not pos.entry_time:
+        return 0.0
+    hours = max(0.0, until_ts - pos.entry_time) / 3600
+    return pos.qty * pos.entry_price * pos.fx_entry * rate * hours
+
+
+def carry_summary(closed_positions, st: Settings | None = None) -> dict:
+    """How much funding/borrow the closed trades paid, and what the trades from before this cost
+    was modelled *would* have paid (an estimate with today's rates)."""
+    charged = past = 0.0
+    n_past = 0
+    for p in closed_positions:
+        er = p.exit_rationale or {}
+        if "carry_eur" in er:
+            charged += er["carry_eur"] or 0.0
+        elif p.side == "short" and p.exit_time:
+            c = carry_eur(p, p.exit_time, st)
+            if c > 0:
+                past += c
+                n_past += 1
+    return {"charged_eur": round(charged, 2), "past_estimate_eur": round(past, 2), "past_trades": n_past}
+
+
 def round_trip_cost_frac(asset_class: str, quote_volume_24h: float | None, est_notional_eur: float,
                          st: Settings | None = None) -> float:
     """Costs of entry + exit as a fraction of price (used in the probability model)."""

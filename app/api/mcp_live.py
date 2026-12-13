@@ -55,6 +55,9 @@ def trader_live(_args: dict | None = None) -> dict:
             realized = (s.query(func.coalesce(func.sum(Position.pnl_eur), 0.0))
                         .filter(Position.account == name, Position.status == "closed").scalar())
             halt = get_state(s, halt_key(name), {"active": False})
+            from app.engine.costs import carry_summary
+
+            carry = carry_summary(closed.all())
             accounts.append({
                 "account": name, "main": name == main, "starting_capital": acc.starting_capital,
                 "equity": eq, "cash": acc.cash, "unrealized_pnl": snap["unrealized"], "realized_pnl": realized,
@@ -65,6 +68,10 @@ def trader_live(_args: dict | None = None) -> dict:
                 "open_positions": snap["open_positions"], "closed_trades": n_closed,
                 "win_rate_pct": (wins / n_closed * 100) if n_closed else None,
                 "halted": bool((halt or {}).get("active")),
+                "short_carry_charged_eur": carry["charged_eur"],
+                "short_carry_open_eur": round(snap.get("carry_open", 0.0), 2),
+                "short_carry_past_estimate_eur": carry["past_estimate_eur"],
+                "short_carry_past_trades": carry["past_trades"],
             })
             if name == main:
                 for p in sorted(snap["positions"], key=lambda x: x.entry_time or 0, reverse=True)[:12]:
