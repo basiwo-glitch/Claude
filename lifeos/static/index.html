@@ -1247,6 +1247,49 @@ html:not(.mo-off) .rdsolld{animation:rdpulse 1.8s ease-in-out infinite}@keyframe
 .skywrap canvas{width:100%;height:100%;display:block;cursor:crosshair;touch-action:manipulation}
 .skytip{position:absolute;z-index:2;display:grid;gap:2px;max-width:210px;padding:8px 10px;border-radius:12px;background:rgba(8,12,30,.88);border:1px solid rgba(140,120,255,.35);font-size:12px;color:#c9d6ff;pointer-events:none;opacity:0;transform:translateY(6px);transition:.2s;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.skytip.on{opacity:1;transform:none}.skytip i{color:#fff;font-style:italic}
 .skyempty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#a9b6d8;text-align:center;padding:20px}.skyempty svg{width:40px;height:40px;color:#b9a8ff;filter:drop-shadow(0 0 12px #8f7dff)}.skyempty b{color:#fff;font-size:16px}
+
+/* ---- Projekt-Kommandozentrale ---- */
+.hqbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,2fr);gap:8px;padding:12px!important}
+.hqbar.alert{border-color:rgba(255,90,118,.5)!important;box-shadow:0 0 30px rgba(255,90,118,.15)}
+.hqk{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:rgba(255,255,255,.02);min-width:0;animation:nxpop .5s cubic-bezier(.2,1.4,.4,1) backwards}
+.hqk:nth-child(2){animation-delay:.05s}.hqk:nth-child(3){animation-delay:.1s}.hqk:nth-child(4){animation-delay:.15s}.hqk:nth-child(5){animation-delay:.2s}
+.hqk b{display:block;font:600 20px var(--fm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hqk span{font-size:11.5px;color:var(--dim);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hqk.ok b{color:var(--g);text-shadow:0 0 12px rgba(61,255,168,.5)}.hqk.bad b{color:var(--r);animation:hqbl 1s steps(2) infinite}.hqk.warn b{color:var(--o)}.hqk.wide b{font:600 15px var(--fd);padding:3px 0 2px}
+@keyframes hqbl{50%{opacity:.45}}
+@media (max-width:760px){.hqbar{grid-template-columns:repeat(2,minmax(0,1fr))}.hqk.wide{grid-column:span 2}}
+.hqmap{position:relative;padding:0!important;overflow:hidden;min-height:440px;background:radial-gradient(ellipse at 50% 55%,rgba(61,255,168,.07),transparent 60%),radial-gradient(ellipse at center,#07131d,#03070b 80%)!important}
+.hqmap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+@media (max-width:760px){.hqmap{min-height:440px}}
+.hqlegend{position:absolute;left:12px;bottom:10px;display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--dim);pointer-events:none}
+.hqlegend span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.l-up::before{background:var(--g);box-shadow:0 0 8px var(--g)}.l-down::before{background:var(--r);box-shadow:0 0 8px var(--r)}.l-none::before{background:#6b7d88}.l-idea::before{background:#a98bff;border-radius:2px!important;transform:rotate(45deg)}
+.hqempty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--dim)}.hqempty svg{width:34px;height:34px}
+.hqdock{display:flex;flex-direction:column;gap:10px}
+.hqdock.swap>*{animation:hqsw .45s cubic-bezier(.2,.9,.3,1) backwards}.hqdock.swap>:nth-child(2){animation-delay:.04s}.hqdock.swap>:nth-child(3){animation-delay:.08s}.hqdock.swap>:nth-child(4){animation-delay:.12s}.hqdock.swap>:nth-child(5){animation-delay:.16s}.hqdock.swap>:nth-child(n+6){animation-delay:.2s}
+@keyframes hqsw{from{opacity:0;transform:translateX(16px);filter:blur(4px)}}
+.hqd-h{display:flex;align-items:center;gap:12px}.hqd-h h3{margin:0;font:600 19px var(--fd);color:var(--pc)}.hqd-h span{font-size:12px;color:var(--dim)}
+.hqorb{width:38px;height:38px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--pc) 35%,#050b12);box-shadow:0 0 18px var(--pc)}
+.hqorb.st-down{box-shadow:0 0 0 2px var(--r),0 0 22px var(--r);animation:hqbl 1s steps(2) infinite}.hqorb.st-up{box-shadow:0 0 0 2px rgba(61,255,168,.7),0 0 18px var(--pc)}
+.hqsrv{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.hqsrv>div{min-width:0;flex:1}.hqsrv b{display:block;font:700 12px var(--fm);letter-spacing:.06em}.hqsrv span{font-size:11.5px;color:var(--dim)}
+.hqsrv.st-up b{color:var(--g)}.hqsrv.st-down{border-color:rgba(255,90,118,.55);background:rgba(255,90,118,.08)}.hqsrv.st-down b{color:var(--r)}.hqsrv.st-none b,.hqsrv.st-unk b{color:var(--dim)}
+.hqspark{width:96px;height:26px;flex:none}.hqspark polyline{fill:none;stroke:var(--g);stroke-width:1.4;vector-effect:non-scaling-stroke}.hqspark .dn{fill:rgba(255,90,118,.7)}.hqsrv.st-down .hqspark polyline{stroke:var(--r)}
+.hqlive{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.hqlive>div{border:1px solid var(--line);border-radius:10px;padding:7px 9px}.hqlive span{display:block;font-size:10.5px;color:var(--dim)}.hqlive em{font-style:normal;color:var(--p);font-size:9px}.hqlive b{font:600 14px var(--fm)}.hqlive.muted{display:block;font-size:12px;color:var(--mute)}
+.hqms{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;background:linear-gradient(90deg,rgba(255,181,71,.12),transparent);border:1px solid rgba(255,181,71,.3)}.hqms>svg{width:16px;height:16px;color:var(--o);flex:none}.hqms>div{flex:1;min-width:0}.hqms b{display:block;font-size:13.5px}.hqms span{font-size:11.5px;color:var(--dim)}
+.hqdock .sg{margin-top:4px}
+.hqtasks .row{min-height:40px}
+.hqin{display:flex;gap:6px}.hqin input{flex:1;min-width:0}
+.hqlog{display:grid;gap:5px}.hqlog>div{display:flex;gap:8px;font-size:12.5px;align-items:baseline}.hqlog em{font:600 10.5px var(--fm);font-style:normal;color:var(--c);white-space:nowrap;min-width:52px}.hqlog span{min-width:0;overflow-wrap:anywhere}
+.hqact{display:grid;gap:6px}.hqactp .ph{flex-wrap:wrap;row-gap:2px}.hqactp .ph .sub{width:100%;margin:0}.hqdock a.btn{text-decoration:none}
+@media (min-width:900px){.hqmap{min-height:600px}.hqdock{max-height:640px;overflow-y:auto;align-self:start}}
+.hqrow{display:grid;grid-template-columns:minmax(90px,180px) 1fr 70px;align-items:center;gap:12px;padding:6px 8px;border-radius:10px;cursor:pointer;transition:background .2s}
+.hqrow:hover,.hqrow.on{background:rgba(255,255,255,.035)}.hqrow.on{box-shadow:inset 3px 0 0 var(--pc)}
+.hqrow>b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--pc)}
+.hqrow>em{font:600 11px var(--fm);font-style:normal;color:var(--dim);text-align:right}.hqrow>em.warn{color:var(--o)}
+.hqbars{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;height:26px;align-items:end}
+.hqbars i{display:block;height:var(--h);border-radius:3px;background:var(--pc);box-shadow:0 0 6px color-mix(in srgb,var(--pc) 50%,transparent);transform-origin:bottom;animation:hqgrow .6s cubic-bezier(.2,1.3,.4,1) backwards;animation-delay:calc(.2s + var(--i) * .03s)}
+@keyframes hqgrow{from{transform:scaleY(0)}}
+@media (max-width:560px){.hqrow{grid-template-columns:90px 1fr 52px;gap:8px}}
 </style>
 <script>
 {
@@ -1736,7 +1779,7 @@ const MODS = [
 ];
 const V = {}; // view renderers
 const ACT = {}; // click actions
-const SUB = { daily: 'today', school: 'overview', fitness: 'overview', finance: 'overview', projects: 'active', habits: 'today', goals: 'goals' };
+const SUB = { daily: 'today', school: 'overview', fitness: 'overview', finance: 'overview', projects: 'hq', habits: 'today', goals: 'goals' };
 let route = 'dashboard';
 
 function navHTML() {
@@ -2248,7 +2291,7 @@ function motionPanel() {
 
 /* ---------- nach jedem Rendern ---------- */
 let moRoute = '', moFreshT = null, moIO = null;
-function motionAfter(fresh) { if (typeof nowAfter === 'function') nowAfter(); if (typeof skyStart === 'function') skyStart();
+function motionAfter(fresh) { if (typeof nowAfter === 'function') nowAfter(); if (typeof skyStart === 'function') skyStart(); if (typeof hqStart === 'function') hqStart();
   const v = $('#view'), lvl = motionLevel();
   clearTimeout(moFreshT);
   if (fresh && lvl !== 'off') { v.classList.add('fresh'); moFreshT = setTimeout(() => v.classList.remove('fresh'), 2400); } else v.classList.remove('fresh');
@@ -5204,9 +5247,10 @@ ACT.proj = (d, el) => { S.meta.proj[d.k] = parseFloat(el.value.replace(',', '.')
 const PST = { active: ['Aktiv', 'var(--g)'], idea: ['Idee', 'var(--c)'], paused: ['Pausiert', 'var(--o)'], done: ['Fertig', 'var(--mute)'] };
 V.projects = () => {
   if (SUB.pid && byId('projects', SUB.pid)) return projDetail(byId('projects', SUB.pid));
+  if (SUB.projects === 'hq') return hqView();
   const f = SUB.projects, l = S.projects.filter(p => f === 'all' ? true : f === 'archive' ? ['paused', 'done'].includes(p.status) : p.status === f);
   const act = S.projects.filter(p => p.status === 'active'), net = sum(act.map(A.projNet));
-  return seg('projects', [['active', `Aktiv · ${act.length}`], ['idea', `Ideen · ${S.projects.filter(p => p.status === 'idea').length}`], ['archive', 'Pausiert & fertig'], ['all', 'Alle']]) + `<div class="grid">
+  return seg('projects', PRJ_TABS()) + `<div class="grid">
   ${f === 'active' ? `<section class="panel s12" style="--acc:var(--p)"><div class="kpis"><div class="kpi"><span>Aktive Projekte</span><b>${act.length}</b></div><div class="kpi"><span>Ø Fortschritt</span><b>${act.length ? pct(avg(act.map(A.projPct))) : 0} %</b></div><div class="kpi"><span>Offene Projektaufgaben</span><b>${S.tasks.filter(x => !x.done && act.some(p => p.id === x.pid)).length}</b></div><div class="kpi"><span>Ergebnis ${LBL.act}</span><b class="${net >= 0 ? 'up' : 'dn'}">${money(net, 0)}</b></div></div></section>` : ''}
   ${l.map(p => projCard(p)).join('')}
   <section class="panel s4" style="display:grid;place-items:center;min-height:200px"><button class="btn pri" data-act="newProject" data-st="${f === 'idea' ? 'idea' : 'active'}">${ic('plus')}${f === 'idea' ? 'Neue Idee' : 'Neues Projekt'}</button></section></div>`;
@@ -5262,6 +5306,146 @@ Object.assign(ACT, {
   editMs: d => { const p = byId('projects', d.id), m = p.ms.find(x => x.id === d.m); form({ title: 'Meilenstein bearbeiten', data: m, fields: [{ k: 't', l: 'Meilenstein', req: 1, w: 1 }, { k: 'due', l: 'Fällig am', t: 'date' }, { k: 'done', l: 'Erledigt', t: 'check' }], onSave: v => { Object.assign(m, v); m.doneAt = v.done ? (m.doneAt || today()) : null; save('projects'); }, onDelete: () => { p.ms = p.ms.filter(x => x.id !== m.id); save('projects'); render(); } }); },
   newFin: d => finEntryForm(byId('projects', d.id), {}, d.type), editFin: d => { const p = byId('projects', d.id); finEntryForm(p, p.fin.find(x => x.id === d.f)); },
 });
+/* =====================================================================
+   PROJEKT-KOMMANDOZENTRALE
+   Orbit-Karte: Kern in der Mitte, jedes aktive Projekt ist ein Planet
+   (Größe = Aktivität, Ring = Fortschritt, Halo = Server-Status).
+   Datenpakete fliegen über Strahlen, Ausfälle pulsieren rot, Ideen
+   kreisen als Asteroiden im äußeren Gürtel. Tippen → Kamera fliegt hin,
+   Detail-Dock zeigt Server, Live-Daten, Aufgaben, Meilensteine, Logbuch.
+   ===================================================================== */
+const HQ = { sel: null, raf: 0, cam: { x: 0, y: 0, s: 1 }, hits: [], pkts: [], t0: 0 };
+function hqMon(p) {
+  const ts = (MC.d && MC.d.targets) || []; if (p.mon === '__none__') return null; if (p.mon) return ts.find(t => t.name === p.mon) || null; const n = (p.name || '').toLowerCase();
+  return ts.find(t => t.name.toLowerCase() === n) || ts.find(t => { const tn = t.name.toLowerCase(); return n.split(/[\s·]+/).filter(w => w.length > 3).some(w => tn.includes(w)) || tn.split(/[\s·\/]+/).filter(w => w.length > 3).some(w => n.includes(w)); }) || null;
+}
+function hqLive(p) {
+  if (!p.url) return null; const h = hostOf(p.url), l = (S.links || []).find(x => x.url && hostOf(x.url) === h && (x.key === 'trader' || x.key === 'quoten'));
+  if (!l) return null; const L = LIVE[l.key]; return L && L.data ? { key: l.key, d: L.data, state: L.state } : { key: l.key, d: null, state: L ? L.state : 'init' };
+}
+function hqAct(p, days = 14) {
+  const t = today(), from = addD(t, -days + 1), map = {};
+  S.tasks.filter(x => x.pid === p.id && x.done && x.doneAt >= from).forEach(x => map[x.doneAt] = (map[x.doneAt] || 0) + 1);
+  (p.log || []).filter(l => l.date >= from).forEach(l => map[l.date] = (map[l.date] || 0) + 1);
+  (p.ms || []).filter(m => m.done && m.doneAt >= from).forEach(m => map[m.doneAt] = (map[m.doneAt] || 0) + 2);
+  const arr = range(days, i => map[addD(from, i)] || 0), last = [...(p.log || []).map(l => l.date), ...S.tasks.filter(x => x.pid === p.id && x.doneAt).map(x => x.doneAt), ...(p.ms || []).filter(m => m.doneAt).map(m => m.doneAt), p.start || ''].sort().pop();
+  return { arr, sum: sum(arr), last, idle: last ? diffD(last, t) : 99 };
+}
+function hqState(p) { const m = hqMon(p); return m ? (m.up === false ? 'down' : m.up ? 'up' : 'unk') : 'none'; }
+function hqBar() {
+  const act = S.projects.filter(p => p.status === 'active'), mons = act.map(hqMon).filter(Boolean), up = mons.filter(m => m.up).length, down = act.filter(p => hqState(p) === 'down');
+  const open = S.tasks.filter(x => x.pid && !x.done).length, idle = act.filter(p => hqAct(p).idle >= 7);
+  const nextMs = act.flatMap(p => (p.ms || []).filter(m => !m.done && m.due).map(m => ({ p, m }))).sort((a, b) => a.m.due.localeCompare(b.m.due))[0];
+  return `<section class="panel s12 hqbar ${down.length ? 'alert' : ''}"><div class="hqk"><b>${act.length}</b><span>aktive Projekte</span></div><div class="hqk ${down.length ? 'bad' : mons.length ? 'ok' : ''}"><b>${mons.length ? `${up}/${mons.length}` : '–'}</b><span>Server online</span></div><div class="hqk"><b>${open}</b><span>offene Aufgaben</span></div><div class="hqk ${idle.length ? 'warn' : ''}"><b>${idle.length}</b><span>seit 7+ Tagen still</span></div><div class="hqk wide"><b>${nextMs ? esc(nextMs.m.t) : '–'}</b><span>${nextMs ? `nächster Meilenstein · ${esc(nextMs.p.name)} · ${relDay(nextMs.m.due)}` : 'kein Meilenstein mit Datum'}</span></div></section>`;
+}
+function hqView() {
+  const act = S.projects.filter(p => p.status === 'active'), ideas = S.projects.filter(p => p.status === 'idea');
+  const mons = act.map(hqMon).filter(Boolean), up = mons.filter(m => m.up).length, down = act.filter(p => hqState(p) === 'down');
+  const open = S.tasks.filter(x => x.pid && !x.done).length, idle = act.filter(p => hqAct(p).idle >= 7);
+  const nextMs = act.flatMap(p => (p.ms || []).filter(m => !m.done && m.due).map(m => ({ p, m }))).sort((a, b) => a.m.due.localeCompare(b.m.due))[0];
+  if (!HQ.sel || !byId('projects', HQ.sel)) HQ.sel = (down[0] || act[0] || {}).id || null;
+  return seg('projects', PRJ_TABS()) + `<div class="grid">
+  ${hqBar()}
+  <section class="panel s8 hqmap"><canvas id="hqcv"></canvas><div class="hqlegend"><span class="l-up">online</span><span class="l-down">offline</span><span class="l-none">ohne Server</span><span class="l-idea">Ideen</span></div>${act.length ? '' : `<div class="hqempty">${ic('layers')}<b>Noch keine aktiven Projekte</b><button class="btn pri sm" data-act="newProject" data-st="active">${ic('plus')}Projekt anlegen</button></div>`}</section>
+  <section class="panel s4 hqdock" id="hqdock">${hqDock()}</section>
+  <section class="panel s12 hqactp"><div class="ph"><h3>Aktivität · 14 Tage</h3><span class="sub">erledigte Aufgaben, Meilensteine und Logbuch-Einträge</span></div><div class="hqact">${act.map(p => { const a = hqAct(p), mx = Math.max(1, ...a.arr); return `<div class="hqrow ${HQ.sel === p.id ? 'on' : ''}" data-act="hqSel" data-id="${p.id}" style="--pc:${p.color || '#a98bff'}"><b>${esc(p.name)}</b><div class="hqbars">${a.arr.map((v, i) => `<i style="--h:${v ? 15 + v / mx * 85 : 6}%;--i:${i};${v ? '' : 'opacity:.25'}"></i>`).join('')}</div><em class="${a.idle >= 7 ? 'warn' : ''}">${a.idle >= 99 ? '–' : a.idle === 0 ? 'heute' : `vor ${a.idle} T.`}</em></div>`; }).join('')}</div></section>
+  </div>`;
+}
+const PRJ_TABS = () => { const act = S.projects.filter(p => p.status === 'active'); return [['hq', 'Zentrale'], ['active', `Aktiv · ${act.length}`], ['idea', `Ideen · ${S.projects.filter(p => p.status === 'idea').length}`], ['archive', 'Pausiert & fertig'], ['all', 'Alle']]; };
+function hqDock() {
+  const p = HQ.sel && byId('projects', HQ.sel); if (!p) return '<div class="empty">Tippe auf einen Planeten.</div>';
+  const m = hqMon(p), lv = hqLive(p), a = hqAct(p), pp = pct(A.projPct(p)), st = hqState(p);
+  const tasks = S.tasks.filter(x => x.pid === p.id && !x.done).sort((x, y) => (x.due || '9').localeCompare(y.due || '9')).slice(0, 5);
+  const ms = (p.ms || []).filter(x => !x.done).sort((x, y) => (x.due || '9').localeCompare(y.due || '9'))[0];
+  const spark = h => { if (!h || h.length < 2) return ''; const v = h.map(x => x < 0 ? null : x), mx = Math.max(50, ...v.filter(x => x != null)), w = 100, hh = 26; return `<svg class="hqspark" viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none"><polyline points="${v.map((x, i) => x == null ? '' : `${(i / (v.length - 1) * w).toFixed(1)},${(hh - x / mx * (hh - 3) - 1).toFixed(1)}`).filter(Boolean).join(' ')}"/>${v.map((x, i) => x == null ? `<rect x="${(i / (v.length - 1) * w - .6).toFixed(1)}" y="0" width="1.2" height="${hh}" class="dn"/>` : '').join('')}</svg>`; };
+  let live = '';
+  if (lv && lv.d && lv.key === 'trader') { const acc = mainAcc(lv.d), pnl = (+acc.equity || 0) - (+acc.starting_capital || 0); live = `<div class="hqlive"><div><span>Equity <em>PAPER</em></span><b>${eur(acc.equity)}</b></div><div><span>seit Start</span><b class="${pnl >= 0 ? 'up' : 'dn'}">${pnl >= 0 ? '+' : ''}${eur(pnl)}</b></div><div><span>Offen</span><b>${acc.open_positions ?? '—'}</b></div></div>`; }
+  else if (lv && lv.d && lv.key === 'quoten') { const b = lv.d.balance || {}; live = `<div class="hqlive"><div><span>Trefferquote</span><b>${b.hit_pct != null ? Math.round(b.hit_pct) + ' %' : '—'}</b></div><div><span>Tipps</span><b>${b.won ?? 0}/${b.n ?? 0}</b></div><div><span>heute</span><b>${((lv.d.today && lv.d.today.picks) || []).length}</b></div></div>`; }
+  else if (lv) live = `<div class="hqlive muted"><span>${lv.state === 'nomcp' ? 'Live-Daten nur mit Connector' : 'Live-Daten laden …'}</span></div>`;
+  return `<div class="hqd-h" style="--pc:${p.color || '#a98bff'}"><i class="hqorb st-${st}"></i><div><h3>${esc(p.name)}</h3><span>${PST[p.status][0]} · ${pp} % · ${(p.ms || []).filter(x => x.done).length}/${(p.ms || []).length} Meilensteine</span></div></div>
+  ${m ? `<div class="hqsrv st-${st}"><div><b>${st === 'down' ? 'OFFLINE' : st === 'up' ? 'Online' : 'Unbekannt'}</b><span>${m.ms != null && st === 'up' ? m.ms + ' ms · ' : ''}${m.uptime != null ? m.uptime + ' % Uptime' : ''}${st === 'down' && m.err ? ' · ' + esc(m.err).slice(0, 60) : ''}</span></div>${spark(m.hist)}</div>` : `<div class="hqsrv st-none"><div><b>Kein Server überwacht</b><span>läuft ohne Health-Check</span></div></div>`}
+  ${live}
+  ${ms ? `<div class="hqms">${ic('flag')}<div><b>${esc(ms.t)}</b><span>${ms.due ? relDay(ms.due) + ' · ' + fmtD(ms.due) : 'ohne Datum'}</span></div><button class="ibtn" data-act="ms" data-id="${p.id}" data-m="${ms.id}" aria-label="Meilenstein erledigt">${ic('check')}</button></div>` : ''}
+  <div class="sg">Nächste Aufgaben</div><div class="list hqtasks">${tasks.map(x => taskRow(x)).join('') || '<div class="empty" style="padding:8px">Keine offenen Aufgaben</div>'}</div>
+  <div class="hqin"><input id="hqtask" placeholder="Aufgabe hinzufügen (Enter)" data-enter="quickTask" data-area="projects" data-pid="${p.id}" data-due=""><button class="ibtn pri" data-act="quickTask" data-area="projects" data-pid="${p.id}" data-due="" aria-label="Aufgabe hinzufügen">${ic('plus')}</button></div>
+  <div class="sg">Logbuch</div><div class="hqlog">${(p.log || []).slice(-4).reverse().map(l => `<div><em>${relDay(l.date)}</em><span>${esc(l.t)}</span></div>`).join('') || '<div class="muted" style="font-size:12.5px">Noch nichts – schreib rein, was du gemacht hast.</div>'}</div>
+  <div class="hqin"><input id="hqlogin" placeholder="Was hast du gemacht? (Enter)" data-enter="hqLog" data-id="${p.id}"><button class="ibtn" data-act="hqLog" data-id="${p.id}" aria-label="Logbuch-Eintrag">${ic('send')}</button></div>
+  <div class="btns" style="margin-top:12px">${p.url ? `<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">${ic('ext')}Öffnen</a>` : ''}<button class="btn sm" data-act="openProject" data-id="${p.id}">${ic('layers')}Alle Details</button><button class="btn sm" data-act="hqMonEdit" data-id="${p.id}">${ic('cog')}Server</button></div>`;
+}
+Object.assign(ACT, {
+  hqSel: d => { HQ.sel = d.id; const dk = $('#hqdock'); if (dk) { dk.innerHTML = hqDock(); dk.classList.remove('swap'); void dk.offsetWidth; dk.classList.add('swap'); } $$('.hqrow').forEach(r => r.classList.toggle('on', r.dataset.id === d.id)); HQ.flash = performance.now(); },
+  hqLog: d => { const inp = $('#hqlogin'), v = inp && inp.value.trim(); if (!v) { inp && inp.focus(); return; } const p = byId('projects', d.id); p.log = p.log || []; p.log.push({ id: uid(), date: today(), t: v }); if (p.log.length > 200) p.log = p.log.slice(-200); save('projects'); HQ.boost = { id: p.id, at: performance.now() }; ACT.hqSel({ id: p.id }); toast('Ins Logbuch geschrieben'); },
+  hqMonEdit: d => { const p = byId('projects', d.id), ts = ((MC.d && MC.d.targets) || []).map(t => [t.name, t.name]); form({ title: 'Server zuordnen', note: 'Welcher überwachte Dienst gehört zu diesem Projekt? Die Liste kommt aus Mission Control.', data: { mon: p.mon === '__none__' ? '-' : p.mon || '' }, fields: [{ k: 'mon', l: 'Dienst', t: 'select', o: [['', '— automatisch —'], ['-', 'keiner'], ...ts] }], onSave: v => { p.mon = v.mon === '-' ? '__none__' : v.mon; save('projects'); render(); } }); },
+});
+/* ---------------- Orbit-Karte ---------------- */
+function hqStart() {
+  const cv = $('#hqcv'); cancelAnimationFrame(HQ.raf); if (!cv) return; if (!MC.t && typeof mcStart === 'function') mcStart();
+  const g = cv.getContext('2d'), DPR = Math.min(2, devicePixelRatio || 1); let W, H;
+  const fit = () => { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); };
+  fit(); new ResizeObserver(() => cv.isConnected && fit()).observe(cv);
+  const lvl = motionLevel(), T0 = performance.now(), stars = range(140, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.1 + .2, p: Math.random() * 6.3 }));
+  const act = S.projects.filter(p => p.status === 'active'), ideas = S.projects.filter(p => p.status === 'idea');
+  const pl = act.map((p, i) => { const a = hqAct(p), open = S.tasks.filter(x => x.pid === p.id && !x.done).length; return { p, orbit: i, a0: i * 2.39996 + .6, sp: .05 / (1 + i * .35), r: 13 + Math.min(12, a.sum * 1.4 + open * .6), act: a }; });
+  const ast = ideas.map((p, i) => ({ p, a0: i * 1.7, sp: .015, r: 4 + (i % 3) }));
+  const frame = now => {
+    if (!cv.isConnected) return; HQ.raf = requestAnimationFrame(frame); if (document.hidden) return;
+    const t = (now - T0) / 1000 * (lvl === 'off' ? 0 : 1), cx = W / 2, cy = H / 2, R0 = W * .46, tilt = Math.min(.62, (H * .4) / R0), n = pl.length;
+    if (MC.at !== HQ.mcAt) { HQ.mcAt = MC.at; const hb = $('.hqbar'), dk = $('#hqdock'); if (hb) { const d = document.createElement('div'); d.innerHTML = hqBar(); hb.replaceWith(d.firstElementChild); } if (dk && !dk.contains(document.activeElement)) dk.innerHTML = hqDock(); }
+    g.clearRect(0, 0, W, H);
+    for (const s of stars) { g.globalAlpha = .2 + .45 * (.5 + .5 * Math.sin(t * 1.2 + s.p)); g.fillStyle = '#cfe8ff'; g.fillRect(s.x * W, s.y * H, s.r, s.r); } g.globalAlpha = 1;
+    // Kamera: sanft zum gewählten Planeten
+    const selP = pl.find(q => q.p.id === HQ.sel); let tx = 0, ty = 0, ts = 1;
+    if (selP && selP.X != null) { tx = (cx - selP.X) * .22; ty = (cy - selP.Y) * .22; ts = 1.06; }
+    HQ.cam.x += (tx - HQ.cam.x) * .06; HQ.cam.y += (ty - HQ.cam.y) * .06; HQ.cam.s += (ts - HQ.cam.s) * .06;
+    g.save(); g.translate(cx + HQ.cam.x, cy + HQ.cam.y); g.scale(HQ.cam.s, HQ.cam.s); g.translate(-cx, -cy);
+    // Orbits
+    const orbR = i => R0 * (.32 + (n > 1 ? i / (n - 1) : .5) * .64);
+    pl.forEach((q, i) => { const rr = orbR(i); g.strokeStyle = HQ.sel === q.p.id ? `${q.p.color || '#a98bff'}66` : 'rgba(120,240,220,.09)'; g.lineWidth = HQ.sel === q.p.id ? 1.4 : 1; g.setLineDash(HQ.sel === q.p.id ? [] : [2, 6]); g.beginPath(); g.ellipse(cx, cy, rr, rr * tilt, 0, 0, 6.3); g.stroke(); });
+    g.setLineDash([]);
+    if (ast.length) { g.strokeStyle = 'rgba(169,139,255,.07)'; g.lineWidth = 10; g.beginPath(); g.ellipse(cx, cy, R0 * .92, R0 * .92 * tilt, 0, 0, 6.3); g.stroke(); }
+    // Positionen
+    pl.forEach((q, i) => { const rr = orbR(i), a = q.a0 + t * q.sp; q.X = cx + Math.cos(a) * rr; q.Y = cy + Math.sin(a) * rr * tilt; q.z = Math.sin(a); q.st = hqState(q.p); });
+    ast.forEach(q => { const a = q.a0 + t * q.sp; q.X = cx + Math.cos(a) * R0 * .92; q.Y = cy + Math.sin(a) * R0 * .92 * tilt; q.z = Math.sin(a); });
+    const back = pl.filter(q => q.z < 0), front = pl.filter(q => q.z >= 0);
+    const drawBeam = q => { const c = q.st === 'down' ? '#ff5a76' : q.p.color || '#a98bff'; const gr = g.createLinearGradient(cx, cy, q.X, q.Y); gr.addColorStop(0, 'rgba(255,255,255,.0)'); gr.addColorStop(1, c + (q.st === 'down' ? 'aa' : '55')); g.strokeStyle = gr; g.lineWidth = q.st === 'down' ? 1.4 : 1; if (q.st === 'down') g.setLineDash([4, 6]); g.globalAlpha = q.st === 'down' ? .5 + .5 * Math.sin(t * 8) : 1; g.beginPath(); g.moveTo(cx, cy); g.lineTo(q.X, q.Y); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; };
+    const drawPlanet = q => {
+      const c = q.p.color || '#a98bff', sc = .82 + (q.z + 1) * .12, r = q.r * sc, sel = HQ.sel === q.p.id, boost = HQ.boost && HQ.boost.id === q.p.id ? Math.max(0, 1 - (now - HQ.boost.at) / 1200) : 0;
+      if (q.st === 'up') { const k = (t * .5 + q.orbit * .3) % 1; g.strokeStyle = `rgba(61,255,168,${(1 - k) * .5})`; g.lineWidth = 1.5; g.beginPath(); g.arc(q.X, q.Y, r + 4 + k * 22, 0, 6.3); g.stroke(); }
+      if (q.st === 'down') { for (let k = 0; k < 2; k++) { const kk = (t * 1.2 + k * .5) % 1; g.strokeStyle = `rgba(255,90,118,${(1 - kk) * .8})`; g.lineWidth = 2; g.beginPath(); g.arc(q.X, q.Y, r + 3 + kk * 30, 0, 6.3); g.stroke(); } }
+      const halo = g.createRadialGradient(q.X, q.Y, r * .5, q.X, q.Y, r * (2.4 + boost * 2)); halo.addColorStop(0, (q.st === 'down' ? '#ff5a76' : c) + '55'); halo.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = halo; g.beginPath(); g.arc(q.X, q.Y, r * (2.4 + boost * 2), 0, 6.3); g.fill();
+      const body = g.createRadialGradient(q.X - r * .35, q.Y - r * .4, r * .1, q.X, q.Y, r); body.addColorStop(0, '#ffffff'); body.addColorStop(.25, c); body.addColorStop(1, '#050b12'); g.fillStyle = body; g.beginPath(); g.arc(q.X, q.Y, r, 0, 6.3); g.fill();
+      // Bänder
+      g.save(); g.beginPath(); g.arc(q.X, q.Y, r, 0, 6.3); g.clip(); g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1.2; for (let k = -2; k <= 2; k++) { g.beginPath(); g.ellipse(q.X, q.Y + k * r * .32 + Math.sin(t + q.orbit) * 1.5, r * 1.2, r * .12, 0, 0, 6.3); g.stroke(); } g.restore();
+      // Fortschrittsring
+      const pp = A.projPct(q.p); g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(q.X, q.Y, r + 7, (r + 7) * .38, -.3, 0, 6.3); g.stroke();
+      if (pp > 0) { g.strokeStyle = c; g.shadowColor = c; g.shadowBlur = 8; g.beginPath(); g.ellipse(q.X, q.Y, r + 7, (r + 7) * .38, -.3, -Math.PI / 2, -Math.PI / 2 + pp * 6.283); g.stroke(); g.shadowBlur = 0; }
+      if (sel) { const k = (now - (HQ.flash || 0)) / 600; g.strokeStyle = c; g.lineWidth = 1.5; const rr2 = r + 14 + (k < 1 ? (1 - k) * 20 : 0); g.beginPath(); for (let s2 = 0; s2 < 4; s2++) { const a = s2 * Math.PI / 2 + t * .8; g.moveTo(q.X + Math.cos(a - .35) * rr2, q.Y + Math.sin(a - .35) * rr2); g.arc(q.X, q.Y, rr2, a - .35, a + .35); } g.stroke(); }
+      g.font = `600 ${sel ? 13 : 11.5}px Space Grotesk, system-ui, sans-serif`; g.textAlign = 'center'; g.fillStyle = q.st === 'down' ? '#ff8fa3' : sel ? '#fff' : 'rgba(228,238,242,.85)'; g.fillText(q.p.name.length > 22 ? q.p.name.slice(0, 21) + '…' : q.p.name, q.X, q.Y + r + 22);
+      if (q.st === 'down') { g.font = '700 9.5px JetBrains Mono, monospace'; g.fillStyle = '#ff5a76'; g.globalAlpha = .6 + .4 * Math.sin(t * 6); g.fillText('OFFLINE', q.X, q.Y - r - 12); g.globalAlpha = 1; }
+      else if (q.act.idle >= 7 && q.act.idle < 99) { g.font = '600 9.5px JetBrains Mono, monospace'; g.fillStyle = '#ffb547'; g.fillText(`${q.act.idle} T. still`, q.X, q.Y - r - 12); }
+    };
+    // Datenpakete
+    if (lvl !== 'off') pl.forEach(q => { const rate = q.st === 'down' ? 0 : .006 + Math.min(.03, q.act.sum * .003); if (Math.random() < rate) HQ.pkts.push({ q, k: 0, v: .008 + Math.random() * .01, out: Math.random() < .6 }); });
+    HQ.pkts = HQ.pkts.filter(k => (k.k += k.v) < 1 && pl.includes(k.q));
+    back.forEach(drawBeam); back.forEach(drawPlanet);
+    // Kern
+    const pulse = .5 + .5 * Math.sin(t * 2), CR = Math.min(W, H) * .06;
+    const cg = g.createRadialGradient(cx, cy, 0, cx, cy, CR * 3.2); cg.addColorStop(0, 'rgba(61,255,168,.55)'); cg.addColorStop(.35, 'rgba(40,224,255,.18)'); cg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = cg; g.beginPath(); g.arc(cx, cy, CR * 3.2, 0, 6.3); g.fill();
+    g.save(); g.translate(cx, cy); for (let k = 0; k < 3; k++) { g.rotate(t * (.3 + k * .2) * (k % 2 ? -1 : 1)); g.strokeStyle = ['rgba(61,255,168,.6)', 'rgba(40,224,255,.45)', 'rgba(169,139,255,.4)'][k]; g.lineWidth = 1.2; g.beginPath(); g.ellipse(0, 0, CR * (1.2 + k * .35), CR * (1.2 + k * .35) * (.35 + k * .2), 0, 0, 6.3); g.stroke(); } g.restore();
+    g.fillStyle = '#04110a'; g.strokeStyle = '#3dffa8'; g.lineWidth = 2; g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; g.lineTo(cx + Math.cos(a) * CR * .8, cy + Math.sin(a) * CR * .8); } g.closePath(); g.fill(); g.shadowColor = '#3dffa8'; g.shadowBlur = 12 + pulse * 10; g.stroke(); g.shadowBlur = 0;
+    g.fillStyle = '#3dffa8'; g.font = `700 ${Math.max(9, CR * .32)}px JetBrains Mono, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HQ', cx, cy); g.textBaseline = 'alphabetic';
+    for (const k of HQ.pkts) { const q = k.q, f = k.out ? k.k : 1 - k.k, x = cx + (q.X - cx) * f, y = cy + (q.Y - cy) * f, c = q.p.color || '#a98bff'; g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 8; g.beginPath(); g.arc(x, y, 2, 0, 6.3); g.fill(); g.shadowBlur = 0; }
+    front.forEach(drawBeam); front.forEach(drawPlanet);
+    ast.forEach(q => { g.fillStyle = 'rgba(169,139,255,.7)'; g.beginPath(); for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283 + t * .4, rr = q.r * (.7 + ((k * 7 + q.r) % 5) / 10); g.lineTo(q.X + Math.cos(a) * rr, q.Y + Math.sin(a) * rr); } g.closePath(); g.fill(); if (HQ.hover === q.p.id) { g.font = '600 10.5px Space Grotesk, system-ui'; g.textAlign = 'center'; g.fillStyle = '#c9b8ff'; g.fillText('Idee: ' + q.p.name, q.X, q.Y - 10); } });
+    g.restore();
+    // Trefferflächen (in Bildschirmkoordinaten)
+    HQ.hits = [...pl.map(q => ({ id: q.p.id, x: cx + HQ.cam.x + (q.X - cx) * HQ.cam.s, y: cy + HQ.cam.y + (q.Y - cy) * HQ.cam.s, r: q.r + 14, idea: false })), ...ast.map(q => ({ id: q.p.id, x: cx + HQ.cam.x + (q.X - cx) * HQ.cam.s, y: cy + HQ.cam.y + (q.Y - cy) * HQ.cam.s, r: 14, idea: true }))];
+  };
+  HQ.raf = requestAnimationFrame(frame);
+  const pick = e => { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = null, bd = 1e9; HQ.hits.forEach(h => { const d = Math.hypot(h.x - x, h.y - y); if (d < h.r && d < bd) { bd = d; best = h; } }); return best; };
+  cv.onclick = e => { const h = pick(e); if (!h) return; if (h.idea) { ACT.openProject({ id: h.id }); return; } ACT.hqSel({ id: h.id }); if (innerWidth < 900) { const dk = $('#hqdock'); dk && dk.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+  cv.onpointermove = e => { const h = pick(e); cv.style.cursor = h ? 'pointer' : 'default'; HQ.hover = h ? h.id : null; };
+}
 /* =====================================================================
    HABITS & PERSONAL DEVELOPMENT
    ===================================================================== */
