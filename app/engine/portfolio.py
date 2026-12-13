@@ -49,6 +49,25 @@ def unrealized_pnl_eur(p: Position, price: float | None = None, fx: float | None
     return p.qty * (p.entry_price * p.fx_entry - px * f)
 
 
+def accrue_margin_interest(s: Session, acc: Account, ts: float | None = None) -> float:
+    """Charges interest on borrowed money since the last call. Negative cash means the account
+    bought more than it owns (leverage) and is paying a loan; only then interest accrues."""
+    from app.db import get_state, set_state
+
+    ts = ts if ts is not None else now()
+    key = f"margin_interest:{acc.name}"
+    with ACCOUNT_LOCK:
+        st_ = get_state(s, key, {})
+        last = st_.get("last_ts")
+        charged = 0.0
+        if last is not None and ts > last and acc.cash < 0:
+            rate = get_settings().margin_interest_pct_year / 100 / (365 * 24 * 3600)
+            charged = -acc.cash * rate * (ts - last)
+            acc.cash -= charged
+        set_state(s, key, {"last_ts": ts, "total_eur": (st_.get("total_eur") or 0.0) + charged})
+    return charged
+
+
 def account_snapshot(s: Session, acc: Account) -> dict:
     opens = s.query(Position).filter(Position.account == acc.name, Position.status == "open").all()
     mv = sum(position_value_eur(p) for p in opens)

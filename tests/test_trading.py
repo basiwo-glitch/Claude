@@ -373,3 +373,18 @@ def test_short_carry_accrues_and_is_charged(env):
         assert pos.exit_rationale["carry_eur"] > notional * 0.0006 - 1e-9
         assert abs(pos.gross_pnl_eur - pos.entry_fee_eur - pos.exit_fee_eur - pos.exit_rationale["carry_eur"]
                    - pos.pnl_eur) < 1e-9
+
+
+def test_margin_interest_only_on_borrowed_cash(env):
+    from app.engine.portfolio import accrue_margin_interest
+
+    ref, _, _ = env
+    with session_scope() as s:
+        acc = get_account(s, "PAPER")
+        assert accrue_margin_interest(s, acc, T0) == 0.0          # first call only sets the clock
+        assert accrue_margin_interest(s, acc, T0 + 86400) == 0.0  # positive cash -> no loan, no interest
+        acc.cash = -1000.0                                      # 1 000 EUR borrowed for leveraged longs
+        charged = accrue_margin_interest(s, acc, T0 + 2 * 86400)
+        assert abs(charged - 1000 * 0.07 / 365) < 1e-6
+        assert abs(acc.cash - (-1000.0 - charged)) < 1e-9
+        assert abs(get_state(s, "margin_interest:PAPER")["total_eur"] - charged) < 1e-9

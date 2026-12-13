@@ -18,7 +18,7 @@ from app.agents.technical import TechnicalAnalyst
 from app.config import get_settings
 from app.data.hub import MarketData
 from app.db import Cycle, Signal, StrategyState, now, session_scope
-from app.engine.portfolio import ACCOUNT_LOCK, get_account, record_equity
+from app.engine.portfolio import ACCOUNT_LOCK, accrue_margin_interest, get_account, record_equity
 from app.strategies import STRATEGIES
 
 log = logging.getLogger(__name__)
@@ -160,6 +160,8 @@ class Orchestrator:
     def run_monitor(self) -> dict:
         res = {}
         for name in self.accounts:
+            with session_scope() as s:
+                accrue_margin_interest(s, get_account(s, name))
             self.risk.check_account_limits(name)
             res[name] = self.execution.monitor(name)
         main = dict(res[self.account])

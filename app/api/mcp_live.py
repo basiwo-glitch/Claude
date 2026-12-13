@@ -72,6 +72,7 @@ def trader_live(_args: dict | None = None) -> dict:
                 "short_carry_open_eur": round(snap.get("carry_open", 0.0), 2),
                 "short_carry_past_estimate_eur": carry["past_estimate_eur"],
                 "short_carry_past_trades": carry["past_trades"],
+                "margin_interest_eur": round(get_state(s, f"margin_interest:{name}", {}).get("total_eur") or 0.0, 2),
             })
             if name == main:
                 for p in sorted(snap["positions"], key=lambda x: x.entry_time or 0, reverse=True)[:12]:

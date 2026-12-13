@@ -132,6 +132,8 @@ class Settings:
     # stock shorts need borrowed shares (borrow fee). Conservative defaults, adjustable in .env.
     short_funding_pct_8h: float = field(default_factory=lambda: _float("SHORT_FUNDING_PCT_8H", 0.02))
     stock_borrow_pct_year: float = field(default_factory=lambda: _float("STOCK_BORROW_PCT_YEAR", 3.0))
+    # Interest on borrowed money (negative cash = credit used for leveraged longs)
+    margin_interest_pct_year: float = field(default_factory=lambda: _float("MARGIN_INTEREST_PCT_YEAR", 7.0))
 
     # --- risk -----------------------------------------------------------------
     risk_per_trade_pct: float = field(default_factory=lambda: _float("RISK_PER_TRADE_PCT", 0.5))

@@ -454,6 +454,7 @@ def performance(_=Depends(require_auth)):
         from app.engine.costs import carry_summary
 
         carry = carry_summary(trades)
+        carry["margin_interest_eur"] = round(get_state(s, f"margin_interest:{acct}", {}).get("total_eur") or 0.0, 2)
         snaps = (s.query(EquitySnapshot.ts, EquitySnapshot.equity).filter(EquitySnapshot.account == acct)
                  .order_by(EquitySnapshot.ts).all())
         step = max(1, len(snaps) // 1500)

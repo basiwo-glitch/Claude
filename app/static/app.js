@@ -270,6 +270,7 @@
       kpi("Kosten", eur((t.fees_eur || 0) + (t.slippage_eur || 0)), `Gebühren ${eur(t.fees_eur || 0)} · Slippage ${eur(t.slippage_eur || 0)}`),
       ...(p.short_carry ? [kpi("Short-Finanzierung", eur(p.short_carry.charged_eur || 0),
         p.short_carry.past_trades ? `ältere ${p.short_carry.past_trades} Shorts hätten ca. ${eur(p.short_carry.past_estimate_eur)} gekostet` : "Funding / Leihgebühr, im G&V enthalten")] : []),
+      ...(p.short_carry && p.short_carry.margin_interest_eur ? [kpi("Kreditzinsen (Hebel)", eur(p.short_carry.margin_interest_eur), "Zinsen auf geliehenes Geld, im Kontostand enthalten")] : []),
     ].join("");
     Charts.drawLine($("#eq-big"), p.equity_curve.map((x) => ({ x: x.t, y: x.equity })), { base: p.starting_capital, fmt: (v) => num(v, 0) + " €" });
     Charts.drawLine($("#dd-big"), p.drawdown_curve.map((x) => ({ x: x.t, y: x.dd })), { color: "#ff5f56", fmt: (v) => num(v, 1) + " %", fillTo: 0, empty: "Drawdown" });
