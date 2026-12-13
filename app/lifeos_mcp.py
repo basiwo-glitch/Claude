@@ -19,7 +19,7 @@ SERVER_INFO = {"name": "lifeos-live", "title": "LIFE OS Live", "version": "1.0.0
 INSTRUCTIONS = ("Read-only live status of the user's own AI paper-trading system (virtual money, no real "
                 "orders). Values come straight from the trading database at the time of the call. "
                 "LIFE//OS tools (if present) give access to the user's own life dashboard: lifeos_overview for current data, "
-                "lifeos_notes + lifeos_note_pages for photographed class notes (e.g. exam prep), and lifeos_add_* / "
+                "lifeos_notes + lifeos_note_pages for photographed class notes (e.g. exam prep), lifeos_add_project / lifeos_project_log / lifeos_add_milestone for his projects, and lifeos_add_* / "
                 "lifeos_complete_task to create entries the user asked for (exams, homework, events, grades, flashcards). "
                 "Only write what the user asked for; dates as YYYY-MM-DD, school year in Germany (NRW), points 0–15.")
 

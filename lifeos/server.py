@@ -857,6 +857,80 @@ def claude_add(kind, a):
             added.append(_push_item("cards", {"sid": sub.get("id"), "deck": deck, "q": q, "a": str(c["a"]).strip()[:1500], "due": today,
                                                "ivl": 0, "ease": 2.5, "reps": 0, "lapses": 0, "created": today, "src": a.get("note_id") or ""}))
         return {"kind": kind, "added": len(added), "skipped_duplicates": len(cards) - len(added), "deck": deck, "subject": sub.get("name")}
+    if kind in ("project", "project_log", "milestone"):
+        projs = DATA["keys"].get("projects") if isinstance(DATA["keys"].get("projects"), list) else []
+        DATA["keys"]["projects"] = projs
+
+        def find_proj(q, required=True):
+            q = (q or "").strip().lower()
+            if not q:
+                raise ValueError("project fehlt (Name oder id)")
+            exact = [p for p in projs if p.get("id") == q or (p.get("name") or "").strip().lower() == q]
+            hits = exact or [p for p in projs if q in (p.get("name") or "").lower()]
+            if len(hits) > 1:
+                raise ValueError("Mehrere Projekte passen: " + ", ".join(p.get("name") or "" for p in hits[:8]))
+            if not hits and required:
+                raise ValueError("Projekt nicht gefunden. Vorhanden: " + ", ".join(p.get("name") or "" for p in projs[:20]))
+            return hits[0] if hits else None
+
+        st = str(a.get("status") or "").lower()
+        st = {"aktiv": "active", "idee": "idea", "pausiert": "paused", "fertig": "done"}.get(st, st)
+        if st and st not in ("active", "idea", "paused", "done"):
+            raise ValueError("status: active, idea, paused oder done")
+        url = (a.get("url") or "").strip()
+        if url and not re.match(r"^https?://", url):
+            raise ValueError("url muss mit http:// oder https:// beginnen")
+        if kind == "project":
+            name = (a.get("name") or title).strip()[:120]
+            if not name:
+                raise ValueError("name fehlt")
+            p = find_proj(name, required=False)
+            if p and (p.get("name") or "").strip().lower() != name.lower():
+                p = None  # Teiltreffer zählt beim Anlegen nicht
+            fields = {k: v for k, v in {"desc": (a.get("description") or "")[:1500], "url": url, "status": st,
+                                         "color": a.get("color") if re.match(r"^#[0-9a-fA-F]{6}$", str(a.get("color") or "")) else ""}.items() if v}
+            if p:
+                p.update(fields)
+                if a.get("no_server"):
+                    p["mon"] = "__none__"
+                p["_at"] = time.time()
+                _touch("projects")
+                return {"kind": kind, "item": p, "updated": True}
+            pal = ["#3dffa8", "#28e0ff", "#a98bff", "#ffb547", "#ff5a76", "#5b8cff", "#1fd1b2"]
+            item = {"name": name, "status": "active", "color": pal[len(projs) % len(pal)], "start": today, "url": "", "desc": "",
+                    "ms": [], "fin": [], "log": []}
+            item.update(fields)
+            if a.get("no_server"):
+                item["mon"] = "__none__"
+            return {"kind": kind, "item": _push_item("projects", item)}
+        p = find_proj(a.get("project"))
+        if kind == "project_log":
+            text = (a.get("text") or title).strip()
+            if not text:
+                raise ValueError("text fehlt")
+            entry = {"id": secrets.token_hex(4), "date": _date(a.get("date"), "date", today), "t": text[:300], "by": ADD_BY["by"]}
+            p["log"] = ((p.get("log") or []) + [entry])[-200:]
+        else:
+            if not title:
+                raise ValueError("title fehlt")
+            ms = p.get("ms") or []
+            ex = next((m for m in ms if (m.get("t") or "").strip().lower() == title.lower()), None)
+            if a.get("done"):
+                if not ex:
+                    raise ValueError("Meilenstein nicht gefunden: " + ", ".join(m.get("t") or "" for m in ms[:15]))
+                ex.update({"done": True, "doneAt": today})
+                entry = ex
+            elif ex:
+                if a.get("due"):
+                    ex["due"] = _date(a.get("due"), "due")
+                entry = ex
+            else:
+                entry = {"id": secrets.token_hex(4), "t": title[:200], "due": _date(a.get("due"), "due", "") if a.get("due") else "", "done": False}
+                ms.append(entry)
+            p["ms"] = ms
+        p["_at"] = time.time()
+        _touch("projects")
+        return {"kind": kind, "project": p.get("name"), "item": entry}
     if kind == "complete_task":
         tasks = DATA["keys"].get("tasks") if isinstance(DATA["keys"].get("tasks"), list) else []
         tid, q = a.get("id"), (a.get("title") or "").strip().lower()
