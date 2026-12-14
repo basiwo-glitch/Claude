@@ -162,7 +162,7 @@ class Settings:
     # --- additional paper accounts trading the same signals: "NAME:capital,..." -------
     extra_accounts_raw: str = field(default_factory=lambda: _env("EXTRA_ACCOUNTS", "PAPER_1K:1000,PAPER_100:100,PAPER_100X:100") or "")
     # separate variable so existing .env files with their own EXTRA_ACCOUNTS still get the Kraken accounts
-    kraken_accounts_raw: str = field(default_factory=lambda: _env("KRAKEN_ACCOUNTS", "KRAKEN_1K:1000,KRAKEN_100:100") or "")
+    kraken_accounts_raw: str = field(default_factory=lambda: os.environ.get("KRAKEN_ACCOUNTS", "KRAKEN_1K:1000,KRAKEN_100:100"))
 
     # --- strategy evaluation ----------------------------------------------------
     auto_disable_min_trades: int = field(default_factory=lambda: _int("AUTO_DISABLE_MIN_TRADES", 20))
