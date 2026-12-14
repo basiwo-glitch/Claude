@@ -477,6 +477,17 @@ def performance(_=Depends(require_auth)):
                                  "strategy_changes": rep.body.get("strategy_changes", [])} if rep else None})
 
 
+@app.get("/api/readiness")
+def readiness(_=Depends(require_auth)):
+    from app import readiness as rd
+
+    with session_scope() as s:
+        r = get_state(s, "readiness", {})
+    if not r.get("checks"):
+        r = rd.evaluate()
+    return clean({k: v for k, v in r.items() if k != "btc_cache"})
+
+
 @app.get("/api/candles")
 def candles(symbol: str, tf: str = "1h", limit: int = Query(300, le=1000), asset_class: str | None = None,
             _=Depends(require_auth)):

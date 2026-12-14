@@ -24,6 +24,9 @@ def test_backup_rotation(monkeypatch):
 
 
 def test_run_once_per_day_and_summary(monkeypatch):
+    from app import readiness
+
+    monkeypatch.setattr(readiness, "run", lambda md=None: None)
     sent = []
     monkeypatch.setenv("NTFY_TOPIC", "test-topic")
     monkeypatch.setenv("SUMMARY_HOUR", "0")

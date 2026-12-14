@@ -258,6 +258,7 @@
   async function renderPerformance() {
     const [p, hist, bal] = await Promise.all([api("/api/performance"), api("/api/positions?status=closed&limit=500"), api("/api/balance")]);
     balCache = bal; drawBalance();
+    api("/api/readiness").then(drawReadiness).catch(() => {});
     const t = p.total;
     const wr = t.trades ? `${num(t.win_rate * 100, 1)} %` : "–";
     const ci = t.trades ? `95 %-KI ${num(t.win_rate_ci[0] * 100, 0)}–${num(t.win_rate_ci[1] * 100, 0)} %` : "noch keine Trades";
@@ -354,5 +355,15 @@
   }
   return parts.length ? `<div class="muted" style="font-size:11px;white-space:normal">optimiert · ${esc(parts.join(" | "))}</div>` : "";
 }
+  function drawReadiness(r) {
+    const el = $("#ready-list"), meta = $("#ready-meta");
+    if (!el || !r || !r.checks) return;
+    if (meta) meta.textContent = `${r.green}/${r.total} grün` + (r.ready ? " · bereit für den vorsichtigen Start" : "");
+    const dot = { green: "#29d17d", yellow: "#f5b942", red: "#ff5f56" };
+    el.innerHTML = r.checks.map((c) => `<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+      <span style="width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none;background:${dot[c.status] || "#888"}"></span>
+      <div style="flex:1;min-width:0"><b>${esc(c.label)}</b><div class="muted" style="font-size:12px">${esc(c.value)} · Ziel ${esc(c.target)}</div>
+      ${c.progress != null ? `<div style="height:4px;background:rgba(255,255,255,.08);border-radius:2px;margin-top:5px"><div style="height:4px;border-radius:2px;width:${Math.round(c.progress * 100)}%;background:${dot[c.status]}"></div></div>` : ""}</div></div>`).join("");
+  }
 })();
 

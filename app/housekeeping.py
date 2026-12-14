@@ -108,6 +108,14 @@ def run() -> dict:
         with session_scope() as s:
             set_state(s, "backup", res)
         out["backup"] = res
+    try:
+        from app import readiness
+
+        r = readiness.run()
+        if r is not None:
+            out["readiness"] = f"{r.get('green')}/{r.get('total')}"
+    except Exception:  # noqa: BLE001
+        log.exception("readiness check failed")
     hour = int(os.getenv("SUMMARY_HOUR", "21"))
     if notify.enabled() and datetime.now(TZ).hour >= hour and sm.get("date") != today:
         text = day_summary()

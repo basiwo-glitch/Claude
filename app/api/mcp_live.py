@@ -101,7 +101,21 @@ def trader_live(_args: dict | None = None) -> dict:
         "kill_switch": bool((ks or {}).get("active")) if isinstance(ks, dict) else bool(ks),
         "last_cycle_at": last.finished_at if last else None,
         "accounts": accounts, "open_positions": open_pos, "recent_trades": recent, "equity_curve": curve,
+        "real_money_readiness": _readiness(),
     })
+
+
+def _readiness() -> dict | None:
+    try:
+        with session_scope() as s:
+            r = get_state(s, "readiness", {})
+        if not r.get("checks"):
+            return None
+        return {"ready": r.get("ready"), "green": r.get("green"), "total": r.get("total"),
+                "checks": [{"label": c["label"], "status": c["status"], "value": c["value"], "target": c["target"]}
+                           for c in r["checks"]]}
+    except Exception:  # noqa: BLE001
+        return None
 
 
 _QR_COOKIE: dict = {"v": None}
