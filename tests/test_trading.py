@@ -259,6 +259,7 @@ def test_direction_balance_caps_one_side(env, monkeypatch):
 
 def test_extra_account_trades_same_signal_with_own_capital(env, monkeypatch):
     monkeypatch.setenv("EXTRA_ACCOUNTS", "PAPER_1K:1000")
+    monkeypatch.setenv("KRAKEN_ACCOUNTS", "")
     from app.config import reset_settings_cache
     from app.engine.orchestrator import Orchestrator
 
@@ -388,3 +389,26 @@ def test_margin_interest_only_on_borrowed_cash(env):
         assert abs(charged - 1000 * 0.07 / 365) < 1e-6
         assert abs(acc.cash - (-1000.0 - charged)) < 1e-9
         assert abs(get_state(s, "margin_interest:PAPER")["total_eur"] - charged) < 1e-9
+
+
+def test_kraken_account_only_trades_listed_perps(env, monkeypatch):
+    """KRAKEN_* accounts take the same signals, but only on markets Kraken lists as perpetual futures."""
+    from app import venues
+    from app.config import reset_settings_cache
+
+    monkeypatch.setenv("KRAKEN_ACCOUNTS", "KRAKEN_100:100")
+    reset_settings_cache()
+    assert venues.parse_kraken({"tickers": [{"symbol": "PF_XBTUSD"}, {"symbol": "PF_AAAUSD"}, {"symbol": "FI_XBTUSD_260101"},
+                                            {"symbol": "PF_SUSPUSD", "suspended": True}]}) == {"BTCUSDT", "AAAUSDT"}
+    _, md, _ = env
+    monkeypatch.setattr(venues, "tradeable", lambda v, refresh_sec=86400: frozenset({"AAAUSDT"}))
+    sid = make_signal(account="KRAKEN_100")
+    assert review(md, [sid], account="KRAKEN_100")[0] == [sid]
+    monkeypatch.setattr(venues, "tradeable", lambda v, refresh_sec=86400: frozenset({"BTCUSDT"}))
+    sid2 = make_signal(account="KRAKEN_100", entry=100.5)
+    assert review(md, [sid2], account="KRAKEN_100")[0] == []
+    with session_scope() as s:
+        assert "venue" in [c["key"] for c in s.get(Signal, sid2).risk_notes["checks"] if not c["ok"]]
+    monkeypatch.setattr(venues, "tradeable", lambda v, refresh_sec=86400: None)  # no list -> nothing allowed
+    sid3 = make_signal(account="KRAKEN_100", entry=99.5)
+    assert review(md, [sid3], account="KRAKEN_100")[0] == []

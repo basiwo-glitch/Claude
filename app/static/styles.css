@@ -169,3 +169,6 @@ input { min-width: 180px; flex: 0 1 240px; }
 @media (max-width: 640px) { .topbar { flex-wrap: wrap; } .brand-sep, .brand-mode { display: none; } }
 .pipeline .empty { grid-column: 1 / -1; }
 #acct-seg { max-width: 100%; overflow-x: auto; } #acct-seg button { white-space: nowrap; }
+
+#acct-seg .seg-sep { align-self: center; padding: 0 8px 0 12px; margin-left: 4px; border-left: 1px solid rgba(255,255,255,.15);
+  font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #f5b942; white-space: nowrap; }

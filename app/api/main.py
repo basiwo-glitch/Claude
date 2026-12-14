@@ -135,7 +135,8 @@ def accounts_ep(_=Depends(require_auth)):
         cap = st.capital_for(n)
         out.append({"name": n, "capital": cap, "main": n == st.account_name,
                     "label": rp.label or f"{cap:,.0f} €".replace(",", "."),
-                    "risk_per_trade_pct": rp.risk_per_trade_pct, "max_open_positions": rp.max_open_positions})
+                    "risk_per_trade_pct": rp.risk_per_trade_pct, "max_open_positions": rp.max_open_positions,
+                    "venue": rp.venue})
     return out
 
 

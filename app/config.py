@@ -62,6 +62,7 @@ class RiskProfile:
     max_gross_exposure_pct: float
     max_daily_loss_pct: float
     max_drawdown_pct: float
+    venue: str | None = None  # None = everything the bot scans; "kraken_futures" = only what Kraken lists as perps
 
 
 # Experiment accounts with 100 EUR (paper only): "normal" vs. "aggressive" risk.
@@ -71,6 +72,11 @@ ACCOUNT_PROFILES: dict[str, dict] = {
     "PAPER_100": {"label": "100 € · 2 %", "risk_per_trade_pct": 2.0, "max_open_positions": 3,
                   "max_position_pct": 40.0, "max_gross_exposure_pct": 100.0, "max_daily_loss_pct": 6.0,
                   "max_drawdown_pct": 30.0},
+    # Same strategies, but only markets that a German retail trader can really short (Kraken perpetuals, EU/MiFID).
+    "KRAKEN_1K": {"label": "Kraken 1.000 €", "venue": "kraken_futures"},
+    "KRAKEN_100": {"label": "Kraken 100 € · 2 %", "venue": "kraken_futures", "risk_per_trade_pct": 2.0,
+                   "max_open_positions": 3, "max_position_pct": 40.0, "max_gross_exposure_pct": 100.0,
+                   "max_daily_loss_pct": 6.0, "max_drawdown_pct": 30.0},
     "PAPER_100X": {"label": "100 € · 10 %", "risk_per_trade_pct": 10.0, "max_open_positions": 3,
                    "max_position_pct": 300.0, "max_gross_exposure_pct": 300.0, "max_daily_loss_pct": 100.0,
                    "max_drawdown_pct": 100.0},
@@ -155,6 +161,8 @@ class Settings:
 
     # --- additional paper accounts trading the same signals: "NAME:capital,..." -------
     extra_accounts_raw: str = field(default_factory=lambda: _env("EXTRA_ACCOUNTS", "PAPER_1K:1000,PAPER_100:100,PAPER_100X:100") or "")
+    # separate variable so existing .env files with their own EXTRA_ACCOUNTS still get the Kraken accounts
+    kraken_accounts_raw: str = field(default_factory=lambda: _env("KRAKEN_ACCOUNTS", "KRAKEN_1K:1000,KRAKEN_100:100") or "")
 
     # --- strategy evaluation ----------------------------------------------------
     auto_disable_min_trades: int = field(default_factory=lambda: _int("AUTO_DISABLE_MIN_TRADES", 20))
@@ -181,7 +189,7 @@ class Settings:
         if self.is_synthetic:
             return {}
         out: dict[str, float] = {}
-        for part in self.extra_accounts_raw.split(","):
+        for part in (self.extra_accounts_raw + "," + self.kraken_accounts_raw).split(","):
             if ":" in part:
                 name, cap = part.split(":", 1)
                 name = name.strip().upper()

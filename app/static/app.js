@@ -26,7 +26,9 @@
     const seg = $("#acct-seg");
     if (!seg) return;
     seg.classList.toggle("hidden", accounts.length < 2);
-    seg.innerHTML = accounts.map((a) => `<button data-a="${esc(a.name)}" class="${a.name === account ? "active" : ""}" title="${num(a.risk_per_trade_pct, 1)} % Risiko pro Trade, max. ${a.max_open_positions} Positionen">${esc(a.label)}</button>`).join("");
+    const btn = (a) => `<button data-a="${esc(a.name)}" class="${a.name === account ? "active" : ""}" title="${num(a.risk_per_trade_pct, 1)} % Risiko pro Trade, max. ${a.max_open_positions} Positionen">${esc(a.label)}</button>`;
+    const base = accounts.filter((a) => !a.venue), kr = accounts.filter((a) => a.venue === "kraken_futures");
+    seg.innerHTML = base.map(btn).join("") + (kr.length ? `<span class="seg-sep" title="Nur Märkte, die es bei Kraken als Future gibt (echt shortbar in DE)">Kraken-Test</span>` + kr.map((a) => btn({ ...a, label: a.label.replace(/^Kraken /, "") })).join("") : "");
     seg.querySelectorAll("button").forEach((b) => (b.onclick = () => {
       account = b.dataset.a; try { localStorage.setItem("acct", account); } catch (e) {}
       seg.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));

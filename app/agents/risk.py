@@ -117,6 +117,11 @@ class RiskManager(Agent):
         self.cycle_id = cycle_id
         with self.task(f"{len(signal_ids)} Signal(e) prüfen") as res:
             limits = self.check_account_limits(account)
+            venue = self.st.risk_for(account).venue
+            if venue:  # loaded before the DB session below (it may write its cache)
+                from app.venues import tradeable
+
+                limits = {**limits, "_venue": venue, "_venue_symbols": tradeable(venue)}
             approved: list[int] = []
             vetoes: list[str] = []
             with session_scope() as s:
@@ -188,6 +193,13 @@ class RiskManager(Agent):
         chk("idempotent", "Signal noch nicht ausgeführt", not exists, cid)
         n_open = len(opens) + planned_count
         rp = st.risk_for(account)
+        if limits.get("_venue"):
+            vs = limits.get("_venue_symbols")
+            ok_v = sig.asset_class == "crypto" and vs is not None and sig.symbol in vs
+            chk("venue", "Markt bei Kraken als Future handelbar (Short möglich)", ok_v,
+                "Marktliste nicht geladen" if vs is None else
+                ("Aktien laufen nicht über Kraken" if sig.asset_class != "crypto" else
+                 ("gelistet" if ok_v else f"{sig.symbol} nicht gelistet")))
         chk("max_positions", f"Max. {rp.max_open_positions} offene Positionen", n_open < rp.max_open_positions, n_open)
         # direction balance: at most X % of the position slots may point the same way, so one market-wide
         # move cannot hit every position at once (the remaining slots stay free for the other side)
