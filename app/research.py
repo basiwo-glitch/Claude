@@ -135,6 +135,17 @@ SESSION_BLOCK = (16, 17, 18, 19)  # Berlin hours around the US open, the weakest
 GRID_SKIP = [(), SESSION_BLOCK]
 TRAIN_SHARE = 0.6
 MIN_TRAIN, MIN_TEST, MIN_EV = 40, 20, 0.05
+# The unseen test period must show the edge with some statistical weight, not just a positive average:
+# with 20 test trades a strategy WITHOUT any edge still reaches +0.05 R about 4 times in 10. Requiring a
+# t-statistic of 1.28 (90 % one-sided) cuts such lucky passes to about 1 in 10 per strategy and run.
+MIN_TEST_T = float(__import__("os").getenv("OPT_MIN_TSTAT", "1.28"))
+
+
+def t_stat(rs: list[float]) -> float:
+    if len(rs) < 2:
+        return 0.0
+    sd = float(np.std(rs, ddof=1))
+    return float(np.mean(rs)) / (sd / np.sqrt(len(rs))) if sd > 0 else 0.0
 ASSET_CLASSES = ("crypto", "stock")
 
 
@@ -253,17 +264,21 @@ def _choose(sname: str, train: dict, test: dict, verbose: bool = True) -> tuple[
     mean_tr, key = rows[0]
     te = _stats(test.get(key, []))
     _, tf, slv, tpv, trail, filt, hold, skip = key
-    ok = mean_tr >= MIN_EV and te["n"] >= MIN_TEST and te["mean"] is not None and te["mean"] >= MIN_EV
+    t_te = t_stat(test.get(key, []))
+    ok = (mean_tr >= MIN_EV and te["n"] >= MIN_TEST and te["mean"] is not None and te["mean"] >= MIN_EV
+          and t_te >= MIN_TEST_T)
     base = STRATEGIES[sname]
     cfg = {"timeframe": tf, "sl_atr": slv, "trail": trail, "htf_filter": filt,
            "max_hold_bars": base.max_hold_bars * hold, "skip_hours": list(skip), "active": ok}
     if tpv is not None:
         cfg["tp_atr"] = tpv
     ev = {"train_mean_r": round(mean_tr, 4), "train_n": len(train[key]),
-          "test_mean_r": None if te["mean"] is None else round(te["mean"], 4), "test_n": te["n"]}
+          "test_mean_r": None if te["mean"] is None else round(te["mean"], 4), "test_n": te["n"],
+          "test_t": round(t_te, 2)}
     if verbose:
         print(f"   -> {'AN' if ok else 'AUS'}: "
-              + ("bestätigt im ungesehenen Prüfzeitraum" if ok else "kein belastbarer Vorteil nach Kosten"))
+              + (f"bestätigt im ungesehenen Prüfzeitraum (t = {t_te:.2f})" if ok else
+                 f"kein belastbarer Vorteil nach Kosten (t = {t_te:.2f}, nötig {MIN_TEST_T})"))
     return cfg, ev
 
 
