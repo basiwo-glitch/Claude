@@ -11,6 +11,7 @@
 Konfiguration über Umgebungsvariablen (/etc/lifeos.env, von install.sh angelegt).
 """
 import hashlib
+import html
 import hmac
 import json
 import os
@@ -44,6 +45,10 @@ PASSWORD = env("LIFEOS_PASSWORD", "")
 NTFY_TOPIC = env("NTFY_TOPIC", "").strip()
 NTFY_SERVER = env("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
 SITE_URL = env("SITE_URL", "").strip()
+EDITION = (env("EDITION", "full") or "full").strip().lower()      # full | baukasten
+LANDING = env("LANDING", "1").strip() != "0" and EDITION == "full"  # öffentliche Seite /start + Warteliste
+LEGAL = {"name": env("LEGAL_NAME", "").strip(), "address": env("LEGAL_ADDRESS", "").strip(),
+         "email": env("LEGAL_EMAIL", "").strip()}
 CAL_TOKEN = env("CAL_TOKEN", "").strip()
 INTERNAL_TOKEN = env("INTERNAL_TOKEN", "").strip()
 TRADER_MCP_URL = env("TRADER_MCP_URL", "").strip()
@@ -721,6 +726,71 @@ button{background:linear-gradient(135deg,#3dffa8,#1fd1b2);color:#03140c;font-wei
 <body><form method="post" action="/login"><svg width="72" height="72" viewBox="0 0 32 32" fill="none" style="margin:auto;filter:drop-shadow(0 0 12px rgba(61,255,168,.5))"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13z" stroke="#28e0ff" stroke-width="1.2"/><path d="M16 8.5 23 12.5v7L16 23.5 9 19.5v-7z" fill="rgba(61,255,168,.18)" stroke="#3dffa8" stroke-width="1.2"/><circle cx="16" cy="16" r="2.2" fill="#3dffa8"/></svg>
 <h1>LIFE<span>//</span>OS</h1><input type="password" name="pw" placeholder="Passwort" autofocus autocomplete="current-password">{msg}<button>Entsperren</button><small>Bleibt 1 Jahr angemeldet</small></form></body></html>"""
 
+# ---------------------------------------------------------------- Landingpage + Warteliste
+WAIT_FILE = os.path.join(STATE_DIR, "waitlist.json")
+WAIT_HITS = {}
+WAIT_PROFILES = {"schule": "Schule", "studium": "Studium/Ausbildung", "arbeit": "Arbeit", "selbst": "Selbstständig", "andere": "Andere"}
+EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[A-Za-z]{2,24}$")
+
+
+def legal_ok():
+    return all(LEGAL.values())
+
+
+def wait_load():
+    try:
+        with open(WAIT_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+            return d if isinstance(d, list) else []
+    except (FileNotFoundError, ValueError):
+        return []
+
+
+def wait_save(items):
+    tmp = WAIT_FILE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(items, f, ensure_ascii=False)
+    os.replace(tmp, WAIT_FILE)
+
+
+def wait_add(body, ip):
+    if not LANDING:
+        raise ValueError("Warteliste ist aus")
+    if not legal_ok():
+        raise ValueError("Die Warteliste ist noch nicht freigeschaltet")
+    now = time.time()
+    hits = [t for t in WAIT_HITS.get(ip, []) if now - t < 600]
+    if len(hits) >= 5:
+        raise ValueError("Zu viele Versuche, bitte später nochmal")
+    WAIT_HITS[ip] = hits + [now]
+    if body.get("website"):  # Honigtopf-Feld für Bots
+        return {"ok": True}
+    email = str(body.get("email") or "").strip().lower()[:254]
+    if not EMAIL_RE.match(email):
+        raise ValueError("Bitte eine gültige E-Mail-Adresse eingeben")
+    if body.get("consent") is not True:
+        raise ValueError("Bitte der Datenschutzerklärung zustimmen")
+    prof = body.get("profile") if body.get("profile") in WAIT_PROFILES else "andere"
+    items = wait_load()
+    if any(x.get("email") == email for x in items):
+        return {"ok": True, "again": True}
+    if len(items) >= 20000:
+        raise ValueError("Warteliste ist gerade voll")
+    items.append({"email": email, "profile": prof, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "consent": "v1"})
+    wait_save(items)
+    return {"ok": True}
+
+
+def page_html(name):
+    with open(os.path.join(STATIC, name), encoding="utf-8") as f:
+        h = f.read()
+    rep = {"{{LEGAL_NAME}}": LEGAL["name"] or "[Name fehlt: LEGAL_NAME]", "{{LEGAL_ADDRESS}}": (LEGAL["address"] or "[Adresse fehlt: LEGAL_ADDRESS]").replace(" | ", "<br>"),
+           "{{LEGAL_EMAIL}}": LEGAL["email"] or "[E-Mail fehlt: LEGAL_EMAIL]", "{{LIVE}}": "1" if legal_ok() else "0"}
+    for k, v in rep.items():
+        h = h.replace(k, html.escape(v) if k != "{{LEGAL_ADDRESS}}" else "<br>".join(html.escape(x) for x in v.split("<br>")))
+    return h.encode()
+
+
 STATIC_FILES = {"/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
                 "/sw.js": ("sw.js", "text/javascript; charset=utf-8"),
                 "/icon-180.png": ("icon-180.png", "image/png"), "/icon-192.png": ("icon-192.png", "image/png"),
@@ -1241,6 +1311,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, "Nicht gefunden", "text/plain; charset=utf-8")
             with lock:
                 return self._send(200, build_ics(), "text/calendar; charset=utf-8")
+        if LANDING and path in ("/start", "/start/"):
+            return self._send(200, page_html("landing.html"), "text/html; charset=utf-8", cache="no-cache")
+        if LANDING and path in ("/rechtliches", "/impressum", "/datenschutz"):
+            return self._send(200, page_html("legal.html"), "text/html; charset=utf-8", cache="no-cache")
         if path.startswith("/api/internal/"):
             if not INTERNAL_TOKEN or not hmac.compare_digest(self.headers.get("X-Internal-Token", ""), INTERNAL_TOKEN):
                 return self._send(404, "Nicht gefunden", "text/plain; charset=utf-8")
@@ -1260,7 +1334,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, LOGIN.replace("{msg}", ""), "text/html; charset=utf-8")
         if path in ("/", "/index.html"):
             with open(os.path.join(STATIC, "index.html"), "rb") as f:
-                return self._send(200, f.read(), "text/html; charset=utf-8", cache="no-cache")
+                body = f.read()
+            if EDITION != "full":
+                body = body.replace(b"<head>", b'<head><script>window.LIFEOS_EDITION="' + EDITION.encode() + b'"</script>', 1)
+            return self._send(200, body, "text/html; charset=utf-8", cache="no-cache")
+        if path == "/api/waitlist":
+            items = wait_load()
+            return self._json({"on": LANDING, "live": legal_ok(), "n": len(items), "items": items})
         m = re.match(r"^/api/files/([a-f0-9]{24})$", path)
         if m:
             fp = file_path(m.group(1))
@@ -1281,7 +1361,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"server": True, "ntfy_topic": NTFY_TOPIC, "ntfy_server": NTFY_SERVER,
                                "cal_url": (SITE_URL.rstrip("/") + f"/cal/{CAL_TOKEN}.ics") if CAL_TOKEN and SITE_URL else None,
                                "live": bool(TRADER_MCP_URL), "site": SITE_URL, "files": True, "files_mb": files_mb(),
-                               "shortcut_url": (SITE_URL.rstrip("/") if SITE_URL else "") + "/s/" + shortcut_token()})
+                               "shortcut_url": (SITE_URL.rstrip("/") if SITE_URL else "") + "/s/" + shortcut_token(),
+                               "edition": EDITION, "landing": LANDING, "landing_live": legal_ok()})
         m = re.match(r"^/api/live/(trader|quoten)$", path)
         if m:
             try:
@@ -1308,6 +1389,14 @@ class Handler(BaseHTTPRequestHandler):
         ms = re.match(r"^/s/([A-Za-z0-9_-]{16,})$", path)
         if ms:
             return self._shortcut(ms.group(1), None)
+        if path == "/api/waitlist":
+            try:
+                body = json.loads(self._body()[:4096] or b"{}")
+                ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+                with lock:
+                    return self._json(wait_add(body if isinstance(body, dict) else {}, ip))
+            except ValueError as e:
+                return self._json({"ok": False, "error": str(e)}, 400)
         if path == "/api/internal/add":
             if not INTERNAL_TOKEN or not hmac.compare_digest(self.headers.get("X-Internal-Token", ""), INTERNAL_TOKEN):
                 return self._send(404, "Nicht gefunden", "text/plain; charset=utf-8")
@@ -1425,6 +1514,13 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.partition("?")[0]
         if not self.authed():
             return self._json({"error": "login"}, 401)
+        if path == "/api/waitlist":
+            em = urllib.parse.parse_qs(self.path.partition("?")[2]).get("email", [""])[0].strip().lower()
+            with lock:
+                items = wait_load()
+                rest = [x for x in items if x.get("email") != em]
+                wait_save(rest)
+            return self._json({"ok": True, "removed": len(items) - len(rest)})
         m = re.match(r"^/api/files/([a-f0-9]{24})$", path)
         if not m:
             return self._send(404, "Nicht gefunden", "text/plain; charset=utf-8")
