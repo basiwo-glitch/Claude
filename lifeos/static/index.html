@@ -1374,6 +1374,42 @@ html:not(.mo-off) .enline{stroke-dasharray:1200;animation:endraw 1.6s cubic-bezi
 .bodyc-sl{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:12px;border:1px solid rgba(143,125,255,.4);background:linear-gradient(90deg,rgba(143,125,255,.15),transparent);color:var(--ink);cursor:pointer;text-align:left}.bodyc-sl>svg{width:20px;height:20px;color:#b9a8ff}.bodyc-sl b{display:block;font-size:13.5px}.bodyc-sl em{font-style:normal;font-size:11.5px;color:var(--dim)}
 .bodyc-en{display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end;flex-wrap:wrap}.bodyc-en>span{font-size:13px;color:var(--dim)}.bodyc-en>div{display:flex;gap:6px}
 .bodyc-en button{background:none;border:1px solid var(--line);border-radius:10px;padding:6px 8px;cursor:pointer;color:var(--c)}.bodyc-en .enb{width:14px;height:24px;border-width:1.5px;border-radius:3px}.bodyc-en .enb::before{left:3px;width:5px;top:-4px;height:3px}
+
+/* ---- Baukasten ---- */
+.bksheet{max-width:640px!important}
+.bko{text-align:center}.bko.in>*{animation:nxup .55s cubic-bezier(.2,.9,.3,1) backwards}.bko.in>:nth-child(2){animation-delay:.05s}.bko.in>:nth-child(3){animation-delay:.1s}.bko.in>:nth-child(4){animation-delay:.15s}.bko.in>:nth-child(5){animation-delay:.2s}
+.bko h2{justify-content:center;margin:10px 0 6px;font-size:24px}.bko>.sub{max-width:460px;margin:0 auto 16px}.bko .f{text-align:left}
+.bko .btns{justify-content:center;margin-top:16px}.bko-next{width:100%;margin-top:14px;padding:13px!important}
+.bko-dots{display:flex;justify-content:center;gap:6px;margin-bottom:6px}.bko-dots i{width:26px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);transition:.4s}.bko-dots i.on{background:var(--g);box-shadow:0 0 8px var(--g)}
+.bko-core{position:relative;width:96px;height:96px;margin:8px auto 4px;display:grid;place-items:center}
+.bko-core span{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(61,255,168,.5);animation:bkring 3s linear infinite}.bko-core span:nth-child(2){inset:12px;border-color:rgba(40,224,255,.5);animation-duration:4.5s;animation-direction:reverse;border-style:dashed}.bko-core span:nth-child(3){inset:24px;border-color:rgba(169,139,255,.5);animation-duration:2.2s}
+@keyframes bkring{to{transform:rotate(360deg)}}.bko-core b{color:var(--g);filter:drop-shadow(0 0 10px var(--g))}.bko-core b svg{width:28px;height:28px}
+.bko-prof{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;text-align:left}
+.bko-prof button,.bko-mods button,.bko-ex button{position:relative;display:grid;gap:3px;align-content:start;padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--ink);cursor:pointer;text-align:left;transition:border-color .25s,box-shadow .25s,background .25s,transform .25s;font:inherit}
+.bko-prof button{animation:nxpop .5s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--i) * .06s)}
+.bko-prof button i{color:var(--c)}.bko-prof button i svg{width:22px;height:22px}.bko-prof b,.bko-mods b,.bko-ex b{font:600 14px var(--fd)}.bko-prof span,.bko-mods span,.bko-ex span{font-size:11.5px;color:var(--dim);line-height:1.35}
+.bko-prof button:hover,.bko-mods button:hover,.bko-ex button:hover{transform:translateY(-2px)}
+.bko-prof button.on{border-color:var(--g);background:rgba(61,255,168,.08);box-shadow:0 0 22px rgba(61,255,168,.2)}.bko-prof button.on i{color:var(--g)}
+.bko-mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px;text-align:left}
+.bko-mods button{animation:nxpop .45s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--i) * .035s);opacity:.55}
+.bko-mods button i{color:var(--acc)}.bko-mods button i svg{width:20px;height:20px}
+.bko-mods button.on{opacity:1;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,transparent);box-shadow:0 0 20px color-mix(in srgb,var(--acc) 22%,transparent)}
+.bko-mods em,.bko-ex em{position:absolute;top:10px;right:10px;width:30px;height:17px;border-radius:9px;background:rgba(255,255,255,.12);transition:.25s}
+.bko-mods em::after,.bko-ex em::after{content:'';position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#9aa9b2;transition:.25s cubic-bezier(.3,1.5,.5,1)}
+.bko-mods button.on em{background:var(--acc)}.bko-ex button.on em{background:var(--g)}.bko-mods button.on em::after,.bko-ex button.on em::after{left:15px;background:#04110a}
+.bko-ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:8px;text-align:left}.bko-ex button{opacity:.6}.bko-ex button.on{opacity:1;border-color:rgba(61,255,168,.5)}
+.bkas{position:fixed;inset:0;z-index:9500;background:radial-gradient(circle at center,#06131c,#02060a 75%);animation:nxin .4s ease-out}.bkas.out{animation:nxout .5s ease-in forwards}
+.bkas canvas{position:absolute;inset:0;width:100%;height:100%}
+.bkas-tile{position:absolute;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:rgba(4,14,22,.9);border:1.5px solid var(--c);box-shadow:0 0 22px color-mix(in srgb,var(--c) 50%,transparent)}.bkas-tile svg{width:24px;height:24px}
+.bkas-t{position:absolute;left:0;right:0;bottom:14vh;text-align:center}.bkas-t b{display:block;font:600 13px var(--fm);letter-spacing:.2em;text-transform:uppercase;color:var(--g)}.bkas-t span{display:block;font:600 24px var(--fd);margin-top:8px;min-height:30px}
+.bkp-prof{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.bkp-prof .chip svg{width:14px;height:14px;margin-right:4px;vertical-align:-2px}
+.bkp-mods button{opacity:.5}
+.bkstart{border-color:rgba(61,255,168,.35)!important}.bks-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden;margin:2px 0 12px}.bks-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--c));box-shadow:0 0 10px var(--g);animation:nxbar 1s cubic-bezier(.2,.8,.2,1) backwards}
+.bks-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+.bks{display:grid;grid-template-columns:28px 1fr;column-gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--ink);font:inherit;cursor:pointer;animation:tpin .4s backwards;animation-delay:calc(var(--i) * .05s)}
+.bks>span{grid-row:span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--g);font:700 12px var(--fm);color:var(--g)}.bks>span svg{width:15px;height:15px}
+.bks b{font-size:13.5px}.bks em{font-style:normal;font-size:11.5px;color:var(--dim)}.bks.ok{opacity:.55;cursor:default}.bks.ok>span{background:var(--g);color:#04110a}.bks.ok b{text-decoration:line-through}
+.wlwarn{margin-top:10px;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,181,71,.45);background:rgba(255,181,71,.08);font-size:12.5px;color:var(--o)}
 </style>
 <script>
 {
@@ -1871,12 +1907,12 @@ const SUB = { daily: 'today', school: 'overview', fitness: 'overview', finance: 
 let route = 'dashboard';
 
 function navHTML() {
-  return MODS.map((m, i) => `${i === 8 ? '<div class="navsep"></div>' : ''}<a class="nav ${route === m.id ? 'on' : ''}" href="#${m.id}">${ic(m.ic)}${m.n}</a>`).join('');
+  return visMods().map((m, i, arr) => `${(m.id === 'ai' || (m.id === 'settings' && !arr.some(x => x.id === 'ai'))) ? '<div class="navsep"></div>' : ''}<a class="nav ${route === m.id ? 'on' : ''}" href="#${m.id}">${ic(m.ic)}${m.n}</a>`).join('');
 }
 function tabHTML() {
   const inTabs = ['dashboard', 'daily', 'ai'].includes(route);
   const b = ([id, n, i]) => `<button class="${route === id || (id === 'more' && !inTabs) ? 'on' : ''}" data-act="${id === 'more' ? 'more' : 'go'}" data-v="${id}" aria-label="${n}">${ic(i)}<span>${n}</span></button>`;
-  return [['dashboard', 'Start', 'home'], ['daily', 'Alltag', 'cal']].map(b).join('') + `<button class="fab" data-act="quick" aria-label="Schnell hinzufügen">${ic('plus')}</button>` + [['ai', 'KI', 'spark'], ['more', 'Module', 'grid']].map(b).join('');
+  return [['dashboard', 'Start', 'home'], ['daily', 'Alltag', 'cal']].map(b).join('') + `<button class="fab" data-act="quick" aria-label="Schnell hinzufügen">${ic('plus')}</button>` + [modOn('ai') ? ['ai', 'KI', 'spark'] : (() => { const m = visMods().find(x => ['school', 'projects', 'fitness', 'finance', 'habits', 'sleep', 'people', 'goals'].includes(x.id)) || MODS.find(x => x.id === 'settings'); return [m.id, m.n.split(' ')[0], m.ic]; })(), ['more', 'Module', 'grid']].map(b).join('');
 }
 function seg(mod, tabs) { return `<div class="seg" role="tablist">${tabs.map(([v, l]) => `<button role="tab" class="${SUB[mod] === v ? 'on' : ''}" data-act="sub" data-m="${mod}" data-v="${v}">${l}</button>`).join('')}</div>`; }
 function panel(title, body, { span = 's4', acc, more, moreAct, cls = '', id = '' } = {}) {
@@ -1889,7 +1925,7 @@ function demoBanner() {
 
 function render() {
   const [h, hs] = location.hash.slice(1).split('/');
-  route = MODS.some(m => m.id === h) ? h : 'dashboard';
+  route = MODS.some(m => m.id === h) && modOn(h) ? h : 'dashboard';
   if (hs && route === h && SUB[h] !== hs) { SUB[h] = hs; history.replaceState(null, '', '#' + h); }
   const m = MODS.find(x => x.id === route);
   CH = {}; chN = 0;
@@ -1923,7 +1959,7 @@ Object.assign(ACT, {
   sub: d => { SUB[d.m] = d.v; render(); },
   closeSheet: () => closeSheet(),
   goAI: () => ACT.go({ v: 'ai' }),
-  more: () => openSheet(`<h2><span>Alle Module</span><button class="xbtn" data-act="closeSheet" aria-label="Schließen">${ic('x')}</button></h2><div class="qgrid">${MODS.map(m => `<button data-act="goClose" data-v="${m.id}">${ic(m.ic)}${m.n}</button>`).join('')}</div>`),
+  more: () => openSheet(`<h2><span>Alle Module</span><button class="xbtn" data-act="closeSheet" aria-label="Schließen">${ic('x')}</button></h2><div class="qgrid">${visMods().map(m => `<button data-act="goClose" data-v="${m.id}">${ic(m.ic)}${m.n}</button>`).join('')}</div>`),
   goClose: d => { closeSheet(); ACT.go(d); },
   quick: () => openSheet(`<h2><span>Schnell hinzufügen</span><button class="xbtn" data-act="closeSheet" aria-label="Schließen">${ic('x')}</button></h2><div class="qgrid">
     ${[['task', 'Aufgabe', 'check'], ['event', 'Termin', 'cal'], ['tx', 'Buchung', 'wallet'], ['workout', 'Workout', 'bolt'], ['note', 'Notiz', 'note'], ['study', 'Lerneinheit', 'book'], ['grade', 'Note', 'trend'], ['metric', 'Körper / Test', 'ball'], ['goal', 'Ziel', 'target']].map(([k, l, i]) => `<button data-act="qa" data-v="${k}">${ic(i)}${l}</button>`).join('')}</div>`),
@@ -1996,6 +2032,7 @@ function timeline(items, empty = 'Nichts geplant') {
 
 /* ---------- onboarding ---------- */
 function onboarding() {
+  if (!isFull()) return bkOnboarding();
   openSheet(`<div style="text-align:center;padding:6px 0 4px">
     <svg width="64" height="64" viewBox="0 0 32 32" fill="none" style="filter:drop-shadow(0 0 12px rgba(61,255,168,.5))"><path d="M16 2 29 9.5v13L16 30 3 22.5v-13z" stroke="#28e0ff" stroke-width="1.2"/><path d="M16 8.5 23 12.5v7L16 23.5 9 19.5v-7z" fill="rgba(61,255,168,.18)" stroke="#3dffa8" stroke-width="1.2"/><circle cx="16" cy="16" r="2.2" fill="#3dffa8"/></svg>
     <h2 style="justify-content:center;margin:12px 0 6px;font-size:24px">LIFE//OS initialisieren</h2>
@@ -2015,6 +2052,7 @@ function onboarding() {
   sheetLocked = true;
 }
 function onCloudChecked() {
+  if (!S.meta.init && !isFull() && !$('#bko')) { sheetLocked = false; closeSheet(); bkOnboarding(); return; }
   if (S.meta.init) { if (sheetLocked) { sheetLocked = false; closeSheet(); } render(); return; }
   const st = $('#obst'); if (st) { st.innerHTML = ''; ['#obstart', '#obempty', '#obdemo'].forEach(s => { const b = $(s); if (b) b.disabled = false; }); }
   else onboarding();
@@ -2296,12 +2334,14 @@ function modStat(id) {
     habits: () => { const p = A.habitDay(t); return `${p == null ? '—' : Math.round(p * 100) + ' %'} heute`; },
     goals: () => `${S.goals.filter(g => !g.done).length} offen`,
     ai: () => store.ai ? 'Claude aktiv' : 'offline',
-    settings: () => store.db ? 'Cloud-Sync' : 'lokal',
-  })[id]();
+    settings: () => SV.on ? 'Server-Sync' : store.db ? 'Cloud-Sync' : 'lokal',
+    sleep: () => { const s = S.sleep.slice().sort((a, b) => b.date.localeCompare(a.date))[0]; return s ? `${fmtH(slDur(s.bed, s.wake))} letzte Nacht` : 'Schlafplan'; },
+    people: () => { const n = S.people.map(p => bdNext(p)).filter(b => b && b.n <= 30).length; return n ? `${n} Geburtstag${n > 1 ? 'e' : ''} in 30 T.` : `${S.people.length} Personen`; },
+  }[id] || (() => ''))();
 }
 const MODCOL = { dashboard: '#28e0ff', daily: '#28e0ff', school: '#5b8cff', fitness: '#3dffa8', finance: '#ffb547', projects: '#a98bff', habits: '#3dffa8', goals: '#a98bff', ai: '#a98bff', settings: '#8aa0ad' };
 ACT.more = () => openSheet(`<h2><span>Module</span><button class="xbtn" data-act="closeSheet" aria-label="Schließen">${ic('x')}</button></h2>
-  <div class="mgrid">${MODS.map(m => `<button class="mtile ${route === m.id ? 'on' : ''}" style="--acc:${MODCOL[m.id]}" data-act="goClose" data-v="${m.id}">${ic(m.ic)}<b>${m.n}</b><span>${esc(modStat(m.id))}</span></button>`).join('')}</div>
+  <div class="mgrid">${visMods().map(m => `<button class="mtile ${route === m.id ? 'on' : ''}" style="--acc:${MODCOL[m.id]}" data-act="goClose" data-v="${m.id}">${ic(m.ic)}<b>${m.n}</b><span>${esc(modStat(m.id))}</span></button>`).join('')}</div>
   <div class="sg" style="padding:16px 2px 8px">Verknüpfte Apps</div><div class="lgrid one">${allLinks().map(l => linkTile(l, false)).join('')}</div>
   <button class="btn" style="width:100%;margin-top:12px" data-act="spotFromSheet">${ic('grid')}Spotlight öffnen</button>`);
 ACT.spotFromSheet = () => { closeSheet(); openSpot(); };
@@ -2320,7 +2360,7 @@ function spotItems(qRaw) {
     .filter(a => has(a[0])).forEach(a => out.push({ g: 'Aktionen', t: a[0], ic: a[1], c: '#28e0ff', run: a[2] }));
   allLinks().filter(l => l.url && (has(l.name) || has(l.desc) || has('app') || has('website'))).forEach(l => out.push({ g: 'Apps', t: l.name, m: (l.desc ? l.desc + ' · ' : '') + hostOf(l.url), ic: l.icon || 'link', c: l.color, href: l.url }));
   allLinks().filter(l => !l.url && has(l.name)).forEach(l => out.push({ g: 'Apps', t: `${l.name} verknüpfen`, m: 'Adresse eintragen', ic: 'link', c: l.color, run: () => linkForm(l) }));
-  MODS.filter(m => has(m.n) || has(m.sub)).forEach(m => out.push({ g: 'Module', t: m.n, m: m.sub, ic: m.ic, c: MODCOL[m.id], run: go(m.id) }));
+  visMods().filter(m => has(m.n) || has(m.sub)).forEach(m => out.push({ g: 'Module', t: m.n, m: m.sub, ic: m.ic, c: MODCOL[m.id], run: go(m.id) }));
   if (q) {
     S.tasks.filter(x => has(x.title) || has(x.notes)).sort((a, b) => a.done - b.done).slice(0, 6).forEach(x => out.push({ g: 'Aufgaben', t: x.title, m: (x.done ? 'Erledigt' : x.due ? relDay(x.due) : 'Ohne Datum') + ' · ' + (AREAS[x.area]?.[0] || ''), ic: 'check', c: AREAS[x.area]?.[1], run: () => taskForm(x) }));
     S.events.filter(e => e.date >= addD(today(), -7) && (has(e.title) || has(e.loc))).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5).forEach(e => out.push({ g: 'Termine', t: e.title, m: fmtDL(e.date) + (e.time ? ' · ' + e.time : ''), ic: 'cal', c: '#28e0ff', run: () => eventForm(e) }));
@@ -2380,7 +2420,7 @@ function motionPanel() {
 
 /* ---------- nach jedem Rendern ---------- */
 let moRoute = '', moFreshT = null, moIO = null;
-function motionAfter(fresh) { if (typeof nowAfter === 'function') nowAfter(); if (typeof skyStart === 'function') skyStart(); if (typeof hqStart === 'function') hqStart(); if (typeof bdConfStart === 'function') bdConfStart();
+function motionAfter(fresh) { if (typeof nowAfter === 'function') nowAfter(); if (typeof skyStart === 'function') skyStart(); if (typeof hqStart === 'function') hqStart(); if (typeof bdConfStart === 'function') bdConfStart(); if (typeof bkSyncFeat === 'function') bkSyncFeat();
   const v = $('#view'), lvl = motionLevel();
   clearTimeout(moFreshT);
   if (fresh && lvl !== 'off') { v.classList.add('fresh'); moFreshT = setTimeout(() => v.classList.remove('fresh'), 2400); } else v.classList.remove('fresh');
@@ -4653,7 +4693,7 @@ Object.assign(ACT, {
 });
 
 V.dashboard = () => {
-  const t = today(), sc = A.scores(), li = A.lifeIndex(), axes = Object.keys(sc);
+  const t = today(), sc = A.scores(), li = A.lifeIndex(), axes = Object.keys(sc).filter(a => ({ Habits: 'habits', Fitness: 'fitness', Finance: 'finance', School: 'school', Goals: 'goals' })[a] ? modOn(({ Habits: 'habits', Fitness: 'fitness', Finance: 'finance', School: 'school', Goals: 'goals' })[a]) : true);
   const dt = A.dueToday(), od = A.overdue();
   const nextEx = S.exams.filter(e => e.date >= t).sort((a, b) => a.date.localeCompare(b.date))[0];
   const hDone = S.habits.filter(h => A.habitDone(h, t)).length;
@@ -4665,16 +4705,16 @@ V.dashboard = () => {
       <div><div class="sub mono" style="color:var(--c)">${esc(new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))} · KW ${isoWeek(t)}</div>
       <h2 class="greet" style="font-size:clamp(28px,4.4vw,46px);margin:8px 0 8px;letter-spacing:-.02em">${greet()}${S.meta.name ? `, <span class="nm">${esc(S.meta.name)}</span>` : ''}.</h2>
       <p class="dim" style="margin:0;max-width:60ch">${summary || 'Ein leeres Blatt. Leg deine erste Aufgabe mit dem + an.'}</p>
-      <button class="jvbtn ${S.meta.dayStart === t ? '' : 'fresh'}" data-act="dayStart"><i></i>${S.meta.dayStart === t ? 'Tagesstart wiederholen' : 'Tagesstart'}</button></div>
+      ${featOn('daystart') ? `<button class="jvbtn ${S.meta.dayStart === t ? '' : 'fresh'}" data-act="dayStart"><i></i>${S.meta.dayStart === t ? 'Tagesstart wiederholen' : 'Tagesstart'}</button>` : ''}</div>
       <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
         <div class="orbit"><svg class="o o1" viewBox="0 0 150 150" fill="none" aria-hidden="true"><circle cx="75" cy="75" r="72" stroke="rgba(40,224,255,.22)" stroke-dasharray="2 6"/><circle cx="75" cy="3" r="2.5" fill="#28e0ff"/></svg><svg class="o o2" viewBox="0 0 150 150" fill="none" aria-hidden="true"><circle cx="75" cy="75" r="66" stroke="rgba(169,139,255,.25)" stroke-dasharray="40 14 4 14"/></svg><svg class="o o3" viewBox="0 0 150 150" fill="none" aria-hidden="true"><path d="M75 6 A69 69 0 0 1 144 75" stroke="rgba(61,255,168,.5)" stroke-width="1.2" stroke-linecap="round"/></svg>${ring(118, li ?? 0, li == null ? '#56707e' : li >= 75 ? '#3dffa8' : li >= 50 ? '#28e0ff' : '#ffb547', li == null ? '—' : Math.round(li), 'LIFE-INDEX')}</div>
         <div style="display:grid;gap:4px;flex:1;min-width:150px"><div class="big num" id="bigclock" style="color:var(--ink);text-shadow:0 0 24px rgba(40,224,255,.35);font-size:clamp(28px,7vw,46px)">--:--:--</div><div class="sub">Der Life-Index ist der Schnitt deiner sechs Bereichswerte – live aus deinen Daten.</div></div>
       </div>
       <div class="kpis">
         <div class="kpi" data-act="go" data-v="daily" style="cursor:pointer"><span>Aufgaben heute</span><b>${S.tasks.filter(x => x.doneAt === t).length}<em> / ${dt.length + S.tasks.filter(x => x.doneAt === t && x.due === t).length || 0} erledigt</em></b></div>
-        <div class="kpi" data-act="go" data-v="habits" style="cursor:pointer"><span>Gewohnheiten</span><b>${hDone}<em> / ${S.habits.length}</em></b></div>
-        <div class="kpi" data-act="go" data-v="fitness" style="cursor:pointer"><span>Workouts · 7 T.</span><b>${wk}<em> / ${S.meta.wkTarget}</em></b></div>
-        <div class="kpi" data-act="go" data-v="finance" style="cursor:pointer"><span>Kontostand <span class="lbl-act" style="font-size:10px">IST</span></span><b class="${bal < 0 ? 'dn' : ''}">${money(bal, 0)}</b></div>
+        ${modOn('habits') ? `<div class="kpi" data-act="go" data-v="habits" style="cursor:pointer"><span>Gewohnheiten</span><b>${hDone}<em> / ${S.habits.length}</em></b></div>` : ''}
+        ${modOn('fitness') ? `<div class="kpi" data-act="go" data-v="fitness" style="cursor:pointer"><span>Workouts · 7 T.</span><b>${wk}<em> / ${S.meta.wkTarget}</em></b></div>` : ''}
+        ${modOn('finance') ? `<div class="kpi" data-act="go" data-v="finance" style="cursor:pointer"><span>Kontostand <span class="lbl-act" style="font-size:10px">IST</span></span><b class="${bal < 0 ? 'dn' : ''}">${money(bal, 0)}</b></div>` : ''}
       </div>
     </div>
     <div>${chart((w, h) => radar(w, h, { axes: axes.map(a => ({ Tasks: 'Aufgaben', Habits: 'Gewohnheiten', Fitness: 'Fitness', Finance: 'Finanzen', School: 'Schule', Goals: 'Ziele' })[a] || a), vals: axes.map(a => sc[a]) }), 330)}</div>
@@ -4722,7 +4762,8 @@ V.dashboard = () => {
     <div class="s6"><div class="sub" style="margin-bottom:6px">Gewohnheits-Quote %</div>${chart((w, h) => lineChart(w, h, { series: [{ v: d14.map(d => { const x = A.habitDay(d); return x == null ? null : Math.round(x * 100); }), c: '#3dffa8', fill: true }], labels: d14.map(d => pd(d).getDate()), min: 0, max: 100 }), 150)}</div></div>
     <div class="kpis" style="margin-top:12px"><div class="kpi"><span>Erledigt diese Woche</span><b>${S.tasks.filter(x => x.done && x.doneAt >= weekStart(t)).length}</b></div><div class="kpi"><span>Offene Aufgaben</span><b>${A.openTasks().length}</b></div><div class="kpi"><span>Lernen · 7 T.</span><b>${sum(range(7, i => A.studyMin(addD(t, -i))))}<em> Min.</em></b></div><div class="kpi"><span>Gewohnh. · 7 T.</span><b>${A.habitPct(7) == null ? '—' : pct(A.habitPct(7)) + ' %'}</b></div></div>`, { span: 's7', acc: 'var(--c)' });
 
-  return `<div class="grid">${installHint()}${quickBar()}${nowCard()}${bdayCockpit()}${bodyCockpit()}${topStrip()}${nightCard()}${hero}${readyPanel('s12', 2)}${missionPanel()}${recapPanel()}${kinetPanel()}${liveCockpitPanel()}${linksPanel()}${agenda}${tasks}${habits}${insights}${deadlines}${goals}${fit}${fin}${proj}${prod}${schoolMini()}</div>`;
+  const M = modOn, F = isFull();
+  return `<div class="grid">${F || S.meta.bkStartHidden ? installHint() : ''}${bkStart()}${quickBar()}${nowCard()}${M('people') ? bdayCockpit() : ''}${M('sleep') ? bodyCockpit() : ''}${topStrip()}${featOn('night') ? nightCard() : ''}${hero}${M('school') ? readyPanel('s12', 2) : ''}${F ? missionPanel() : ''}${recapPanel()}${kinetPanel()}${F ? liveCockpitPanel() + linksPanel() : ''}${agenda}${tasks}${M('habits') ? habits : ''}${insights}${deadlines}${M('goals') ? goals : ''}${M('fitness') ? fit : ''}${M('finance') ? fin : ''}${M('projects') ? proj : ''}${prod}${M('school') ? schoolMini() : ''}</div>`;
 };
 function schoolMini() {
   const t = today(), ex = S.exams.filter(e => e.date >= t).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
@@ -5225,7 +5266,7 @@ function fitBody() {
    FINANCES — strictly separates ACTUAL / PLANNED / HYPOTHETICAL
    ===================================================================== */
 const LBL = { act: '<span class="tag lbl-act">IST</span>', plan: '<span class="tag lbl-plan">GEPLANT</span>', hyp: '<span class="tag lbl-hyp">HYPOTHETISCH</span>', est: '<span class="tag" style="color:var(--o)">SCHÄTZUNG</span>' };
-V.finance = () => seg('finance', [['overview', 'Übersicht'], ['tx', 'Buchungen'], ['budget', 'Budget'], ['savings', 'Sparziele'], ['invest', 'Investments'], ['live', 'Live: Trader & Quoten'], ['proj', 'Prognose']]) + (({ overview: finOverview, tx: finTx, budget: finBudget, savings: finSavings, invest: finInvest, live: finLive, proj: finProj })[SUB.finance] || finOverview)();
+V.finance = () => seg('finance', [['overview', 'Übersicht'], ['tx', 'Buchungen'], ['budget', 'Budget'], ['savings', 'Sparziele'], ['invest', 'Investments'], ...(isFull() ? [['live', 'Live: Trader & Quoten']] : []), ['proj', 'Prognose']]) + (({ overview: finOverview, tx: finTx, budget: finBudget, savings: finSavings, invest: finInvest, live: finLive, proj: finProj })[SUB.finance] || finOverview)();
 const ym = (off = 0) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + off); return ds(d).slice(0, 7); };
 const ymLabel = y => MON[+y.slice(5, 7) - 1] + ' ' + y.slice(2, 4);
 const holdVal = h => (+h.units || 0) * (+h.price || 0);
@@ -5949,6 +5990,175 @@ const DRAGON = (() => {
 })();
 ACT.dragonToggle = () => { const on = dragonOn(); try { localStorage.setItem(DGK, on ? 'off' : 'on'); } catch (e) { } toast(on ? 'Drache schläft' : 'Drache ist wach'); render(); };
 /* =====================================================================
+   BAUKASTEN
+   - Edition "baukasten" (für andere Nutzer): eigene Einrichtung mit
+     Profil (Schule, Studium, Arbeit, Selbstständig, Alles), Modul-Auswahl,
+     Extras, und einer Aufbau-Animation (Module fliegen in ein Hex-Netz)
+   - In beiden Editionen: Module unter System → Baukasten an/aus
+   - Erste-Schritte-Karte im Cockpit je nach gewählten Modulen
+   ===================================================================== */
+const edition = () => window.LIFEOS_EDITION || (SV.cfg && SV.cfg.edition) || 'full';
+const isFull = () => edition() === 'full';
+const BK_CORE = ['dashboard', 'settings'];
+const BK_MODS = [
+  ['daily', 'Kalender, To-dos, Smart-Woche'], ['school', 'Stundenplan, Hausaufgaben, Klausuren, Noten, Karteikarten'], ['fitness', 'Trainingspläne, Workouts, Werte'],
+  ['sleep', 'Schlafplan, Energie, Hochphasen'], ['finance', 'Ausgaben, Budget, Sparziele'], ['projects', 'Projekte, Meilensteine, Logbuch'],
+  ['people', 'Geburtstage, Kontakte, Geschenkideen'], ['habits', 'Gewohnheiten mit Serien'], ['goals', 'Ziele, Vision, Meilensteine'], ['ai', 'KI-Assistent (nur in Claude)']];
+const BK_PROFILES = [
+  ['schule', 'Schule', 'book', 'Stundenplan, Klausuren, Lernen, Sport', ['daily', 'school', 'fitness', 'sleep', 'habits', 'goals', 'people']],
+  ['studium', 'Studium / Ausbildung', 'flag', 'Vorlesungen, Prüfungen, Geld, Routinen', ['daily', 'school', 'finance', 'sleep', 'habits', 'goals', 'people', 'fitness']],
+  ['arbeit', 'Arbeit', 'layers', 'Projekte, Termine, Ausgleich, Finanzen', ['daily', 'projects', 'finance', 'fitness', 'sleep', 'habits', 'goals', 'people']],
+  ['selbst', 'Selbstständig', 'bolt', 'Projekte, Kunden, Umsatz, Fokus', ['daily', 'projects', 'finance', 'people', 'goals', 'habits', 'sleep']],
+  ['alles', 'Alles', 'grid', 'Jedes Modul, später abschalten', BK_MODS.map(m => m[0]).filter(m => m !== 'ai')]];
+const BK_EXTRAS = [['spider', 'KI-Spinne', 'Krabbelt durch die App und reagiert auf dich'], ['dragon', 'KI-Drache', 'Neon-Drache, fliegt zu allem, was du erledigst'], ['daystart', 'Tagesstart', 'Morgens ein gesprochenes Briefing'], ['night', 'Tagesabschluss', 'Abendritual mit Sternenhimmel']];
+function modOn(id) {
+  if (BK_CORE.includes(id)) return true;
+  if (id === 'ai' && !isFull() && !store.ai) return false;
+  const m = S.meta && S.meta.mods; return !Array.isArray(m) || m.includes(id);
+}
+function featOn(k) {
+  if (k === 'spider' || k === 'dragon') { try { return localStorage.getItem('lifeos.' + k) !== 'off'; } catch (e) { return true; } }
+  return !(S.meta.feat && S.meta.feat[k] === false);
+}
+function setFeat(k, on) {
+  if (k === 'spider' || k === 'dragon') { try { localStorage.setItem('lifeos.' + k, on ? 'on' : 'off'); } catch (e) { } }
+  S.meta.feat = Object.assign({}, S.meta.feat, { [k]: !!on }); save('meta');
+}
+/* Spinne/Drache: Auswahl gilt auf allen Geräten (Konto), lokal nur gespiegelt */
+function bkSyncFeat() { const f = S.meta && S.meta.feat || {}; ['spider', 'dragon'].forEach(k => { if (typeof f[k] === 'boolean') { try { const want = f[k] ? 'on' : 'off'; if (localStorage.getItem('lifeos.' + k) !== want) localStorage.setItem('lifeos.' + k, want); } catch (e) { } } }); }
+['spider', 'dragon'].forEach(k => { const key = k + 'Toggle', orig = ACT[key]; if (orig) ACT[key] = (...a) => { let cur = 'on'; try { cur = localStorage.getItem('lifeos.' + k) || 'on'; } catch (e) { } S.meta.feat = Object.assign({}, S.meta.feat, { [k]: cur === 'off' }); save('meta'); orig(...a); }; });
+const visMods = () => MODS.filter(m => modOn(m.id));
+
+/* ---------------- Einrichtung (Edition Baukasten) ---------------- */
+const BKO = { step: 0, name: '', prof: null, mods: [], feat: { spider: true, dragon: true, daystart: true, night: true } };
+function bkOnboarding() {
+  BKO.step = 0;
+  openSheet('<div class="bko" id="bko"></div>', sh => { sh.classList.add('bksheet'); bkoDraw(); });
+  sheetLocked = true;
+}
+function bkoDraw() {
+  const el = $('#bko'); if (!el) return; const st = BKO.step;
+  const dots = `<div class="bko-dots">${range(3, i => `<i class="${i <= st ? 'on' : ''}"></i>`).join('')}</div>`;
+  if (st === 0) el.innerHTML = `${dots}<div class="bko-core"><span></span><span></span><span></span><b>${ic('spark')}</b></div><h2>Bau dir dein LIFE//OS</h2><p class="sub">Du wählst, was du brauchst. Alles andere bleibt aus und lässt sich später jederzeit unter System → Baukasten ändern. Deine Daten liegen privat und synchronisieren sich zwischen deinen Geräten.</p>
+    <label class="f">Wie soll dich das System nennen?<input id="bkname" placeholder="Dein Name" autocomplete="given-name" value="${esc(BKO.name)}"></label>
+    <button class="btn pri bko-next" data-bk="next">Los geht's</button>`;
+  if (st === 1) el.innerHTML = `${dots}<h2>Wofür nutzt du es vor allem?</h2><p class="sub">Das stellt passende Module ein. Du kannst im nächsten Schritt alles ändern.</p>
+    <div class="bko-prof">${BK_PROFILES.map(([id, n, i, d], k) => `<button class="${BKO.prof === id ? 'on' : ''}" data-bk="prof" data-v="${id}" style="--i:${k}"><i>${ic(i)}</i><b>${n}</b><span>${d}</span></button>`).join('')}</div>
+    <div class="btns"><button class="btn" data-bk="back">Zurück</button><button class="btn pri" data-bk="next" ${BKO.prof ? '' : 'disabled'}>Weiter</button></div>`;
+  if (st === 2) el.innerHTML = `${dots}<h2>Deine Module</h2><p class="sub">${BKO.mods.length} von ${BK_MODS.length - (store.ai ? 0 : 1)} aktiv · Cockpit und System sind immer dabei.</p>
+    <div class="bko-mods">${BK_MODS.filter(([id]) => id !== 'ai' || store.ai).map(([id, d], k) => { const m = MODS.find(x => x.id === id); return `<button class="${BKO.mods.includes(id) ? 'on' : ''}" data-bk="mod" data-v="${id}" style="--i:${k};--acc:${MODCOL[id] || 'var(--g)'}"><i>${ic(m.ic)}</i><b>${m.n}</b><span>${d}</span><em></em></button>`; }).join('')}</div>
+    <div class="sg" style="margin-top:14px">Extras</div><div class="bko-ex">${BK_EXTRAS.map(([id, n, d]) => `<button class="${BKO.feat[id] ? 'on' : ''}" data-bk="feat" data-v="${id}"><b>${n}</b><span>${d}</span><em></em></button>`).join('')}</div>
+    <div class="btns"><button class="btn" data-bk="back">Zurück</button><button class="btn pri" data-bk="done" ${BKO.mods.length ? '' : 'disabled'}>${ic('spark')}System aufbauen</button></div>`;
+  el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-bk]'); if (!b) return; const a = b.dataset.bk, v = b.dataset.v;
+  if (a === 'next') { if (BKO.step === 0) BKO.name = ($('#bkname') || {}).value?.trim() || ''; BKO.step++; bkoDraw(); }
+  if (a === 'back') { BKO.step--; bkoDraw(); }
+  if (a === 'prof') { BKO.prof = v; BKO.mods = BK_PROFILES.find(p => p[0] === v)[4].slice(); bkoDraw(); }
+  if (a === 'mod') { BKO.mods = BKO.mods.includes(v) ? BKO.mods.filter(x => x !== v) : [...BKO.mods, v]; b.classList.toggle('on'); const s = $('.bko .sub'); if (s) s.textContent = `${BKO.mods.length} von ${BK_MODS.length - (store.ai ? 0 : 1)} aktiv · Cockpit und System sind immer dabei.`; const d = $('[data-bk=done]'); if (d) d.disabled = !BKO.mods.length; }
+  if (a === 'feat') { BKO.feat[v] = !BKO.feat[v]; b.classList.toggle('on'); }
+  if (a === 'done') bkFinish();
+});
+function bkFinish() {
+  const tiles = $$('.bko-mods button.on').map(b => ({ r: b.getBoundingClientRect(), html: b.querySelector('i').innerHTML, c: getComputedStyle(b).getPropertyValue('--acc') }));
+  S = blank(); S.meta.name = BKO.name; S.meta.init = true; S.meta.mods = BKO.mods.slice(); S.meta.profile = BKO.prof;
+  S.meta.feat = { daystart: BKO.feat.daystart, night: BKO.feat.night }; setFeat('spider', BKO.feat.spider); setFeat('dragon', BKO.feat.dragon);
+  KEYS.forEach(k => store.dirty.add(k)); save(); sheetLocked = false; closeSheet();
+  bkAssemble(tiles, () => { location.hash = '#dashboard'; render(); });
+}
+/* Aufbau-Animation: gewählte Module fliegen in einen Hex-Ring, Strahlen verbinden sie mit dem Kern */
+function bkAssemble(tiles, done) {
+  if (motionLevel() === 'off' || !tiles.length) { done(); return; }
+  const ov = document.createElement('div'); ov.className = 'bkas'; ov.innerHTML = '<canvas></canvas><div class="bkas-t"><b>System wird aufgebaut</b><span></span></div>'; document.body.appendChild(ov);
+  const cv = ov.querySelector('canvas'), g = cv.getContext('2d'), DPR = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const cx = W / 2, cy = H / 2, R = Math.min(W, H) * .3, n = tiles.length;
+  const els = tiles.map((t, i) => { const d = document.createElement('div'); d.className = 'bkas-tile'; d.style.setProperty('--c', t.c || '#3dffa8'); d.innerHTML = t.html; Object.assign(d.style, { left: t.r.left + t.r.width / 2 - 26 + 'px', top: t.r.top + t.r.height / 2 - 26 + 'px' }); ov.appendChild(d); const a = -Math.PI / 2 + i / n * Math.PI * 2; return { d, x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R, c: t.c || '#3dffa8', t0: .15 + i * .09 }; });
+  requestAnimationFrame(() => els.forEach(e => { e.d.style.transition = `left .8s cubic-bezier(.3,1.3,.4,1) ${e.t0}s, top .8s cubic-bezier(.3,1.3,.4,1) ${e.t0}s, transform .8s ${e.t0}s`; e.d.style.left = e.x - 26 + 'px'; e.d.style.top = e.y - 26 + 'px'; e.d.style.transform = 'rotate(360deg)'; }));
+  const lbl = ov.querySelector('.bkas-t span'), T0 = performance.now(), names = S.meta.mods.map(id => (MODS.find(m => m.id === id) || {}).n).filter(Boolean);
+  const parts = [];
+  const fr = now => {
+    const t = (now - T0) / 1000; g.clearRect(0, 0, W, H);
+    // Hex-Gitter
+    g.strokeStyle = 'rgba(61,255,168,.06)'; g.lineWidth = 1; const hs = 34; for (let y = -hs; y < H + hs; y += hs * 1.5) for (let x = -hs; x < W + hs; x += hs * Math.sqrt(3)) { const ox = (Math.round(y / (hs * 1.5)) % 2) * hs * Math.sqrt(3) / 2; g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; g.lineTo(x + ox + Math.cos(a) * hs * .55, y + Math.sin(a) * hs * .55); } g.closePath(); g.stroke(); }
+    // Strahlen
+    els.forEach((e, i) => { const k = Math.max(0, Math.min(1, (t - e.t0 - .8) / .35)); if (!k) return; g.strokeStyle = e.c; g.globalAlpha = .7; g.lineWidth = 2; g.shadowColor = e.c; g.shadowBlur = 12; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + (e.x - cx) * k, cy + (e.y - cy) * k); g.stroke(); g.shadowBlur = 0; g.globalAlpha = 1;
+      const nx = els[(i + 1) % n]; if (n > 2 && k === 1) { g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(e.x, e.y); g.lineTo(nx.x, nx.y); g.stroke(); }
+      if (k === 1 && Math.random() < .25) parts.push({ x: e.x, y: e.y, k: 0, c: e.c, tx: cx, ty: cy }); });
+    // Kern
+    const all = t - (els[n - 1].t0 + 1.15), pulse = all > 0 ? Math.min(1, all / .4) : 0, CR = 26 + pulse * 18 + Math.sin(t * 6) * 2;
+    const cg = g.createRadialGradient(cx, cy, 0, cx, cy, CR * 3); cg.addColorStop(0, 'rgba(61,255,168,.65)'); cg.addColorStop(1, 'rgba(61,255,168,0)'); g.fillStyle = cg; g.beginPath(); g.arc(cx, cy, CR * 3, 0, 6.3); g.fill();
+    g.strokeStyle = '#3dffa8'; g.lineWidth = 2; g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + t; g.lineTo(cx + Math.cos(a) * CR, cy + Math.sin(a) * CR); } g.closePath(); g.stroke();
+    for (const p of parts) { p.k += .03; const x = p.x + (p.tx - p.x) * p.k, y = p.y + (p.ty - p.y) * p.k; g.fillStyle = p.c; g.globalAlpha = 1 - p.k; g.beginPath(); g.arc(x, y, 2, 0, 6.3); g.fill(); } g.globalAlpha = 1;
+    for (let i = parts.length - 1; i >= 0; i--) if (parts[i].k >= 1) parts.splice(i, 1);
+    if (all > .5) { const k = Math.min(1, (all - .5) / .5); g.strokeStyle = `rgba(61,255,168,${1 - k})`; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, k * Math.max(W, H), 0, 6.3); g.stroke(); }
+    const idx = Math.min(names.length - 1, Math.floor(Math.max(0, t - .3) / .09)); lbl.textContent = all > .3 ? 'System online' + (S.meta.name ? `, ${S.meta.name}` : '') : names[idx] || '';
+    if (all < 1.4) requestAnimationFrame(fr); else { ov.classList.add('out'); setTimeout(() => { ov.remove(); done(); }, 500); }
+  };
+  requestAnimationFrame(fr);
+}
+
+/* ---------------- System → Baukasten ---------------- */
+function bkPanel() {
+  return `<section class="panel s12 bkp" style="--acc:var(--g)"><div class="ph"><h3>Baukasten</h3><span class="sub">Module und Extras an- und abschalten · Cockpit und System bleiben immer</span></div>
+  <div class="bkp-prof">${BK_PROFILES.map(([id, n, i]) => `<button class="chip ${S.meta.profile === id ? 'on' : ''}" data-act="bkProf" data-v="${id}">${ic(i)}${n}</button>`).join('')}</div>
+  <div class="bko-mods bkp-mods">${BK_MODS.filter(([id]) => id !== 'ai' || store.ai || isFull()).map(([id, d], k) => { const m = MODS.find(x => x.id === id); return `<button class="${modOn(id) ? 'on' : ''}" data-act="bkMod" data-v="${id}" style="--i:${k};--acc:${MODCOL[id] || 'var(--g)'}"><i>${ic(m.ic)}</i><b>${m.n}</b><span>${d}</span><em></em></button>`; }).join('')}</div>
+  <div class="sg" style="margin-top:14px">Extras</div><div class="bko-ex">${BK_EXTRAS.map(([id, n, d]) => `<button class="${featOn(id) ? 'on' : ''}" data-act="bkFeat" data-v="${id}"><b>${n}</b><span>${d}</span><em></em></button>`).join('')}</div></section>`;
+}
+Object.assign(ACT, {
+  bkMod: d => { const cur = Array.isArray(S.meta.mods) ? S.meta.mods.slice() : BK_MODS.map(m => m[0]); const nx = cur.includes(d.v) ? cur.filter(x => x !== d.v) : [...cur, d.v]; S.meta.mods = nx; S.meta.profile = null; save('meta'); render(); toast(nx.includes(d.v) ? `${(MODS.find(m => m.id === d.v) || {}).n} an` : `${(MODS.find(m => m.id === d.v) || {}).n} aus`); },
+  bkFeat: d => { setFeat(d.v, !featOn(d.v)); render(); },
+  bkProf: d => { const p = BK_PROFILES.find(x => x[0] === d.v); S.meta.mods = p[4].slice(); S.meta.profile = p[0]; save('meta'); render(); toast(`Profil: ${p[1]}`); },
+  bkPush: () => { S.meta.pushSeen = true; save('meta'); location.hash = '#settings'; render(); },
+  bkStartHide: () => { S.meta.bkStartHidden = true; save('meta'); render(); },
+});
+
+/* ---------------- Erste Schritte (Cockpit, Baukasten-Edition) ---------------- */
+function bkStart() {
+  if (isFull() || S.meta.bkStartHidden) return '';
+  const steps = [
+    ['Zum Home-Bildschirm hinzufügen', matchMedia('(display-mode: standalone)').matches || navigator.standalone, null, 'In Safari: Teilen → „Zum Home-Bildschirm“'],
+    ['Push-Erinnerungen abonnieren', !!S.meta.pushSeen, 'bkPush', '', 'App „ntfy“ installieren und dein Thema abonnieren'],
+    modOn('school') && ['Stundenplan eintragen', S.timetable.length > 0, 'go', 'school/timetable'],
+    modOn('fitness') && ['Trainingsplan anlegen', S.plans.length > 0, 'go', 'fitness'],
+    modOn('habits') && ['Erste Gewohnheit', S.habits.length > 0, 'go', 'habits'],
+    modOn('people') && ['Geburtstage eintragen', S.people.length > 0, 'go', 'people'],
+    modOn('sleep') && ['Erste Nacht eintragen', S.sleep.length > 0, 'go', 'sleep'],
+    modOn('projects') && ['Erstes Projekt', S.projects.length > 0, 'go', 'projects'],
+    modOn('finance') && ['Budget festlegen', A.budgetTotal() > 0, 'go', 'finance/budget'],
+    modOn('goals') && ['Ein Ziel setzen', S.goals.length > 0, 'go', 'goals'],
+  ].filter(Boolean);
+  const dn = steps.filter(s => s[1]).length;
+  if (dn === steps.length) return '';
+  return `<section class="panel s12 bkstart"><div class="ph"><h3>Erste Schritte</h3><span class="sub">${dn}/${steps.length} erledigt</span><button class="more" data-act="bkStartHide">Ausblenden</button></div>
+  <div class="bks-bar"><i style="width:${Math.round(dn / steps.length * 100)}%"></i></div>
+  <div class="bks-list">${steps.map(([t, ok, act, v, hint], i) => `<button class="bks ${ok ? 'ok' : ''}" ${!ok && act ? `data-act="${act}" data-v="${v}"` : ''} style="--i:${i}"><span>${ok ? ic('check') : i + 1}</span><b>${t}</b>${!ok && (hint || (act ? '' : v)) ? `<em>${hint || v}</em>` : ''}</button>`).join('')}</div></section>`;
+}
+
+/* ---------------- Warteliste (nur deine Edition) ---------------- */
+const WL = { d: null, busy: false };
+async function wlLoad() { if (WL.busy) return; WL.busy = true; try { const r = await svFetch('api/waitlist'); WL.d = await r.json(); } catch (e) { WL.d = { err: 1 }; } WL.busy = false; const el = $('#wlbox'); if (el) el.outerHTML = waitBox(); }
+function waitBox() {
+  const d = WL.d; if (!d) return '<div id="wlbox" class="sub">Lade …</div>';
+  if (d.err) return '<div id="wlbox" class="sub">Warteliste nicht erreichbar.</div>';
+  const by = {}; (d.items || []).forEach(x => by[x.profile] = (by[x.profile] || 0) + 1);
+  const L = { schule: 'Schule', studium: 'Studium/Ausbildung', arbeit: 'Arbeit', selbst: 'Selbstständig', andere: 'Andere' };
+  const last = (d.items || []).slice(-5).reverse();
+  return `<div id="wlbox"><div class="plkpi"><div><b>${d.n}</b><span>Einträge</span></div>${Object.entries(L).map(([k, n]) => `<div><b>${by[k] || 0}</b><span>${n}</span></div>`).slice(0, 3).join('')}</div>
+  ${d.live ? '' : '<div class="wlwarn">Noch nicht live: In /etc/lifeos.env fehlen LEGAL_NAME, LEGAL_ADDRESS und LEGAL_EMAIL (Impressumspflicht). Bis dahin nimmt die Seite keine Anmeldungen an.</div>'}
+  ${last.length ? `<div class="hqlog" style="margin-top:10px">${last.map(x => `<div><em>${esc(x.at.slice(0, 10))}</em><span>${esc(x.email)} · ${L[x.profile] || x.profile}</span><button class="ibtn" data-act="wlDel" data-v="${esc(x.email)}" aria-label="Löschen">${ic('x')}</button></div>`).join('')}</div>` : ''}
+  <div class="btns" style="justify-content:flex-start;margin-top:12px"><a class="btn sm" href="/start" target="_blank" rel="noopener">${ic('ext')}Landingpage</a><button class="btn sm" data-act="wlCsv" ${d.n ? '' : 'disabled'}>${ic('copy')}CSV herunterladen</button></div></div>`;
+}
+function waitPanel() {
+  if (!isFull() || !SV.on || !(SV.cfg && SV.cfg.landing)) return '';
+  if (!WL.d) setTimeout(wlLoad, 50);
+  return panel('Warteliste', waitBox(), { span: 's6', acc: 'var(--o)' });
+}
+Object.assign(ACT, {
+  wlCsv: () => { const rows = [['email', 'profil', 'zeitpunkt'], ...(WL.d.items || []).map(x => [x.email, x.profile, x.at])].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows], { type: 'text/csv' })); a.download = `warteliste-${today()}.csv`; a.click(); },
+  wlDel: d => confirmSheet('Eintrag löschen?', `${d.v} wird endgültig von der Warteliste entfernt (z. B. auf Wunsch nach DSGVO).`, 'Löschen', async () => { await svFetch('api/waitlist?email=' + encodeURIComponent(d.v), { method: 'DELETE' }); WL.d = null; render(); }),
+});
+/* =====================================================================
    HABITS & PERSONAL DEVELOPMENT
    ===================================================================== */
 V.habits = () => seg('habits', [['today', 'Check-in'], ['stats', 'Statistik'], ['reading', 'Lesen']]) + (({ today: habToday, stats: habStats, reading: habReading })[SUB.habits] || habToday)();
@@ -6413,8 +6623,8 @@ V.settings = () => {
    <div class="sub" style="margin-top:10px">Startguthaben + alle Buchungen = dein Ist-Kontostand.</div></section>
   <section class="panel s6" style="--acc:var(--g)"><div class="ph"><h3>Daten & Speicher</h3></div>
    <div class="list"><div class="row"><span class="dot ${store.syncSt === 'ok' ? 'ok' : 'warn'}"></span><div class="main"><div class="t">${esc(store.syncTxt || '—')}</div><div class="m">${SV.on ? 'Auf deinem Server gespeichert, synchronisiert iPhone und iPad, tägliche Sicherung (30 Tage).' : store.db ? 'In deinem Claude-Konto gespeichert und lokal zwischengespeichert.' : 'Nur in diesem Browser gespeichert.'} · ${de(bytes / 1024)} KB</div></div></div>${M.demo ? `<div class="row"><span class="tag demo">DEMO</span><div class="main"><div class="t">Demo-Daten geladen</div><div class="m">Beispieldaten, nicht deine echten Werte</div></div><button class="btn sm" data-act="clearDemo">Löschen</button></div>` : ''}</div>
-   <div class="btns" style="margin-top:12px;justify-content:flex-start"><button class="btn" data-act="addStarter">${ic('spark')}Startpaket: Basketball-Plan &amp; Projekte</button><button class="btn" data-act="exportData">${ic('copy')}Backup kopieren</button><button class="btn" data-act="importData">Backup importieren</button><button class="btn" data-act="addStarter">Projekte &amp; Trainingsplan hinzufügen</button><button class="btn" data-act="loadDemo">Demo-Daten laden</button><button class="btn danger" data-act="resetAll">${ic('trash')}Alles zurücksetzen</button></div></section>
-  ${notifyPanel()}${motionPanel()}${siriPanel()}${panel('Integrationen', `<div class="scroll"><table class="tbl"><thead><tr><th>Funktion</th><th>Status</th></tr></thead><tbody>${integ.map(([n, w, s]) => `<tr><td>${esc(n)}</td><td><span class="tag" style="color:${w ? 'var(--g)' : s === 'Geplant' ? 'var(--mute)' : 'var(--o)'}">${w ? 'AKTIV' : s === 'Geplant' ? 'GEPLANT' : 'AUS'}</span> <span class="sub">${esc(s)}</span></td></tr>`).join('')}</tbody></table></div><div class="sub" style="margin-top:10px">Geplante Integrationen sind nicht aktiv. LIFE//OS tut nie so, als wäre etwas verbunden, das es nicht ist.</div>`, { span: 's8', acc: 'var(--p)' })}
+   <div class="btns" style="margin-top:12px;justify-content:flex-start">${isFull() ? `<button class="btn" data-act="addStarter">${ic('spark')}Startpaket: Basketball-Plan &amp; Projekte</button>` : ''}<button class="btn" data-act="exportData">${ic('copy')}Backup kopieren</button><button class="btn" data-act="importData">Backup importieren</button>${isFull() ? '<button class="btn" data-act="addStarter">Projekte &amp; Trainingsplan hinzufügen</button>' : ''}<button class="btn" data-act="loadDemo">Demo-Daten laden</button><button class="btn danger" data-act="resetAll">${ic('trash')}Alles zurücksetzen</button></div></section>
+  ${bkPanel()}${typeof waitPanel === 'function' ? waitPanel() : ''}${notifyPanel()}${motionPanel()}${siriPanel()}${isFull() ? panel('Integrationen', `<div class="scroll"><table class="tbl"><thead><tr><th>Funktion</th><th>Status</th></tr></thead><tbody>${integ.map(([n, w, s]) => `<tr><td>${esc(n)}</td><td><span class="tag" style="color:${w ? 'var(--g)' : s === 'Geplant' ? 'var(--mute)' : 'var(--o)'}">${w ? 'AKTIV' : s === 'Geplant' ? 'GEPLANT' : 'AUS'}</span> <span class="sub">${esc(s)}</span></td></tr>`).join('')}</tbody></table></div><div class="sub" style="margin-top:10px">Geplante Integrationen sind nicht aktiv. LIFE//OS tut nie so, als wäre etwas verbunden, das es nicht ist.</div>`, { span: 's8', acc: 'var(--p)' }) : ''}
   ${panel('Über', `<p class="sub" style="margin:0 0 10px">LIFE//OS v2.0 · Web-App in einer Datei. Mobile-first für iPhone und iPad, läuft auch am Desktop.</p><p class="sub" style="margin:0 0 10px">Tipp: Öffne die App über die Claude-App oder pinne den Link in deiner Artefakt-Galerie für schnellen Zugriff. ⌘K bzw. die Lupe öffnet das Spotlight.</p><p class="sub" style="margin:0">Module: ${MODS.length - 2} · Einträge: ${S.tasks.length + S.workouts.length + S.tx.length + S.grades.length + S.notes.length}</p>`, { span: 's4', acc: 'var(--t)' })}
   </div>`;
 };

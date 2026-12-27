@@ -23,3 +23,22 @@ Danach reicht für Updates `bash deploy/update_native.sh` (startet LIFE//OS mit 
 
 Konfiguration: `/etc/lifeos.env` (PORT, LIFEOS_PASSWORD, NTFY_TOPIC, CAL_TOKEN, INTERNAL_TOKEN, TRADER_MCP_URL, SITE_URL).
 Die Oberfläche wird im LIFE//OS-Projekt gebaut und als eine Datei nach `static/index.html` kopiert.
+
+## Baukasten-Version für andere (z. B. Freunde)
+
+    sudo bash /opt/ai-trader/lifeos/install_friend.sh NAME
+
+Legt einen eigenen Dienst `lifeos-NAME` mit eigenen Daten, eigenem Passwort, eigenem Push-Thema und eigener Adresse
+(`https://NAME.<ip>.sslip.io`) an. Edition `baukasten`: Einrichtung mit Profil und Modul-Auswahl, ohne deine Projekte,
+ohne Server-Überwachung, ohne Claude-Connector. Updates: `git pull` und `sudo systemctl restart lifeos-NAME`.
+
+## Landingpage + Warteliste
+
+Öffentlich unter `/start` (nur in deiner Edition). Anmeldungen werden erst angenommen, wenn in `/etc/lifeos.env`
+die Impressumsangaben stehen:
+
+    LEGAL_NAME="Vorname Nachname"
+    LEGAL_ADDRESS="Straße Nr | PLZ Ort"
+    LEGAL_EMAIL="kontakt@…"
+
+Einträge siehst du in der App unter System → Warteliste (CSV-Export, Löschen auf Wunsch). `LANDING=0` schaltet alles ab.
