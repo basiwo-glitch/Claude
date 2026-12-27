@@ -216,3 +216,14 @@ def test_overview_shows_last_finished_cycle_and_effective_strategies(client):
     perf = client.get("/api/performance", auth=a).json()
     mr = next(x for x in perf["strategies"] if x["name"] == "mean_reversion")
     assert set(mr["effective"]) == {"crypto", "stock"} and "active" in mr["effective"]["stock"]
+
+
+def test_phone_view_is_served_and_accounts_carry_balance(client):
+    a = ("admin", "secret")
+    html = client.get("/", auth=a).text
+    for name in ("mobile.js", "mobile.css"):
+        assert f"/static/{name}?v=" in html and client.get(f"/static/{name}", auth=a).status_code == 200
+    acc = client.get("/api/accounts", auth=a).json()
+    main = next(x for x in acc if x["main"])
+    assert main["equity"] == 10000.0 and main["return_pct"] == 0.0
+    assert main["risk_per_trade_pct"] == 0.25  # the active rule uses half of the configured 0.5 %

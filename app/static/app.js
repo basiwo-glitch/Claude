@@ -26,15 +26,16 @@
     const seg = $("#acct-seg");
     if (!seg) return;
     seg.classList.toggle("hidden", accounts.length < 2);
-    const btn = (a) => `<button data-a="${esc(a.name)}" class="${a.name === account ? "active" : ""}" title="${num(a.risk_per_trade_pct, 1)} % Risiko pro Trade, max. ${a.max_open_positions} Positionen">${esc(a.label)}</button>`;
+    const btn = (a) => `<button data-a="${esc(a.name)}" class="${a.name === account ? "active" : ""}" title="${num(a.risk_per_trade_pct, 2)} % Risiko pro Trade, max. ${a.max_open_positions} Positionen">${esc(a.label)}</button>`;
     const base = accounts.filter((a) => !a.venue), kr = accounts.filter((a) => a.venue === "kraken_futures");
     seg.innerHTML = base.map(btn).join("") + (kr.length ? `<span class="seg-sep" title="Nur Märkte, die es bei Kraken als Future gibt (echt shortbar in DE)">Kraken-Test</span>` + kr.map((a) => btn({ ...a, label: a.label.replace(/^Kraken /, "") })).join("") : "");
-    seg.querySelectorAll("button").forEach((b) => (b.onclick = () => {
-      account = b.dataset.a; try { localStorage.setItem("acct", account); } catch (e) {}
-      seg.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
-      if (term.chart) term.chart.data = null;
-      refresh();
-    }));
+    seg.querySelectorAll("button").forEach((b) => (b.onclick = () => setAccount(b.dataset.a)));
+  }
+  function setAccount(name) {
+    account = name; try { localStorage.setItem("acct", account); } catch (e) {}
+    document.querySelectorAll("#acct-seg button").forEach((x) => x.classList.toggle("active", x.dataset.a === name));
+    if (term.chart) term.chart.data = null;
+    refresh();
   }
   const accountLabel = () => { const a = accounts.find((x) => x.name === account); return ""; };
 
@@ -58,6 +59,7 @@
     active = name; localStorageSet("tab", name);
     document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.id === "tab-" + name));
+    if (window.Mobile) Mobile.onTab(name);
     refresh();
   }
   document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
@@ -73,6 +75,7 @@
     pill.querySelector("span").textContent = { green: "System OK", yellow: "Eingeschränkt", red: "Störung" }[h] || h;
     const k = $("#btn-kill"); k.classList.toggle("on", !!overview.kill_switch.active);
     k.textContent = overview.kill_switch.active ? "Kill Switch AKTIV" : "Kill Switch";
+    if (window.Mobile) Mobile.head(overview);
     return overview;
   }
   $("#health-pill").style.cursor = "pointer";
@@ -94,6 +97,7 @@
   function kpi(label, value, sub, c = "") { return `<div class="kpi"><div class="label">${label}</div><div class="value ${c}">${value}</div><div class="sub">${sub || "&nbsp;"}</div></div>`; }
   async function renderOverview() {
     const o = overview;
+    if (window.Mobile && Mobile.on()) return Mobile.render(o); // phone view (mobile.js)
     const status = { green: "Läuft", yellow: "Eingeschränkt", red: "Störung" }[o.health];
     $("#kpis").innerHTML = [
       kpi("Gesamtkapital", eur(o.equity), `Start ${eur(o.starting_capital, 0)} · Cash ${eur(o.cash, 0)}`),
@@ -333,6 +337,8 @@
     } catch (e) { if (e.message !== "auth") toast("Fehler: " + e.message); console.error(e); }
     finally { busy = false; if (again) setTimeout(refresh, 0); }
   }
+  // shared with mobile.js, which is loaded right after this file
+  window.AT = { api, esc, eur, num, pct, price, openPosition, showTab, setAccount, refresh, account: () => account, accounts: () => accounts, tab: () => active };
   loadAccounts().finally(() => showTab(active));
   setInterval(() => { if (!document.hidden) refresh(); }, 10000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
@@ -342,7 +348,7 @@
   const e = s.effective || {};
   const c = e.crypto ? e.crypto.active !== false : true, k = e.stock ? e.stock.active !== false : true;
   if (c && k) return '<span class="pos">aktiv</span>';
-  if (!c && !k) return '<span class="warn" title="Kein Vorteil nach Kosten im Walk-Forward-Test">aus (Test)</span>';
+  if (!c && !k) return '<span class="warn" title="Verliert im Langzeittest nach Kosten Geld">aus (Test)</span>';
   return `<span class="pos">nur ${c ? "Krypto" : "Aktien"}</span>`;
 }
   function optTag(s) {

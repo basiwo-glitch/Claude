@@ -106,6 +106,8 @@ def trader_live(_args: dict | None = None) -> dict:
 
 
 def _readiness() -> dict | None:
+    from app.db import get_state, session_scope
+
     try:
         with session_scope() as s:
             r = get_state(s, "readiness", {})

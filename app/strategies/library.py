@@ -11,6 +11,7 @@ import numpy as np
 
 from app.indicators import Indicators
 from app.strategies.base import Condition, Strategy, cross_down, cross_up, shift
+from app.strategies.universe import CORE_UNIVERSE
 
 
 class Scalping(Strategy):
@@ -153,3 +154,54 @@ class MeanReversion(Strategy):
         if side == "long":
             return ind.c - self.sl_atr * a, np.maximum(ind.bb_mid, ind.c + 0.25 * a)
         return ind.c + self.sl_atr * a, np.minimum(ind.bb_mid, ind.c - 0.25 * a)
+
+
+def prev_extreme(x: np.ndarray, n: int, high: bool) -> np.ndarray:
+    """Highest / lowest value of the n bars BEFORE each bar (the bar itself is not included)."""
+    out = np.full(len(x), np.nan)
+    if len(x) > n:
+        w = np.lib.stride_tricks.sliding_window_view(np.asarray(x, dtype=float), n)[:-1]
+        out[n:] = w.max(axis=1) if high else w.min(axis=1)
+    return out
+
+
+class SwingBreakout(Strategy):
+    """Slow breakout with a trailing stop. The only rule that did not lose in any tested period
+    (docs/langzeittest-2026-12.md). The edge is small and statistically NOT proven (t about 1)."""
+
+    name = "swing"
+    label = "Swing-Ausbruch"
+    description = ("4-Stunden: Schluss über dem höchsten Kurs (unter dem tiefsten) der letzten 30 Tage, nur in Richtung "
+                   "des Tagestrends. Stop 2 ATR, ab +1 R nachgezogen, kein festes Ziel, max. 40 Tage.")
+    timeframes = {"crypto": "4h", "stock": "4h"}
+    lookback = 180
+    max_hold_bars = 240
+    sl_atr = 2.0
+    tp_atr = 20.0  # far away on purpose: winners are closed by the trailing stop
+    warmup = 200
+    trail = True
+    htf_filter = True
+    htf_strict = True
+    risk_factor = 0.5
+    min_ev = 0.02
+    universe = CORE_UNIVERSE
+    research = {"ev_r": 0.066, "cost_r": 0.052, "n": 2982, "win_rate": 0.496, "markets": 64,
+                "period": "März 2023 bis Dezember 2026", "t_stat_weekly": 0.9}
+
+    def conditions(self, ind: Indicators) -> list[Condition]:
+        hh, ll = prev_extreme(ind.h, self.lookback, True), prev_extreme(ind.l, self.lookback, False)
+        return [
+            Condition("break30d", "Schluss jenseits des 30-Tage-Hochs/Tiefs", ind.c > hh, ind.c < ll, ind.c, "{:.6g}"),
+        ]
+
+    def nearness(self, ind: Indicators, side: str) -> tuple[float, str] | None:
+        n = self.lookback
+        if len(ind) <= n:
+            return None
+        lvl = float(np.max(ind.h[-n:]) if side == "long" else np.min(ind.l[-n:]))
+        gap = abs(lvl / float(ind.c[-1]) - 1) * 100
+        return 1 / (1 + gap), f"noch {gap:.1f} % bis zum 30-Tage-{'Hoch' if side == 'long' else 'Tief'}".replace(".", ",")
+
+    def levels(self, ind: Indicators, side: str):
+        sl, tp = super().levels(ind, side)
+        return sl, (tp if side == "long" else np.maximum(tp, 0.05 * ind.c))

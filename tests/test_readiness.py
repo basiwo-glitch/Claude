@@ -5,7 +5,7 @@ from app.db import EquitySnapshot, Position, now, session_scope
 
 def _trade(i, pnl, r, t):
     return Position(account="PAPER", client_order_id=f"rd-{i}-{t}", symbol=f"X{i}USDT", asset_class="crypto",
-                    side="short", strategy="trend", timeframe="1h", quote_ccy="USD", entry_ref_price=100.0,
+                    side="short", strategy="swing", timeframe="1h", quote_ccy="USD", entry_ref_price=100.0,
                     initial_risk_eur=1.0, entry_fee_eur=0.0, max_hold_sec=86400,
                     qty=1.0, entry_price=100.0, fx_entry=1.0, stop_loss=101.0, take_profit=98.0, status="closed",
                     entry_time=t, exit_time=t + 3600, pnl_eur=pnl, r_multiple=r, is_test=False)

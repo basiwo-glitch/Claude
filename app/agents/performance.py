@@ -152,7 +152,11 @@ class PerformanceAnalyst(Agent):
             n = m.get("trades", 0)
             pf = m.get("profit_factor")
             exp = m.get("expectancy_r")
-            if n < self.st.auto_disable_min_trades:
+            need = self.st.auto_disable_min_trades
+            if name in STRATEGIES and STRATEGIES[name].research:
+                # after only 20 trades even a rule that works as tested would be switched off 4 times in 10
+                need = max(need, 100)
+            if n < need:
                 continue
             bad = (pf is not None and pf != math.inf and pf < self.st.auto_disable_profit_factor) and (exp is not None and exp < 0)
             row = s.get(StrategyState, name)

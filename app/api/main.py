@@ -36,7 +36,7 @@ from app.db import (AgentLog, AgentState, Analysis, Cycle, EquitySnapshot, Order
 from app.engine.portfolio import account_snapshot, get_account
 from app.indicators import compute
 from app.logging_setup import setup_logging
-from app.strategies import STRATEGIES, get_strategy
+from app.strategies import STRATEGIES, active_rules, get_strategy
 
 log = logging.getLogger("api")
 STATIC = Path(__file__).resolve().parent.parent / "static"
@@ -130,14 +130,23 @@ async def _select_account(request: Request, call_next):
 def accounts_ep(_=Depends(require_auth)):
     st = get_settings()
     out = []
+    equity = {}
+    with session_scope() as s:
+        for n in _accounts():
+            acc = get_account(s, n)
+            e = account_snapshot(s, acc)["equity"]
+            equity[n] = (e, (e / acc.starting_capital - 1) * 100)
+    rules = active_rules()  # risk that is really used per trade (the active rule may take only a share of it)
+    factor = 1.0 if rules is None else max([STRATEGIES[r.split(":")[0]].risk_factor for r in rules
+                                            if r.split(":")[0] in STRATEGIES] or [1.0])
     for n in _accounts():
         rp = st.risk_for(n)
         cap = st.capital_for(n)
         out.append({"name": n, "capital": cap, "main": n == st.account_name,
                     "label": rp.label or f"{cap:,.0f} €".replace(",", "."),
-                    "risk_per_trade_pct": rp.risk_per_trade_pct, "max_open_positions": rp.max_open_positions,
-                    "venue": rp.venue})
-    return out
+                    "risk_per_trade_pct": rp.risk_per_trade_pct * factor, "max_open_positions": rp.max_open_positions,
+                    "venue": rp.venue, "equity": equity[n][0], "return_pct": equity[n][1]})
+    return clean(out)
 
 
 # ---------------------------------------------------------------------------- public
@@ -161,11 +170,12 @@ def index(_=Depends(require_auth)):
     from fastapi.responses import HTMLResponse
 
     h = hashlib.sha1()
-    for name in ("index.html", "app.js", "chart.js", "styles.css"):
+    assets = ("app.js", "chart.js", "mobile.js", "styles.css", "mobile.css")
+    for name in ("index.html", *assets):
         h.update((STATIC / name).read_bytes())
     v = h.hexdigest()[:10]
     html = (STATIC / "index.html").read_text(encoding="utf-8")
-    for name in ("app.js", "chart.js", "styles.css"):
+    for name in assets:
         html = html.replace(f"/static/{name}\"", f"/static/{name}?v={v}\"")
     return HTMLResponse(html, headers={"Cache-Control": "no-store, max-age=0"})
 

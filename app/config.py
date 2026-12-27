@@ -69,15 +69,15 @@ class RiskProfile:
 # Above 100 % position / gross exposure means leverage (margin); only used by the aggressive account to show
 # what 10 % risk per trade really does. Its stops are set so wide that it is never halted.
 ACCOUNT_PROFILES: dict[str, dict] = {
-    "PAPER_100": {"label": "100 € · 2 %", "risk_per_trade_pct": 2.0, "max_open_positions": 3,
+    "PAPER_100": {"label": "100 € · normal", "risk_per_trade_pct": 2.0, "max_open_positions": 3,
                   "max_position_pct": 40.0, "max_gross_exposure_pct": 100.0, "max_daily_loss_pct": 6.0,
                   "max_drawdown_pct": 30.0},
     # Same strategies, but only markets that a German retail trader can really short (Kraken perpetuals, EU/MiFID).
     "KRAKEN_1K": {"label": "Kraken 1.000 €", "venue": "kraken_futures"},
-    "KRAKEN_100": {"label": "Kraken 100 € · 2 %", "venue": "kraken_futures", "risk_per_trade_pct": 2.0,
+    "KRAKEN_100": {"label": "Kraken 100 €", "venue": "kraken_futures", "risk_per_trade_pct": 2.0,
                    "max_open_positions": 3, "max_position_pct": 40.0, "max_gross_exposure_pct": 100.0,
                    "max_daily_loss_pct": 6.0, "max_drawdown_pct": 30.0},
-    "PAPER_100X": {"label": "100 € · 10 %", "risk_per_trade_pct": 10.0, "max_open_positions": 3,
+    "PAPER_100X": {"label": "100 € · riskant", "risk_per_trade_pct": 10.0, "max_open_positions": 3,
                    "max_position_pct": 300.0, "max_gross_exposure_pct": 300.0, "max_daily_loss_pct": 100.0,
                    "max_drawdown_pct": 100.0},
 }
@@ -158,6 +158,9 @@ class Settings:
     # --- trade management (switched on only after app.research shows an improvement) ---
     trailing_stop: bool = field(default_factory=lambda: _bool("TRAILING_STOP", False))
     htf_filter: bool = field(default_factory=lambda: _bool("HTF_FILTER", False))
+
+    # --- which rules may open trades: "name:asset_class,..." or "all" (old behaviour with weekly tuning) ---
+    active_rules: str = field(default_factory=lambda: _env("ACTIVE_RULES", "swing:crypto") or "swing:crypto")
 
     # --- additional paper accounts trading the same signals: "NAME:capital,..." -------
     extra_accounts_raw: str = field(default_factory=lambda: _env("EXTRA_ACCOUNTS", "PAPER_1K:1000,PAPER_100:100,PAPER_100X:100") or "")

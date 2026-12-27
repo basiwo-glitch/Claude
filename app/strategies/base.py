@@ -80,6 +80,15 @@ class Strategy:
     optimised: bool = False
     # Berlin hours (of the signal bar's close) in which no new trade is opened; set by the optimisation
     skip_hours: tuple[int, ...] = ()
+    # daily trend must agree with the trade (not only "not against it")
+    htf_strict: bool = False
+    # share of the account's normal risk per trade (1.0 = full)
+    risk_factor: float = 1.0
+    # result of a multi-year test: {"ev_r", "cost_r", "n", "win_rate", ...}. If set, it is the prior of the
+    # expected value instead of a replay of the last few weeks (which says nothing about the future).
+    research: dict | None = None
+    min_ev: float | None = None  # None -> global MIN_EXPECTED_VALUE_R
+    universe: frozenset[str] | None = None  # None = every analysed market
 
     def timeframe(self, asset_class: str) -> str:
         return self.timeframes.get(asset_class, next(iter(self.timeframes.values())))
@@ -102,6 +111,10 @@ class Strategy:
             lo &= ~blocked
             sh &= ~blocked
         return lo, sh
+
+    def nearness(self, ind: Indicators, side: str) -> tuple[float, str] | None:
+        """Optional: how close the market is to a signal as (0..1, text), for the "next setups" display."""
+        return None
 
     def levels(self, ind: Indicators, side: str) -> tuple[np.ndarray, np.ndarray]:
         a = ind.atr
@@ -267,8 +280,11 @@ def daily_trend_at(daily: Indicators | None, close_times: np.ndarray) -> np.ndar
     return out
 
 
-def htf_allows(trend: np.ndarray, side: str) -> np.ndarray:
-    """Long only when the daily trend is not down, short only when it is not up."""
+def htf_allows(trend: np.ndarray, side: str, strict: bool = False) -> np.ndarray:
+    """Long only when the daily trend is not down, short only when it is not up.
+    strict: the daily trend has to point in the direction of the trade."""
+    if strict:
+        return trend == (1 if side == "long" else -1)
     return trend != -1 if side == "long" else trend != 1
 
 

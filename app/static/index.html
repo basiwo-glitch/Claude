@@ -8,8 +8,9 @@
 <meta name="theme-color" content="#08090b">
 <title>AI Trader · Paper</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="/static/styles.css">
+<link rel="stylesheet" href="/static/mobile.css">
 </head>
 <body>
 <div id="synthetic-banner" class="banner hidden">SYNTHETISCHE TESTDATEN – keine echten Kurse. Alle Trades laufen auf dem TEST-Konto und zählen nicht als Performance.</div>
@@ -26,6 +27,10 @@
     <button class="btn danger" id="btn-kill">Kill Switch</button>
   </div>
 </header>
+<div id="m-head">
+  <button class="m-acct" id="m-acct" aria-label="Konto wählen"><span class="m-logo" aria-hidden="true">◆</span><span style="min-width:0"><span class="m-title">AI Trader</span><span class="m-sub" id="m-acct-name" style="display:block">…</span></span></button>
+  <button class="m-health" id="m-health" aria-label="Systemstatus anzeigen"><i class="dot" id="m-dot"></i></button>
+</div>
 <nav class="tabs" id="tabs">
   <button data-tab="overview" class="active">Übersicht</button>
   <button data-tab="scanner">Market Scanner</button>
@@ -38,6 +43,7 @@
 <main>
 <!-- ============================ OVERVIEW -->
 <section id="tab-overview" class="tab active">
+  <div id="m-home"></div>
   <div class="kpis" id="kpis"></div>
   <div class="grid two">
     <div class="panel">
@@ -147,6 +153,7 @@
 
 <!-- ============================ SYSTEM -->
 <section id="tab-system" class="tab">
+  <button class="btn m-only" id="m-agents" style="width:100%;margin-bottom:12px;min-height:48px">Die sechs Agenten bei der Arbeit ansehen</button>
   <div class="grid two">
     <div class="panel">
       <div class="panel-head"><h2>Komponenten</h2><span class="muted" id="health-meta"></span></div>
@@ -180,9 +187,12 @@
 </section>
 </main>
 
+<nav id="m-nav" aria-label="Hauptnavigation"></nav>
+<div id="m-sheet" role="dialog" aria-modal="true" aria-label="Konto wählen"></div>
 <div id="modal" class="modal hidden"><div class="modal-card"><button class="modal-x" id="modal-x">×</button><div id="modal-body"></div></div></div>
 <div id="toast" class="toast hidden"></div>
 <script src="/static/chart.js"></script>
 <script src="/static/app.js"></script>
+<script src="/static/mobile.js"></script>
 </body>
 </html>

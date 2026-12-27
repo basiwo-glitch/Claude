@@ -377,8 +377,17 @@ def apply(merge_missing: bool = True) -> int:
 
 
 def auto(n_markets: int) -> int:
-    """Weekly self-optimisation: search, walk-forward check, activate, push the result."""
+    """Self-optimisation: search, walk-forward check, activate, push the result.
+
+    Only used with ACTIVE_RULES=all. The long-term test (docs/langzeittest-2026-12.md) showed that rules
+    picked this way LOST about 0.2 R per trade in the following week, so it is switched off by default."""
     import json
+
+    from app.strategies import active_rules
+
+    if active_rules() is not None:
+        print("Selbst-Optimierung ist aus: es handeln nur die festen Regeln aus ACTIVE_RULES.")
+        return 0
 
     from app import notify
     from app.strategies import params_path

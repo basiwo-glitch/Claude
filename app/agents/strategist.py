@@ -24,7 +24,7 @@ from app.agents.technical import MarketAnalysis, _jsonable
 from app.config import get_settings
 from app.db import Position, Signal, StrategyState, session_scope
 from app.engine.costs import carry_frac_per_hour, round_trip_cost_frac
-from app.strategies import STRATEGIES, get_strategy
+from app.strategies import STRATEGIES, active_rules, get_strategy
 from app.data.base import TF_SECONDS
 from app.strategies.base import HistoryStats, daily_trend_at, htf_allows, wilson
 
@@ -42,12 +42,14 @@ class LiveStats:
 # traded again but also never reached the trade count for a fair evaluation / automatic switch-off.)
 PRIOR_STRENGTH = 20
 LIVE_MIN_TRADES = 5
+# a multi-year test over 64 markets weighs more than a replay of the last weeks
+RESEARCH_PRIOR_STRENGTH = 200
 
 
-def blended_ev(replay_ev: float | None, live_n: int, live_mean: float) -> float:
+def blended_ev(replay_ev: float | None, live_n: int, live_mean: float, prior: int = PRIOR_STRENGTH) -> float:
     if replay_ev is None:
         return live_mean
-    return (live_n * live_mean + PRIOR_STRENGTH * replay_ev) / (live_n + PRIOR_STRENGTH)
+    return (live_n * live_mean + prior * replay_ev) / (live_n + prior)
 
 
 def pooled(stats: list[HistoryStats]) -> HistoryStats:
@@ -105,15 +107,20 @@ class StrategyAnalyst(Agent):
         with self.task("Signale bewerten") as res:
             enabled = self.enabled_strategies()
             live = live_stats(account)
+            fixed = active_rules() is not None and not self.md.synthetic
             est_notional = self.st.starting_capital * self.st.max_position_pct / 100 / 2
             hist: dict[tuple[str, str, str], list[HistoryStats]] = defaultdict(list)
             per_symbol: dict[tuple[str, str, str], HistoryStats] = {}
             candidates = []
-            near_miss: list[tuple[int, str, str, str, int]] = []
+            near_miss: list[tuple[float, str]] = []
             skipped: list[str] = []
             for a in analyses:
                 for sname in STRATEGIES:
-                    strat = get_strategy(sname, a.asset_class)
+                    strat = get_strategy(sname, a.asset_class, all_rules=self.md.synthetic)
+                    if fixed and not strat.active:
+                        continue
+                    if strat.universe is not None and not self.md.synthetic and a.symbol not in strat.universe:
+                        continue
                     tf = strat.timeframe(a.asset_class)
                     use_filter = self.st.htf_filter if strat.htf_filter is None else strat.htf_filter
                     use_trail = self.st.trailing_stop if strat.trail is None else strat.trail
@@ -129,7 +136,7 @@ class StrategyAnalyst(Agent):
                     for side, raw in (("long", lo), ("short", sh)):
                         if side == "short" and not self.st.allow_shorts:
                             continue
-                        arr = raw & htf_allows(trend, side) if trend is not None else raw
+                        arr = raw & htf_allows(trend, side, strat.htf_strict) if trend is not None else raw
                         # the model replays exactly what will be traded (same filter, same stop management)
                         hs = strat.replay(ind, side, cost, entries=arr, trail=use_trail,
                                           carry_per_hour=carry_frac_per_hour(a.asset_class, side, self.st))
@@ -150,9 +157,15 @@ class StrategyAnalyst(Agent):
                                 continue
                             candidates.append((a, sname, side, tf, ind, conds, cost))
                         else:
+                            if trend is not None and not htf_allows(trend[-1:], side, strat.htf_strict)[0]:
+                                continue  # the daily trend forbids this side anyway
+                            near = strat.nearness(ind, side)
+                            if near:
+                                near_miss.append((near[0], f"{a.symbol} {side} {near[1]}"))
+                                continue
                             expl = strat.explain(ind, len(ind) - 1, side, conds)
                             met = sum(1 for e in expl if e["met"])
-                            near_miss.append((met, len(expl), a.symbol, sname, side))
+                            near_miss.append((met / len(expl), f"{met}/{len(expl)} Bedingungen: {a.symbol} {sname} {side}"))
             pooled_stats = {k: pooled(v) for k, v in hist.items()}
             signal_ids: list[int] = []
             with session_scope() as s:
@@ -174,11 +187,11 @@ class StrategyAnalyst(Agent):
                     signal_ids.append(sig.id)
             # scenario overview for the dashboard / log
             scenarios = {a.symbol: self._scenarios(a, pooled_stats) for a in analyses[:12]}
-            near_miss.sort(key=lambda x: -(x[0] / x[1]))
+            near_miss.sort(key=lambda x: -x[0])
             res.update({
                 "signals": len(signal_ids), "candidates_checked": len(analyses) * len(STRATEGIES) * 2,
                 "skipped": skipped[:20],
-                "closest_setups": [f"{m}/{n} Bedingungen: {sym} {st_} {sd}" for m, n, sym, st_, sd in near_miss[:5]],
+                "closest_setups": [t for _, t in near_miss[:5]],
                 "model": {f"{k[0]}:{k[1]}:{k[2]}": {"n": v.n, "p": _r(v.p), "ev_r": _r(v.mean_r)}
                           for k, v in pooled_stats.items()},
                 "scenarios": scenarios,
@@ -195,7 +208,7 @@ class StrategyAnalyst(Agent):
     # ------------------------------------------------------------------------------------
     def _build_signal(self, cycle_id, account, is_test, a: MarketAnalysis, sname, side, tf, ind, conds, cost,
                       pool: HistoryStats, sym: HistoryStats, live: LiveStats | None) -> Signal:
-        strat = get_strategy(sname, a.asset_class)
+        strat = get_strategy(sname, a.asset_class, all_rules=self.md.synthetic)
         sl_arr, tp_arr = strat.levels(ind, side)
         e, slv, tpv = float(ind.c[-1]), float(sl_arr[-1]), float(tp_arr[-1])
         risk = abs(e - slv)
@@ -203,10 +216,19 @@ class StrategyAnalyst(Agent):
         cost_r = cost * e / risk if risk > 0 else math.inf
         ev = pool.mean_r
         ev_source = f"Replay derselben Regel: {pool.n} nicht-überlappende Trades auf {a.asset_class}-Märkten"
+        prior, prior_name = PRIOR_STRENGTH, "Replay"
+        p_win, p_lo, p_hi, n_model = pool.p, pool.ci_low, pool.ci_high, pool.n
+        rs = strat.research
+        if rs:  # long-term test, corrected for this market's costs
+            ev = rs["ev_r"] + rs["cost_r"] - cost_r
+            n_model, p_win = rs["n"], rs["win_rate"]
+            p_lo, p_hi = wilson(round(p_win * n_model), n_model)
+            prior, prior_name = RESEARCH_PRIOR_STRENGTH, "Langzeittest"
+            ev_source = f"Langzeittest {rs['period']}: {n_model} Trades auf {rs['markets']} Märkten"
         if live and live.n >= LIVE_MIN_TRADES and live.mean_r is not None:
-            ev = blended_ev(ev, live.n, live.mean_r)
-            w = live.n / (live.n + PRIOR_STRENGTH)
-            ev_source = (f"Replay ({pool.n} Trades) gewichtet mit Forward-Test ({live.n} Paper-Trades, "
+            ev = blended_ev(ev, live.n, live.mean_r, prior)
+            w = live.n / (live.n + prior)
+            ev_source = (f"{prior_name} ({n_model} Trades) gewichtet mit Forward-Test ({live.n} Paper-Trades, "
                          f"Gewicht {w * 100:.0f} %)")
         tsum = a.summary["tf"].get(tf, {})
         rationale = {
@@ -230,23 +252,25 @@ class StrategyAnalyst(Agent):
                       "cost_pct_round_trip": round(cost * 100, 4)},
             "scan_flags": a.scan.flags,
             "quote_volume": a.scan.ticker.quote_volume,
-            "text": self._text(a, strat, side, tf, e, slv, tpv, rr, pool, ev, cost_r),
+            "text": self._text(a, strat, side, tf, e, slv, tpv, rr, (p_win, p_lo, p_hi, n_model), ev, cost_r),
         }
         return Signal(
             cycle_id=cycle_id, account=account, symbol=a.symbol, asset_class=a.asset_class, strategy=sname,
-            side=side, timeframe=tf, bar_time=float(ind.candles.t[-1]), entry=e, stop_loss=slv, take_profit=tpv, probability=pool.p,
-            prob_ci_low=pool.ci_low, prob_ci_high=pool.ci_high, sample_size=pool.n, expected_value_r=ev,
+            side=side, timeframe=tf, bar_time=float(ind.candles.t[-1]), entry=e, stop_loss=slv, take_profit=tpv, probability=p_win,
+            prob_ci_low=p_lo, prob_ci_high=p_hi, sample_size=n_model, expected_value_r=ev,
             reward_risk=rr, cost_r=cost_r, rationale=_jsonable(rationale), status="proposed", is_test=is_test,
         )
 
     @staticmethod
-    def _text(a, strat, side, tf, e, sl, tp, rr, pool: HistoryStats, ev, cost_r) -> str:
+    def _text(a, strat, side, tf, e, sl, tp, rr, model: tuple, ev, cost_r) -> str:
         dir_ = "Long" if side == "long" else "Short"
-        p = f"{pool.p * 100:.0f} % (95 %-KI {pool.ci_low * 100:.0f}–{pool.ci_high * 100:.0f} %, n={pool.n})" \
-            if pool.p is not None else "keine historischen Fälle"
+        pw, lo, hi, n = model
+        p = f"{pw * 100:.0f} % (95 %-KI {lo * 100:.0f}–{hi * 100:.0f} %, n={n})" \
+            if pw is not None else "keine historischen Fälle"
         evs = f"{ev:+.2f} R" if ev is not None else "unbekannt"
+        goal = "Ausstieg über nachgezogenen Stop" if strat.tp_atr >= 15 else f"Ziel {tp:.6g} (CRV {rr:.2f})"
         return (f"{dir_} {a.symbol} ({strat.label}, {tf}): alle Regeln erfüllt. Einstieg ~{e:.6g}, Stop {sl:.6g}, "
-                f"Ziel {tp:.6g} (CRV {rr:.2f}). Gemessene Trefferquote der Regel: {p}; erwarteter Wert nach "
+                f"{goal}. Gemessene Trefferquote der Regel: {p}; erwarteter Wert nach "
                 f"Kosten: {evs} (Kosten ≈ {cost_r:.2f} R).")
 
     @staticmethod

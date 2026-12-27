@@ -46,14 +46,22 @@ def _equity_at(snaps: list[tuple[float, float]], ts: float) -> float | None:
 def evaluate(btc_daily: list[tuple[float, float]] | None = None, account: str | None = None) -> dict:
     st = get_settings()
     account = account or st.account_name
+    from app.strategies import active_rules
+
+    rules = active_rules()
+    names = None if rules is None else {r.split(":")[0] for r in rules}
     with session_scope() as s:
-        trades = (s.query(Position).filter(Position.account == account, Position.status == "closed",
-                                           Position.is_test.is_(False)).order_by(Position.exit_time).all())
+        q = s.query(Position).filter(Position.account == account, Position.is_test.is_(False))
+        if names is not None:  # only the rules that would trade real money count as evidence
+            q = q.filter(Position.strategy.in_(names))
+        every = q.order_by(Position.entry_time).all()
+        trades = sorted((p for p in every if p.status == "closed"), key=lambda p: p.exit_time or 0)
         pnl = [p.pnl_eur or 0.0 for p in trades]
         rs = [p.r_multiple for p in trades if p.r_multiple is not None]
-        first = min([p.entry_time for p in trades if p.entry_time] or [now()])
+        first = min([p.entry_time for p in every if p.entry_time] or [now()])
         snaps = [(t, e) for t, e in s.query(EquitySnapshot.ts, EquitySnapshot.equity)
-                 .filter(EquitySnapshot.account == account).order_by(EquitySnapshot.ts).all()]
+                 .filter(EquitySnapshot.account == account, EquitySnapshot.ts >= first - 3600)
+                 .order_by(EquitySnapshot.ts).all()]
     checks = []
 
     def add(key, label, ok, value, target, progress=None, pending=False):
@@ -61,7 +69,7 @@ def evaluate(btc_daily: list[tuple[float, float]] | None = None, account: str | 
                        "value": value, "target": target,
                        "progress": None if progress is None else round(max(0.0, min(1.0, progress)), 3)})
 
-    days = (now() - first) / 86400 if trades else 0.0
+    days = (now() - first) / 86400 if every else 0.0
     add("days", "Laufzeit Paper-Trading", days >= MIN_DAYS, f"{days:.0f} Tage", f"≥ {MIN_DAYS} Tage",
         days / MIN_DAYS, pending=True)
     n = len(trades)

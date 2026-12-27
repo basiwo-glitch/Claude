@@ -1,9 +1,16 @@
 #!/usr/bin/env bash
-# Wöchentliche Selbst-Optimierung der Strategien (systemd-Timer, So 03:17 Uhr).
-#   bash /opt/ai-trader/deploy/setup_optimizer.sh        Timer einrichten/aktualisieren
-#   bash /opt/ai-trader/deploy/setup_optimizer.sh --now  ... und sofort einmal laufen lassen
+# Wöchentliche Selbst-Optimierung der Strategien. STANDARD: AUS.
+# Der Langzeittest (docs/langzeittest-2026-12.md) hat gezeigt, dass so ausgewählte Regeln in der Folgewoche
+# im Schnitt Geld verlieren. Ohne Argument schaltet dieses Skript den Timer deshalb ab.
+#   bash /opt/ai-trader/deploy/setup_optimizer.sh            Timer abschalten (macht auch update_native.sh)
+#   bash /opt/ai-trader/deploy/setup_optimizer.sh --enable   wieder einschalten (braucht ACTIVE_RULES=all in .env)
 set -euo pipefail
 APP=/opt/ai-trader
+if [ "${1:-}" != "--enable" ]; then
+  systemctl disable -q --now ai-trader-optimize.timer 2>/dev/null || true
+  echo ">> Wöchentliche Selbst-Optimierung ist aus. Es handeln nur die festen Regeln."
+  exit 0
+fi
 cat > /etc/systemd/system/ai-trader-optimize.service <<UNIT
 [Unit]
 Description=AI Trader - Strategie-Optimierung (Walk-Forward, Krypto + Aktien)
@@ -35,8 +42,3 @@ UNIT
 systemctl daemon-reload
 systemctl enable -q --now ai-trader-optimize.timer
 echo ">> Timer aktiv: $(systemctl list-timers ai-trader-optimize.timer --no-legend | awk '{print $1, $2, $3}')"
-if [ "${1:-}" = "--now" ]; then
-  systemctl start --no-block ai-trader-optimize.service
-  echo ">> Optimierung läuft jetzt im Hintergrund (ca. 10-20 min). Ergebnis kommt per Push."
-  echo "   Mitlesen: journalctl -u ai-trader-optimize -f   (Beenden mit Strg+C, die Optimierung läuft weiter)"
-fi

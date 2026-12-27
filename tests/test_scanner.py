@@ -70,6 +70,10 @@ def test_research_tool_runs(monkeypatch, capsys):
 
 
 def test_optimize_apply_and_get_strategy(monkeypatch, tmp_path, capsys):
+    from app.config import reset_settings_cache as _rsc
+
+    monkeypatch.setenv("ACTIVE_RULES", "all")  # tuned parameters only count in the old mode
+    _rsc()
     import json
 
     from app import research
@@ -91,7 +95,7 @@ def test_optimize_apply_and_get_strategy(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(research, "_load_stocks", lambda st, n: research._load_crypto(st, 2))
     assert research.optimize(2) == 0
     prop = json.loads((tmp_path / "strategy_params.proposed.json").read_text())
-    assert set(prop["strategies"]) == set(STRATEGIES)
+    assert set(prop["strategies"]) == set(STRATEGIES) - {"swing"}  # the fixed rule is never tuned
     assert "stock" in prop["strategies"]["momentum"] and "crypto" in prop["strategies"]["momentum"]
     assert get_strategy("momentum").timeframe("crypto") == STRATEGIES["momentum"].timeframe("crypto")  # not applied yet
     # force a known configuration and apply it
