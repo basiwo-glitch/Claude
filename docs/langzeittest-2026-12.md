@@ -52,11 +52,14 @@ Konto-Simulation mit 0,25 bis 0,3 % Risiko pro Trade, max. 15 Positionen:
 Die Regel wurde aus rund 50 Varianten ausgewählt, der wahre Wert liegt also eher tiefer. Coins, die vor Dezember 2026
 eingestellt wurden, fehlen in den Daten. Mit nur 3 Plätzen (100-€-Konten) schwankt das Ergebnis sehr stark.
 
+**Gegenprobe mit dem echten Bot-Code** (Scanner, Risk Manager, Ausführung; 1.9. bis 26.12.2026, `tools/longtest/e2e.py`):
+10.000 € wurden zu 10.024 €, 181 Trades, Ø +0,02 R. Der Backtest kommt für denselben Zeitraum auf +1,2 % und +0,02 R.
+
 ## Folgen im Code
 
 * `ACTIVE_RULES=swing:crypto`: nur diese Regel handelt. Alte Ergebnisse der Optimierung werden ignoriert.
 * halbes Risiko pro Trade (Hauptkonto 0,25 %), nur Coins aus dem Test (`app/strategies/universe.py`)
 * wöchentliche Selbst-Optimierung aus
-* der Erwartungswert kommt aus diesem Test und wird mit den echten Paper-Trades verrechnet; fällt er unter 0,02 R,
-  handelt die Regel nicht mehr
+* der Erwartungswert kommt aus diesem Test. Abgeschaltet wird die Regel erst bei einem statistisch klaren Verlust
+  (ab 100 Trades, t ≤ -2 nach Wochen) oder durch das Drawdown-Limit von 15 %
 * die Echtgeld-Ampel zählt nur Trades dieser Regel, sie beginnt also von vorn

@@ -64,6 +64,18 @@ def trade_metrics(trades: list[Position], start_capital: float) -> dict:
     }
 
 
+def weekly_t(rows: list[tuple[float, float]]) -> float:
+    """t-statistic of the mean with trades of the same week treated as one group (they move together)."""
+    if len(rows) < 5:
+        return 0.0
+    r = np.array([x[1] for x in rows], dtype=float)
+    k = np.unique([int(x[0] // (7 * 86400)) for x in rows], return_inverse=True)[1]
+    if k.max() < 3:
+        return 0.0
+    se = float(np.sqrt((np.bincount(k, r - r.mean()) ** 2).sum())) / len(r)
+    return float(r.mean()) / se if se > 0 else 0.0
+
+
 def _clean(o):
     if isinstance(o, dict):
         return {k: _clean(v) for k, v in o.items()}
@@ -152,13 +164,19 @@ class PerformanceAnalyst(Agent):
             n = m.get("trades", 0)
             pf = m.get("profit_factor")
             exp = m.get("expectancy_r")
-            need = self.st.auto_disable_min_trades
-            if name in STRATEGIES and STRATEGIES[name].research:
-                # after only 20 trades even a rule that works as tested would be switched off 4 times in 10
-                need = max(need, 100)
-            if n < need:
+            if n < self.st.auto_disable_min_trades:
                 continue
+            tested = name in STRATEGIES and STRATEGIES[name].research
             bad = (pf is not None and pf != math.inf and pf < self.st.auto_disable_profit_factor) and (exp is not None and exp < 0)
+            why = f"Profit Factor {pf:.2f} < {self.st.auto_disable_profit_factor}" if bad else ""
+            if tested:
+                # A profit factor below the limit after 20 trades is plain bad luck 4 times in 10. A long-term
+                # tested rule is stopped only by a statistically clear loss (trades of one week count as one).
+                t = weekly_t([(p.entry_time, p.r_multiple) for p in s.query(Position).filter(
+                    Position.account == self.st.account_name, Position.strategy == name, Position.status == "closed",
+                    Position.is_test.is_(False)) if p.r_multiple is not None])
+                bad = n >= 100 and t <= -2.0
+                why = f"deutlicher Verlust (t = {t:.1f})"
             row = s.get(StrategyState, name)
             if row is None:
                 row = StrategyState(name=name, enabled=True)
@@ -166,8 +184,8 @@ class PerformanceAnalyst(Agent):
             if bad and row.enabled:
                 row.enabled = False
                 row.disabled_by = "performance"
-                row.disabled_reason = (f"Automatisch deaktiviert: {n} Trades, Profit Factor {pf:.2f} < "
-                                       f"{self.st.auto_disable_profit_factor}, Erwartung {exp:+.2f} R")
+                row.disabled_reason = (f"Automatisch deaktiviert: {n} Trades, {why}, "
+                                       f"Erwartung {exp:+.2f} R")
                 out.append(f"{name} deaktiviert ({row.disabled_reason})")
                 self.decision(f"Strategie {name} deaktiviert: {row.disabled_reason}", level="WARNING")
         return out
@@ -240,6 +258,8 @@ class PerformanceAnalyst(Agent):
             if m.get("trades", 0) >= 10 and (m.get("expectancy_r") or 0) < 0:
                 add(f"Strategie {name} mit negativer Erwartung",
                     f"{m['trades']} Trades, Ø {m['expectancy_r']:+.2f} R, PF {_fmt(m.get('profit_factor'))}",
+                    "Wird ab 100 Trades nur bei statistisch klarem Verlust deaktiviert"
+                    if name in STRATEGIES and STRATEGIES[name].research else
                     "Wird bei ≥ %d Trades und PF < %.1f automatisch deaktiviert" % (
                         self.st.auto_disable_min_trades, self.st.auto_disable_profit_factor), "warning")
         return f

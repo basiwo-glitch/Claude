@@ -42,14 +42,12 @@ class LiveStats:
 # traded again but also never reached the trade count for a fair evaluation / automatic switch-off.)
 PRIOR_STRENGTH = 20
 LIVE_MIN_TRADES = 5
-# a multi-year test over 64 markets weighs more than a replay of the last weeks
-RESEARCH_PRIOR_STRENGTH = 200
 
 
-def blended_ev(replay_ev: float | None, live_n: int, live_mean: float, prior: int = PRIOR_STRENGTH) -> float:
+def blended_ev(replay_ev: float | None, live_n: int, live_mean: float) -> float:
     if replay_ev is None:
         return live_mean
-    return (live_n * live_mean + prior * replay_ev) / (live_n + prior)
+    return (live_n * live_mean + PRIOR_STRENGTH * replay_ev) / (live_n + PRIOR_STRENGTH)
 
 
 def pooled(stats: list[HistoryStats]) -> HistoryStats:
@@ -216,19 +214,19 @@ class StrategyAnalyst(Agent):
         cost_r = cost * e / risk if risk > 0 else math.inf
         ev = pool.mean_r
         ev_source = f"Replay derselben Regel: {pool.n} nicht-überlappende Trades auf {a.asset_class}-Märkten"
-        prior, prior_name = PRIOR_STRENGTH, "Replay"
         p_win, p_lo, p_hi, n_model = pool.p, pool.ci_low, pool.ci_high, pool.n
         rs = strat.research
         if rs:  # long-term test, corrected for this market's costs
             ev = rs["ev_r"] + rs["cost_r"] - cost_r
             n_model, p_win = rs["n"], rs["win_rate"]
             p_lo, p_hi = wilson(round(p_win * n_model), n_model)
-            prior, prior_name = RESEARCH_PRIOR_STRENGTH, "Langzeittest"
+            # Live results are NOT mixed in: a bad month would freeze the rule for good (no trades -> no recovery).
+            # Bad rules are stopped by the performance agent (significant loss) and the drawdown limit.
             ev_source = f"Langzeittest {rs['period']}: {n_model} Trades auf {rs['markets']} Märkten"
-        if live and live.n >= LIVE_MIN_TRADES and live.mean_r is not None:
-            ev = blended_ev(ev, live.n, live.mean_r, prior)
-            w = live.n / (live.n + prior)
-            ev_source = (f"{prior_name} ({n_model} Trades) gewichtet mit Forward-Test ({live.n} Paper-Trades, "
+        elif live and live.n >= LIVE_MIN_TRADES and live.mean_r is not None:
+            ev = blended_ev(ev, live.n, live.mean_r)
+            w = live.n / (live.n + PRIOR_STRENGTH)
+            ev_source = (f"Replay ({n_model} Trades) gewichtet mit Forward-Test ({live.n} Paper-Trades, "
                          f"Gewicht {w * 100:.0f} %)")
         tsum = a.summary["tf"].get(tf, {})
         rationale = {

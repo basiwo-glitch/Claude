@@ -59,7 +59,8 @@ def test_swing_signal_uses_research_prior_and_half_risk():
     assert g.sample_size == r["n"] and g.expected_value_r == pytest.approx(r["ev_r"] + r["cost_r"] - g.cost_r)
     assert "Langzeittest" in g.rationale["model"]["source"] and g.rationale["levels"]["trailing_stop"] is True
     assert sig(None, cost=0.02).expected_value_r < g.expected_value_r        # expensive market -> lower value
-    assert sig(LiveStats(n=100, mean_r=-0.5, win_rate=.2)).expected_value_r < 0.02  # bad live results stop it
+    # a bad month must not freeze the rule (it could never recover without new trades)
+    assert sig(LiveStats(n=100, mean_r=-0.5, win_rate=.2)).expected_value_r == g.expected_value_r
     assert s.risk_factor == 0.5
     near = s.nearness(compute(Candles("X", "4h", k.t[:-1], k.o[:-1], k.h[:-1], k.l[:-1], k.c[:-1], k.v[:-1])), "long")
     assert 0 < near[0] <= 1 and "30-Tage-Hoch" in near[1]
@@ -77,3 +78,31 @@ def test_live_connector_reports_readiness():
         set_state(s, "readiness", readiness.evaluate())
     r = _readiness()
     assert r and r["total"] == len(r["checks"]) == 7
+
+
+def test_tested_rule_is_stopped_only_by_a_clear_loss():
+    from app.agents.performance import PerformanceAnalyst, weekly_t
+    from app.db import Position, StrategyState, now, session_scope
+
+    week = 7 * 86400
+    noisy = [(i % 12 * week, -1.0 if i % 12 < 7 else 1.0) for i in range(120)]   # losing, but only some bad weeks
+    clear = [(i % 12 * week, -0.8 if i % 3 else 0.1) for i in range(120)]
+    assert -2 < weekly_t(noisy) < 0 and weekly_t(clear) < -2
+
+    def run(rows):
+        with session_scope() as s:
+            s.query(Position).delete()
+            for i, (t, r) in enumerate(rows):
+                s.add(Position(account="PAPER", client_order_id=f"c{i}", symbol="BTCUSDT", asset_class="crypto",
+                               side="long", strategy="swing", timeframe="4h", quote_ccy="USD", entry_ref_price=1.0,
+                               initial_risk_eur=1.0, entry_fee_eur=0.0, exit_fee_eur=0.0, max_hold_sec=1, qty=1.0,
+                               entry_price=1.0, fx_entry=1.0, stop_loss=0.9, take_profit=2.0, status="closed",
+                               entry_time=now() - 90 * 86400 + t, exit_time=now() - 80 * 86400 + t, pnl_eur=r,
+                               gross_pnl_eur=r, pnl_pct=r, slippage_eur=0.0, r_multiple=r, is_test=False))
+        PerformanceAnalyst().run("PAPER")
+        with session_scope() as s:
+            row = s.get(StrategyState, "swing")
+            return row.enabled, row.disabled_reason
+    assert run(noisy)[0] is True
+    enabled, why = run(clear)
+    assert enabled is False and "deutlicher Verlust" in why
